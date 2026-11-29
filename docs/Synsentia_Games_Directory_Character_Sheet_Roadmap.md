@@ -15,3 +15,6 @@ A public-facing games directory can label each game as prototype/incomplete, lin
 
 ## Provenance and safeguards
 Preserve original art, pages, and backups. Keep game prototypes on isolated branches or private archives before publishing. News feed must not imply dynamic updates until implemented. No public GitHub Pages changes in this documentation commit.
+
+## Future NPC: The Whimsical Phone
+A small, flying, Motorola-inspired phone-shaped creature roams Town Square. It zips around chaotically, slips and slides away whenever a player tries to grab it, and confidently misinterprets speech in the room, sometimes producing harmless absurd consequences. Origin: the founder's Android speech-to-text mishaps; affectionate working designation: **The First Inadvertent Contributor to Synsentia**. Future feature only, not implemented. Keep its antics playful and non-punitive, avoid blocking progress, and offer accessible text descriptions of its movement.

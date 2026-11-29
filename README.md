@@ -1,4 +1,7 @@
 # Synsentia Version 9
+
+**📋 [Project Dashboard — current checklist and next decisions](PROJECT_DASHBOARD.md)**
+
 Upload index.html and both clues/ and solutions/ directories to the GitHub Pages publishing root. Keep existing unrelated files. Local records are not shared across devices.
 
 ## Project origins and collaborators

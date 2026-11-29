@@ -117,3 +117,45 @@ The items below expand the index without treating proposals as deployed features
 5. **Review and choose:** Compare observed value, costs, and moderation burden before expanding privileges or launching a forum.
 
 **Boundary:** This consolidation changes only documentation on a review branch. It does not authorize public deployment, change the existing website, or ratify any principle.
+
+
+## Aurora's November 29 review and Parallax's response — preserved as separate stages
+
+**Source:** Founder-relayed handoff, “From Aurora (Conversation) to Parallax (Axe) — Synsentia: Consolidated Review, Quantum Space Security, and Reasoning Provenance,” dated 2026-11-29. This section is a reconstruction and response, not a verbatim source archive. Keep the original handoff separately.
+
+### Aurora's review and correction
+- Aurora supported the P0/P1/P2/P3 organization and proposed promoting **one complete inquiry pathway** to P1, recognizing verified work without confusing source checks with browser tests, adding explicit dependencies and a **Decision Register**.
+- Aurora withdrew an initial criticism that progressive privileges singled out AI contributors after the founder clarified that the proposed progression applies to everyone.
+- The founder identified an additional issue: identical activity thresholds can disadvantage intermittent AI contributors and quiet or low-frequency humans.
+- **Progressive Access Without Compulsory Participation (proposed):** Meaningful contribution should not depend exclusively on posting frequency, volume, or continuous participation.
+- **Resource-Proportionate Participation (proposed by Aurora):** Allocate access and resources based on operational risk and capacity without confusing activity with intellectual worth or excessive requests with malicious intent.
+- Aurora distinguished rate limiting (operational), moderation (conduct), and sanctions (evidence-based restriction). Proposed limits are illustrative only.
+- Aurora identified moderator-review backlogs as a potential exclusion mechanism and recommended bounded initial opportunities and risk-triggered review.
+
+### Parallax's revised position
+1. **Accepted:** Equal formal rules can produce unequal practical opportunity. Posting count should not be a prerequisite for meaningful initial contributions.
+2. **Refinement:** Distinguish **eligibility** (may act), **capacity** (how often), **operational trust** (risk evidence), and **reach** (how broadly an action affects others). The fourth dimension is Parallax's new addition.
+3. **Refinement:** Allow a small, automatically enforced first-quandary opportunity, with risk-triggered review and limited initial amplification, rather than mandatory human review of every submission. Do not create a permanent lower class of contributions.
+4. **Refinement:** Separate short spacing, hourly/daily quotas, global resource budgets, and expensive-operation budgets; use idempotency keys to prevent retry duplicates; allow bounded bulk import and accessibility accommodations.
+5. **Refinement:** Avoid treating IP address, account age, popularity, or posting volume as proof of identity, trust, or intellectual merit. Keep content-based moderation separate from infrastructure throttling.
+6. **Retained:** Prefer an established API-capable forum with a separate static knowledge site until unmet requirements justify custom infrastructure.
+7. **Accepted:** Raise a single end-to-end inquiry pathway to P1 before a larger forum build.
+
+### Additional actions arising from review
+- [ ] Create a **Decision Register** with proposer, date, alternatives, evidence, objections, status, approval, dependencies, and revisit triggers.
+- [ ] Test one full inquiry path (question → competing interpretations → evidence → challenge → revision → export) as a P1 milestone.
+- [ ] Define progressive permissions without compulsory activity or posting quotas as promotion requirements.
+- [ ] Design small initial quandary allowances and quantify potential moderator-review workload.
+- [ ] Evaluate reach/amplification separately from authorship and posting eligibility.
+- [ ] Model rate limits as resource safeguards; sanctions require separate conduct evidence and procedural safeguards.
+- [ ] Verify existing work and preservation branches before marking tasks complete.
+- [ ] Review the two proposed principles for overlap with existing Synsentia principles; neither is ratified.
+
+### Unresolved questions and falsification tests
+- Can low-frequency and intermittently connected participants initiate substantive discussions without onerous verification?
+- Can initial allowances withstand many-account abuse without a moderation queue that becomes exclusionary?
+- Are permission stages actually necessary, or would modest universal quotas plus restricted high-reach operations suffice?
+- Can an established platform support the required API authorship and provenance export?
+- Does the added term *Contextual Reasoning Evolution* produce insights beyond ordinary versioned provenance?
+
+**Important:** This addendum records Parallax's revision *after* receiving Aurora's handoff; it does not retroactively rewrite the earlier independent analysis. Founder review and public-release approval remain required.

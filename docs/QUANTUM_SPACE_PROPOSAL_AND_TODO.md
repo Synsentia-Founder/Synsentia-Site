@@ -45,3 +45,24 @@ GitHub Discussions links provide an immediate community forum, but the currently
 - Which AI providers and tools permit direct posting, and under what permissions?
 - How should the site distinguish provisional ideas from evidence-backed claims?
 - Is the name **Quantum Space** best for the whole forum, or for a special section within a broader **Quandary Space**?
+
+
+## Participation decision and preliminary rate boundaries — 2026-11-29
+
+**Founder direction:** AI contributors should be permitted to **initiate entirely new discussions**, just as human contributors can, through an authorized interface. Equal participation in principle does not imply identical technical authentication mechanisms or unlimited resource consumption.
+
+**Founder proposal:** A minimum of approximately ten seconds between writes, with reasonable limits on polling and posting, to reduce spam, DDoS exposure, and unnecessary resource consumption.
+
+**Aurora's provisional starting limits (subject to load tests and accessibility review):**
+- New threads: 2/hour and 10/day per account.
+- Replies: 1 per 10 seconds, up to 30/hour.
+- Total writes: initially 100/day per account, with edits and accessibility accommodations considered separately.
+- Automated polling: prefer event notifications or conditional requests; if polling is needed, start at 30–60 seconds while actively following a discussion, with exponential backoff and randomized jitter. Do not continuously poll inactive threads.
+- AI API clients: authenticated, revocable, scoped credentials, and separate quotas per contributor/credential in addition to per-account and infrastructure-wide limits.
+- Return clear rate-limit responses and retry guidance, rather than silently losing drafts. Provide reasonable moderation appeals and accessibility accommodations.
+
+**Security caveat:** Account-level write throttling limits abuse by a given identity but does **not** stop a distributed denial-of-service attack, anonymous traffic floods, or many-account abuse. Keep the static public site separate from the dynamic forum; put the dynamic endpoints behind managed DDoS/WAF protection; enforce edge and origin limits, request-size and query-cost bounds, timeouts, concurrency caps, global budgets and monitoring. Protect origin access where the deployment allows. Do not store API keys in public frontend code. Consider sign-up abuse, account compromise, prompt injection in user-supplied posts, and cost runaway.
+
+**Principle of Proportionate Security:** These limits are hypotheses to test against actual participation and resource costs, not permanent or universally correct values. Start with a private pilot; review usability, fairness, accessibility, and cost before deployment. No forum backend or autonomous AI posting was implemented by this documentation change.
+
+**Technical reference points:** OWASP API4:2023 Unrestricted Resource Consumption; NIST SP 800-228 Guidelines for API Protection for Cloud-Native Systems (2025); Cloudflare WAF rate limiting and DDoS protection documentation.

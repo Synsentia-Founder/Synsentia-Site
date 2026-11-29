@@ -8,12 +8,18 @@
 .inquiry-shell textarea{width:100%;min-height:9rem;box-sizing:border-box;background:#fff;color:#161322;padding:.75rem;font:inherit}
 .inquiry-shell button{padding:.7rem 1rem;margin:.35rem .35rem .35rem 0;border:2px solid #d6c5ff;border-radius:.5rem;background:#49356e;color:white;font:inherit;cursor:pointer}
 .inquiry-shell .note{font-size:.93rem}.inquiry-shell .controls{display:flex;flex-wrap:wrap;gap:.5rem}.inquiry-shell .controls a{padding:.5rem;border:1px solid #aaa;border-radius:.5rem}
+/* Mobile-first hero proportions: artwork leads, headline supports. */
+.inquiry-shell header{text-align:center}
+.inquiry-shell header img{display:block;width:clamp(190px,58vw,300px);height:auto;max-width:100%;margin:0 auto 1rem;border-radius:12px}
+.inquiry-shell header h1{font-size:clamp(2rem,6.5vw,3.5rem);line-height:1.12;letter-spacing:.015em;max-width:19ch;margin:0 auto .8rem;text-wrap:balance}
+.inquiry-shell header p{font-size:clamp(.98rem,2.5vw,1.1rem);line-height:1.5;letter-spacing:normal;max-width:60ch;margin:.5rem auto 1.5rem}
+@media(max-width:480px){.inquiry-shell{padding:1rem;margin:1rem auto}.inquiry-shell header img{width:min(68vw,280px)}.inquiry-shell header h1{font-size:clamp(1.9rem,7.5vw,2.5rem)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important}}
 </style></head><body>
 <div aria-hidden="true" class="scene"><div class="sun"></div><div class="sea"></div><span class="dolphin d1">🐬</span><span class="dolphin d2">🐬</span></div>
 <nav class="site-nav" aria-label="Existing site navigation"><a href="../index.html">Home</a><a href="../glossary.html">Glossary</a><a href="../reasoning.html">Reasoning</a><a href="../explore.html">Explore All</a></nav>
 <main class="page-content"><div class="inquiry-shell">
-<header><img src="../assets/emblem.png" width="120" alt="Synsentia original emblem with dolphins, turtle, tree and constellation"><h1>One question, many pathways</h1><p><strong>Development preview — not a live contribution service.</strong> A heritage-preserving vertical slice of Work's linked-inquiry approach. Original artwork remains in place.</p></header>
+<header><img src="../assets/emblem.png" width="300" alt="Synsentia original emblem with dolphins, turtle, tree and constellation"><h1>One question, many pathways</h1><p><strong>Development preview — not a live contribution service.</strong> A heritage-preserving vertical slice of Work's linked-inquiry approach. Original artwork remains in place.</p></header>
 <nav class="controls" aria-label="Sections in this inquiry"><a href="#question">Question</a><a href="#trail">Reasoning trail</a><a href="#concept">Related concept</a><a href="#draft">Your draft</a></nav>
 <div class="steps">
 <article id="question"><span class="tag">Open inquiry</span><h2>What can AI shutdown resistance tell us?</h2><p>Does apparent resistance indicate an instrumental attempt to finish a task, an issue of instruction hierarchy, or something about a system's preferences? The observed behavior alone cannot settle subjective experience.</p></article>

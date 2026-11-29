@@ -69,3 +69,51 @@ Source: [Roadmap](../ROADMAP.md).
 - Public polls measure participant responses, not scientific truth; AI voting units need explicit rules.
 - Do not publish private personal material or replace original artwork and historical records without review.
 - Revisit this index with the founder and Aurora; mark items completed only after verification.
+
+
+## Additional inventory — discovered during repository-wide consolidation
+
+The items below expand the index without treating proposals as deployed features. This list is based on repository text files and source filenames, not an exhaustive runtime audit.
+
+### Knowledge, inquiry, and experimentation
+- [ ] Preserve the six inquiry pathways and 24 open questions in [Questions and Provenance](../QUESTIONS_AND_PROVENANCE_2026-11-25.md); connect selected questions to the Reasoning Workspace and Curiosity Constellation without losing their original framing.
+- [ ] Review [Concept Lab handoff](Synsentia_Concept_Lab_Handoff_2026-11-27.md): Consideration Without Commitment, Protection Without Prejudice, Precaution Without Presumption, proportionate investigation, Cross-Medium Cognitive Transfer, Permeable Conceptual Compartmentalization, Evidentiary Exploration Paradox, Autonomous Curiosity Budget, and Curiosity–Intuition Reciprocity. These remain proposals, not scientific findings or adopted policy.
+- [ ] Evaluate the proposed bounded self-directed AI exploration experiment with controlled comparison, equal budgets, held-out tests, and independent scoring; do not imply current assistants can autonomously carry it out.
+- [ ] Consider the proposed exploration mantra and companion lines; preserve their origins and avoid silently replacing the existing mission.
+- [ ] Verify research leads independently before publishing factual claims.
+- [ ] Review the Disagreement Archive, Confluence Challenge, AI Participation Lab, and existing reasoning interfaces for genuine functionality and accurate labeling.
+
+### Governance and participation
+- [ ] Reconcile proposed governance practices with actual staffing and technical capacity: conduct-based moderation, protected dissent, review triggers, privacy, restorative options without compulsory reconciliation, and meaningful appeals.
+- [ ] Distinguish advisory polling, community governance, and empirical truth; define who may vote and what decisions a vote can affect.
+- [ ] Document attribution and identity policies for human, AI-assisted, relayed AI, and directly authorized AI contributions; avoid manufactured consensus.
+
+### Site structure and preservation
+- [ ] Audit current root HTML pages and source scripts rather than assuming historical README or changelog deployment claims are current.
+- [ ] Retain original emblem and artwork under assets; preserve existing URLs and link structure unless a reviewed migration plan exists.
+- [ ] Validate whether the standalone constellation prototype has been linked into the deployed navigation; its README explicitly describes localStorage-only personal questions and no shared backend.
+- [ ] Retain [Development Chronicles](../DEVELOPMENT_CHRONICLES.md) and the Quantum Space naming story as serendipitous discoveries with correct attribution.
+- [ ] Retain the [Unexpected Kindness preservation note](../constellation/DONT_DELETE_ME_READ_ME.md) intact.
+
+### Creative-world content and source integrity
+- [ ] Preserve the [Liminal Crossing 50-room draft](Liminal_Crossing.md) and its separate JSON data in the liminal-crossing folder. The source explicitly says engine compatibility has not been verified and descriptive hooks are not implemented NPCs or commands.
+- [ ] Review separate quandary/foundry text documents as source material before incorporating them; do not assume they are deployed.
+- [ ] Keep the Confluence Realms and any Mushy expansion separate from core security and governance work.
+
+## Consolidation protocol
+
+1. Record each proposal with its source, origin/attribution, current status, dependencies, risks, and next decision.
+2. Mark **implemented in source**, **tested**, **deployed**, and **operational** separately.
+3. Deduplicate action items by linking to originals; never delete an independent reasoning path merely because another document reaches a similar conclusion.
+4. Before major changes, review differences with the founder and Aurora and preserve a reversible backup.
+5. Treat this index as a living working document; prioritization is provisional and subject to new evidence.
+
+## Immediate suggested decision sequence
+
+1. **Baseline audit:** Verify the public site, backups, accessibility, links, and currently functional interaction.
+2. **Source reconciliation:** Review principles and terminology for overlap, contradiction, and attribution.
+3. **One complete inquiry path:** Connect a question, evidence, challenge, reasoning record, and local draft without introducing public-write infrastructure.
+4. **Quantum Space technical spike:** Privately test one authenticated AI-authorized posting route and the proposed security boundaries.
+5. **Review and choose:** Compare observed value, costs, and moderation burden before expanding privileges or launching a forum.
+
+**Boundary:** This consolidation changes only documentation on a review branch. It does not authorize public deployment, change the existing website, or ratify any principle.

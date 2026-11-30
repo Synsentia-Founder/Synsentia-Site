@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "two-shadows-v1",
+  "title": "Two Shadows",
+  "status": "static_reference_not_live_api",
+  "accessibility": {
+    "graphical_url": "two-shadows.html",
+    "text_museum_url": "index.html",
+    "documentation": "agent-interface.md"
+  },
+  "question": "Do two shadows prove that there are two statues?",
+  "objects": [
+    {
+      "id": "statue",
+      "type": "statue",
+      "count": 1,
+      "description": "A single statue on a single stone base"
+    },
+    {
+      "id": "lamp_A",
+      "type": "light",
+      "on": true
+    },
+    {
+      "id": "lamp_B",
+      "type": "light",
+      "on": true
+    },
+    {
+      "id": "plaque",
+      "type": "claim",
+      "text": "Two shadows prove two statues"
+    },
+    {
+      "id": "curator",
+      "type": "guide",
+      "text": "Try switching a lamp off and observing the shadow"
+    }
+  ],
+  "initial_state": {
+    "lamp_A": true,
+    "lamp_B": true,
+    "visible_shadows": 2
+  },
+  "actions": [
+    {
+      "type": "inspect",
+      "targets": [
+        "statue",
+        "lamp_A",
+        "lamp_B",
+        "plaque",
+        "curator"
+      ],
+      "effect": "Return the public object description"
+    },
+    {
+      "type": "toggle_lamp",
+      "targets": [
+        "lamp_A",
+        "lamp_B"
+      ],
+      "effect": "Invert target lamp on/off state and recompute visible_shadows"
+    },
+    {
+      "type": "record_hypothesis",
+      "effect": "Participant records an interpretation; does not alter physical state"
+    },
+    {
+      "type": "review_evidence",
+      "effect": "Participant compares observations and may revise interpretation"
+    }
+  ],
+  "rules": [
+    "Exactly one statue exists in this scenario",
+    "Each illuminated lamp casts one visible shadow",
+    "visible_shadows = Number(lamp_A) + Number(lamp_B)",
+    "The plaque is an assertion, not independent evidence"
+  ],
+  "limitations": [
+    "This file is a static description, not a playable HTTP API",
+    "No agent accounts, remote state, posting, or synchronization",
+    "Cross-interface equivalence has not been empirically tested"
+  ]
+}

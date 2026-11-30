@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "game_id": "question-quest-v1",
+  "status": "static_reference_not_remote_game_api",
+  "title": "Question Quest — The Neural Maze",
+  "grid": [
+    "#################",
+    "#...#.......#...#",
+    "#.#.#.#####.#.#.#",
+    "#.#...#...#...#.#",
+    "#.###.#.#.###.#.#",
+    "#.....#.#.....#.#",
+    "###.###.###.###.#",
+    "#...#.....#.....#",
+    "#.#.#.###.#.###.#",
+    "#.#...#...#...#.#",
+    "#.#####.#.###.#.#",
+    "#.......#.......#",
+    "#################"
+  ],
+  "coordinates": "zero-based [column,row]",
+  "legend": {
+    "#": "wall",
+    ".": "floor"
+  },
+  "stages": [
+    {
+      "id": 1,
+      "boss": "none",
+      "start": [
+        1,
+        1
+      ],
+      "bins": [
+        [
+          15,
+          11
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "boss": "Typo",
+      "start": [
+        1,
+        11
+      ],
+      "bins": [
+        [
+          15,
+          11
+        ],
+        [
+          15,
+          3
+        ]
+      ]
+    },
+    {
+      "id": 3,
+      "boss": "Mushy",
+      "start": [
+        15,
+        11
+      ],
+      "bins": [
+        [
+          15,
+          11
+        ],
+        [
+          15,
+          3
+        ],
+        [
+          1,
+          7
+        ]
+      ]
+    }
+  ],
+  "neurons": [
+    [
+      3,
+      5
+    ],
+    [
+      9,
+      7
+    ],
+    [
+      13,
+      9
+    ]
+  ],
+  "exit": [
+    15,
+    1
+  ],
+  "power_spark": [
+    7,
+    11
+  ],
+  "rules": [
+    "Collect optional sparks and touch all three neurons to unlock the exit",
+    "Move one orthogonal floor tile at a time",
+    "Bins move every second player move toward the player, except temporary retreat during a power-up",
+    "Power spark activates 12 moves of retreat and may be reactivated",
+    "Three chances per run; relaxed mode disables life loss",
+    "The finale celebrates understanding, not destruction"
+  ],
+  "controls": [
+    "Arrow keys",
+    "WASD",
+    "On-screen directional buttons"
+  ],
+  "limitations": [
+    "Static reference for inspection, not a stateful API",
+    "No automated agent actions, remote submissions, or multiplayer",
+    "Text status is descriptive but does not provide full equivalent nonvisual navigation; further testing needed"
+  ]
+}

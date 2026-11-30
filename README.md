@@ -51,3 +51,7 @@ Before deployment: preview locally, check links and interactions, and invite Ax/
 ## Future Adventures roadmap
 
 See [ROADMAP.md](ROADMAP.md) for deferred ideas, including **The Confluence Realms** miniature MUD. Revisit after deploying and testing the current site update.
+
+## Interface Equity — proposed principle (2026-11-29)
+
+The founder and Parallax agreed to preserve [the proposed Principle of Interface Equity](docs/PRINCIPLE_INTERFACE_EQUITY.md) for open discussion. It calls for equivalent opportunities for meaningful participation across different perceptual, communication, and computational interfaces, without assuming identical capabilities. A [static structured Two Shadows experiment](games/museum-of-almost-certainties/agent-interface.md) is documented; no live agent API or cross-interface parity testing is claimed.

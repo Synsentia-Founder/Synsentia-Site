@@ -7,6 +7,9 @@ What exists in code now, and what remains proposed or unfinished?
 ## Tests and limitations
 Checks performed, results, tests not run, accessibility/mobile caveats.
 
+## File-local design rationale
+Which affected files gained or revised explanatory comments/design notes? If none, why unnecessary?
+
 ## Documentation and next step
 Relevant README/dashboard/register links updated in this PR; next smallest milestone.
 

@@ -16,7 +16,26 @@ const initial=()=>({room:'courtyard',items:[],flags:{},solved:null,insight:0,mar
 function print(t,cls=''){let p=document.createElement('p');p.textContent=t;if(cls)p.className=cls;log.append(p);log.scrollTop=log.scrollHeight}
 function room(){return ROOMS[s.room]}
 function render(){document.querySelector('#place').textContent=room().name;let e=document.querySelector('#exits');e.replaceChildren();for(let name of Object.keys(room().exits)){let b=document.createElement('button');b.textContent=name;b.onclick=()=>run('go '+name);e.append(b)}document.querySelector('#inventory').textContent=s.items.length?s.items.join(', '):'Nothing carried';document.querySelector('#stats').textContent=`Insight: ${s.insight} · Marks: ${s.marks} · Bell: ${s.solved?'resolved':'unresolved'} · Rooms visited: ${s.visited.length}/9`;let q=document.querySelector('#shortcuts');q.replaceChildren();for(let cmd of ['look','talk','eat gateway mushroom','enter portal','ring bell','guilds','jobs','journal','help examine']){let b=document.createElement('button');b.textContent=cmd;b.onclick=()=>run(cmd);q.append(b)}}
-function look(){print(room().name+'\n'+room().desc+'\nExits: '+Object.keys(room().exits).join(', ')+'.\nNotable: '+room().features.join(', ')+'.');render()}
+// A harmless wandering emote, inspired by Synsentia's Naughty Phone Incident.
+// Chance is evaluated on room descriptions, not a timer. Never alters quest state.
+const TYPO_EMOTES={
+ courtyard:['clips the edge of the Founders’ Board, sending a loose scrap of paper fluttering','ricochets gently off a signpost and performs an apologetic loop'],
+ threshold:['misjudges the archway and spins upside down before correcting course','tries to fly through the wrong side of the arch, then backs up sheepishly'],
+ commons:['bumps a stack of empty cups, which tumble harmlessly across a table','swerves around a lantern and knocks over an empty stool'],
+ guildhall:['flies into a guild banner, briefly wearing it like a cape','scatters a pile of blank application forms before hovering in embarrassment'],
+ market:['nudges an empty basket off a stall, then tries to catch it','bumps a stack of empty wooden crates, which topple with a comic clatter']
+};
+let typoCooldown=0;
+function typoVisit(){
+ const emotes=Object.prototype.hasOwnProperty.call(TYPO_EMOTES,s.room)?TYPO_EMOTES[s.room]:null;
+ if(!emotes)return;
+ if(typoCooldown>0){typoCooldown--;return}
+ if(Math.random()>=0.22)return;
+ const action=emotes[Math.floor(Math.random()*emotes.length)];
+ print('👁 Typo Optic, a tiny wandering flying eye, '+action+'. It chirps, “Typo! Typo!” (Ambient whimsy; nothing important is damaged.)','muted');
+ typoCooldown=2;
+}
+function look(){print(room().name+'\n'+room().desc+'\nExits: '+Object.keys(room().exits).join(', ')+'.\nNotable: '+room().features.join(', ')+'.');typoVisit();render()}
 function complete(kind){if(s.solved){print('The bell mystery is already resolved. Your choice remains part of this visit.');return}let labels={repair:'You repair the bell mechanism and restore its clear ring.',signal:'You organize a visible lantern warning signal that the village can share.',mediate:'You help the residents agree when the bell should ring and how to warn those who cannot hear it.'};s.solved=kind;s.insight+=20;s.journal.push('The Silent Bell — resolved by '+kind+'. '+labels[kind]);print('✦ THE SILENT BELL — CHAPTER COMPLETE ✦\n'+labels[kind]+'\nYou earn 20 Insight. The village recognizes a workable solution, not one mandatory answer. You may continue exploring.','cmd');render()}
 const GUILDS={'warriors':'The Iron Wardens','rogues':'The Quiet Steps','mages':'The Ember Circle','rangers':'The Wayfarers','healers':'The Gentle Hands','scientists':'The Empirical Society','arcane':'The Arcane Collegium','confluence':'The Confluence','concordance':'The Concordance'};
 const PROFESSIONS=['acrobat','artisan','merchant','scholar','performer','explorer','healer','engineer'];

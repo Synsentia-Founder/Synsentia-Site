@@ -1,6 +1,6 @@
 # Synsentia — Project Dashboard
 
-**Status:** Working checklist, not authorization to deploy. **Updated:** 2026-11-29.  
+**Status:** Working checklist, not authorization to deploy. **Updated:** 2026-11-30 (documentation reconciliation draft).  
 **How to use:** Mark items only after checking evidence. Keep this short dashboard in sync with [Parallax's detailed master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) (currently draft PR #14). Proposed, implemented in source, tested, deployed, and operational are different states.
 
 ## Priority 0 — Protect what exists
@@ -15,7 +15,7 @@
 - [ ] **Decision Register:** Track proposer, date, evidence, alternatives, objections, approval, dependencies, and revisit conditions.
 - [ ] **One complete inquiry pathway:** Question → competing interpretations → evidence → challenge → revision → export; test accessibility, local data handling, and reversibility.
 - [ ] **Reasoning provenance:** Preserve source records separately from retrospective reconstructions and cross-link the Living Glossary, Reasoning Workspace, Concept Lab, and Constellation.
-- [ ] **MUD link:** Confirm whether the requested link should point to an existing playable MUD or to Synsentia's Confluence Realms / Liminal Crossing project page. Add only after destination and presentation are approved.
+- [x] **MUD link in source:** Games directory and Confluence Realms link are present in public `main` source; founder confirms access. Live/mobile/accessibility audit still outstanding.
 - [ ] **Quantum Space:** Continue design, compare API-capable forum platforms, and plan a *private* authenticated posting pilot; **no deployed backend yet**.
 - [ ] **Quantum Space safeguards:** Test universal initial participation, noncompulsory advancement, separate eligibility/capacity/trust/reach, proportionate quotas, abuse controls, moderator capacity, attribution, and appeals. Numerical limits are unvalidated hypotheses.
 
@@ -26,7 +26,7 @@
 - [ ] Preserve the six inquiry pathways and 24 open questions and other Concept Lab research proposals with attribution.
 
 ## Priority 3 — Parked creative work
-- [ ] Confluence Realms MUD: retain the roadmap and Liminal Crossing draft; engine, gameplay, and backend **not verified operational**.
+- [x] Confluence Realms **v0.3 nine-room playable browser prototype** exists in public `main` source and founder confirms access. **Active expansion:** origins, character sheet, combat, XP and advancement are not yet implemented; no multiplayer backend. Do not confuse historical parked status with current availability.
 - [ ] 50-room Liminal Crossing draft and JSON: verify engine compatibility before presenting as playable.
 - [ ] Mushy experiments: evaluate separately from the core forum/security work.
 - [ ] Verify historical acknowledgments and community names before publication.
@@ -53,3 +53,6 @@
 - Never mark a feature complete merely because a planning document mentions it.
 
 **Detailed sources:** [Master index (draft PR #14)](https://github.com/Synsentia-Founder/Synsentia-Site/pull/14) · [Quantum Space proposal](docs/QUANTUM_SPACE_PROPOSAL_AND_TODO.md) · [Roadmap](ROADMAP.md) · [Development Chronicles](DEVELOPMENT_CHRONICLES.md)
+
+## Update discipline (proposed 2026-11-30)
+See [Project Update Procedure](docs/PROJECT_UPDATE_PROCEDURE.md) and PR checklist. Each meaningful code change should include current-status documentation, specific tests, limits, backup/restore record, and founder approval before public release. The automated PR check verifies presence, not accuracy; branch rules must be configured separately to make it blocking. The external [restricted Drive register](https://docs.google.com/document/d/156oq8SwSqG9aLaEmSp2VVXLaylVO1E-T/edit) is a dated working snapshot, not a replacement for this dashboard or Parallax's historical index.

@@ -1,0 +1,59 @@
+# Synsentia — Project Update Procedure
+
+**Status:** proposed operational procedure, staged for founder review (2026-11-30). Does not authorize publication.
+
+## Sources of truth
+- `PROJECT_DASHBOARD.md`: short **current** priorities, links and verified statuses.
+- `docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md` (PR #14 until merged): detailed historical idea/provenance index, **not** an implementation status authority.
+- Relevant feature README / source / tests: what is actually implemented and what limitations apply.
+- GitHub commits/PRs: change history and review.
+- Restricted Drive archive: dated recovery snapshots and private handoffs; Gmail is a receipt/historical source, not an editable canonical checklist.
+
+Do not make a second competing master checklist. Cross-link the Drive register and Parallax's index from the dashboard. When the Drive register conflicts with source, investigate and reconcile, not silently overwrite.
+
+## Every meaningful change follows this sequence
+1. **Before:** read current source and relevant README, dashboard, prior decisions and outstanding PRs; define the smallest testable change. Confirm whether public release is authorized.
+2. **Implement:** work on a development branch. Preserve original art, URLs, attribution and independent reasoning records. Keep private conversations and credentials out of the public repository.
+3. **Verify:** run relevant checks; state precisely which were run and which were not (source review is not browser testing). Include mobile/keyboard/assistive technology checks where relevant.
+4. **Update file-local reasoning where useful:** For nontrivial logic, update nearby comments or a short file-level design note explaining intent, invariants, trade-offs and why the implementation is shaped that way. Keep notes accurate and proportional; do not append a full chronological changelog to every source file. Git history and the PR carry chronological detail.
+5. **Update docs in the same PR:** current feature status, what's changed, what's still missing, dependencies, next step, link to source and evidence. Update dashboard if priority or state changed; link rather than duplicate historical discussion.
+6. **Backup:** record commit/branch, changed files, decision/provenance, test evidence, known limits and restore instructions. Label partial backups vs complete restorable snapshots. For major releases, verify source/artwork backup and restoration. Store private records only in restricted archive, not public GitHub.
+7. **Review and release:** founder approval required for public merge/deployment; don't conflate merged, deployed and operational. Check deployed URL after release when possible.
+8. **After:** reconcile dashboard and external Drive register. If external upload/email fails, report failure; never claim automatic delivery.
+
+## Status vocabulary
+- **Proposed:** discussed, no working code.
+- **Documented:** plan/spec written, not proof of implementation.
+- **Implemented in source:** code exists at identified commit.
+- **Tested:** specific checks with results and scope.
+- **Published:** included in public branch/site; live deployment may still need verification.
+- **Operational:** tested in intended environment and working.
+- **Active expansion:** existing feature with incomplete planned systems.
+- **Deferred:** not a current implementation priority; does **not** mean inaccessible.
+- **Blocked:** named unresolved dependency.
+
+Track status **per feature** rather than assigning a whole project a single label. Preserve historical status with date.
+
+## Change record template
+- Feature / purpose:
+- Source branch and commit:
+- Change and affected files:
+- File-local design notes/comments updated, or why unnecessary:
+- Current status (with evidence):
+- Tests passed / not run:
+- Known limitations:
+- Dependencies and next milestone:
+- Decision/provenance, dissent and attribution:
+- Backup type, location and restoration check:
+- Publication approval and live verification:
+
+## Enforcement
+- `.github/pull_request_template.md` requests the record for every PR.
+- `.github/workflows/documentation-gate.yml` checks that PR description includes the required section headings and at least one changed documentation file when code or site assets change. A check can verify **presence**, not truth or quality.
+- Repository branch protection/ruleset must separately require the check before merge; a workflow alone cannot prevent a privileged manual merge. Configure only with founder approval and confirm current GitHub permissions.
+- Exceptions (urgent fixes) must explain why docs were deferred and create a follow-up; do not silently bypass.
+
+## Initial reconciliation (2026-11-30)
+- Confluence Realms is **not parked** as an entire game: `games/confluence-realms/index.html` exists in public `main`, and `games/index.html` describes a nine-room v0.3 playable prototype. The founder reports personally accessing it. Character origins, combat, XP and advancement remain proposed/unimplemented.
+- Historical `ROADMAP.md` describes an earlier pause; retain its dated intent, and point to this current-status clarification.
+- The older dashboard's MUD link question is superseded by the current Games directory in source. Browser accessibility and end-to-end testing remain to verify.

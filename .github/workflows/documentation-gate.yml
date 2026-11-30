@@ -1,0 +1,33 @@
+name: Documentation gate
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  check-record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR description and documentation coverage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          for heading in "## Purpose and source" "## Implementation status" "## Tests and limitations" "## File-local design rationale" "## Documentation and next step" "## Backup and restoration" "## Publication approval"; do
+            if ! grep -Fq "$heading" <<< "$PR_BODY"; then
+              echo "::error::Missing PR description section: $heading"
+              exit 1
+            fi
+          done
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename')
+          if grep -Eq '(^|/)([^/]+\.(html|js|css|json)|assets/[^/]+)$' <<< "$files"; then
+            if ! grep -Eq '(^|/)(README\.md|PROJECT_DASHBOARD\.md|ROADMAP\.md|[^/]+\.md)$' <<< "$files"; then
+              echo "::error::Site/code changes require a Markdown documentation change in the same PR."
+              exit 1
+            fi
+          fi
+          echo "Documentation gate: required sections present; changed-file coverage checked."

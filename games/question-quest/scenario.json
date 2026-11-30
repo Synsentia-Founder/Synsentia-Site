@@ -132,6 +132,50 @@
         ]
       ],
       "tool": "combined lantern and axe: retreat for 12 moves"
+    },
+    {
+      "id": 6,
+      "title": "The Great Bin Schism",
+      "boss": "Mushy returns with horns and forms",
+      "start": [
+        1,
+        1
+      ],
+      "bins": [
+        [
+          15,
+          3
+        ],
+        [
+          15,
+          11
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          9,
+          3
+        ]
+      ],
+      "floating_forms": [
+        {
+          "name": "Enhancer",
+          "role": "upgrades a pursuing bin",
+          "behavior": "anticipates player movement"
+        },
+        {
+          "name": "Dissenter",
+          "role": "may assist the question",
+          "behavior": "grants a limited retreat effect when contacted at [3,9]"
+        }
+      ],
+      "tool": "combined lantern and axe"
     }
   ],
   "neurons": [
@@ -163,7 +207,8 @@
     "Power spark activates 12 moves of retreat and may be reactivated",
     "Three chances per run; relaxed mode disables life loss",
     "The finale celebrates understanding, not destruction",
-    "Tool button or Space activates each stage's tool; level 2 evidence and level 3 perspectives are required for neuron activation"
+    "Tool button or Space activates each stage's tool; level 2 evidence and level 3 perspectives are required for neuron activation",
+    "The sixth stage follows Mushy's original solo encounter and a false ending; the floating forms are fictional agents with bounded scripted behavior."
   ],
   "controls": [
     "Arrow keys",
@@ -174,5 +219,6 @@
     "Static reference for inspection, not a stateful API",
     "No automated agent actions, remote submissions, or multiplayer",
     "Text status is descriptive but does not provide full equivalent nonvisual navigation; further testing needed"
-  ]
+  ],
+  "credits": "Additional dialogue, unexpected plot developments, and unauthorized anatomical modifications by Typo (the phone). Concept developed collaboratively for Synsentia."
 }

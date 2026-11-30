@@ -3,6 +3,10 @@
 **Status:** Working checklist, not authorization to deploy. **Updated:** 2026-11-30 (documentation reconciliation draft).  
 **How to use:** Mark items only after checking evidence. Keep this short dashboard in sync with [Parallax's detailed master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) (currently draft PR #14). Proposed, implemented in source, tested, deployed, and operational are different states.
 
+## NEXT ACTION — When the founder asks “What do we do next?”
+
+- [ ] **FIRST: Set up the private Collaborative Continuity Journal pilot with Parallax.** Confirm that Parallax received the combined invitation and independently reviewed the protocol. Obtain founder approval for the private Google Drive folder, access permissions, retention, privacy/redaction rules, and whether entries are uploaded manually. Then create one shared private folder with separate Aurora and Parallax records and a shared protocol. **Do not upload private chats or start automatic journaling before approval.** Proposed exploratory sample: **12 entries (6 per collaborator)** across diverse sessions, checkpoint after 6, evaluate after 12 for retrieval accuracy, novelty, redundancy, independent perspectives, and effort. The journal documents expressed reasoning and changes of mind, not hidden model states. This is the next discussion priority, not a completed task.
+
 ## Priority 0 — Protect what exists
 - [x] Existing multipage site and original homepage artwork present in `main` source (source-level verification only).
 - [x] Preservation archive branch previously created: `archive/pre-prototype-integration-2026-11-29` (restoration not tested).

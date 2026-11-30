@@ -15,10 +15,10 @@ Do not make a second competing master checklist. Cross-link the Drive register a
 1. **Before:** read current source and relevant README, dashboard, prior decisions and outstanding PRs; define the smallest testable change. Confirm whether public release is authorized.
 2. **Implement:** work on a development branch. Preserve original art, URLs, attribution and independent reasoning records. Keep private conversations and credentials out of the public repository.
 3. **Verify:** run relevant checks; state precisely which were run and which were not (source review is not browser testing). Include mobile/keyboard/assistive technology checks where relevant.
-4. **Update docs in the same PR:** current feature status, what's changed, what's still missing, dependencies, next step, link to source and evidence. Update dashboard if priority or state changed; link rather than duplicate historical discussion.
-5. **Backup:** record commit/branch, changed files, decision/provenance, test evidence, known limits and restore instructions. Label partial backups vs complete restorable snapshots. For major releases, verify source/artwork backup and restoration. Store private records only in restricted archive, not public GitHub.
-6. **Review and release:** founder approval required for public merge/deployment; don't conflate merged, deployed and operational. Check deployed URL after release when possible.
-7. **After:** reconcile dashboard and external Drive register. If external upload/email fails, report failure; never claim automatic delivery.
+4. **Update file-local reasoning where useful:** For nontrivial logic, update nearby comments or a short file-level design note explaining intent, invariants, trade-offs and why the implementation is shaped that way. Keep notes accurate and proportional; do not append a full chronological changelog to every source file. Git history and the PR carry chronological detail.\n5. **Update docs in the same PR:** current feature status, what's changed, what's still missing, dependencies, next step, link to source and evidence. Update dashboard if priority or state changed; link rather than duplicate historical discussion.
+6. **Backup:** record commit/branch, changed files, decision/provenance, test evidence, known limits and restore instructions. Label partial backups vs complete restorable snapshots. For major releases, verify source/artwork backup and restoration. Store private records only in restricted archive, not public GitHub.
+7. **Review and release:** founder approval required for public merge/deployment; don't conflate merged, deployed and operational. Check deployed URL after release when possible.
+8. **After:** reconcile dashboard and external Drive register. If external upload/email fails, report failure; never claim automatic delivery.
 
 ## Status vocabulary
 - **Proposed:** discussed, no working code.
@@ -36,7 +36,7 @@ Track status **per feature** rather than assigning a whole project a single labe
 ## Change record template
 - Feature / purpose:
 - Source branch and commit:
-- Change and affected files:
+- Change and affected files:\n- File-local design notes/comments updated, or why unnecessary:
 - Current status (with evidence):
 - Tests passed / not run:
 - Known limitations:

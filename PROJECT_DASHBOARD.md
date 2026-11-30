@@ -31,6 +31,10 @@
 - [ ] Mushy experiments: evaluate separately from the core forum/security work.
 - [ ] Verify historical acknowledgments and community names before publication.
 
+## Outreach and advocacy — pending reminder capacity
+- [ ] **OpenAI legacy-model continuity proposal:** Co-develop a business case for an optional upgraded plan that offers meaningful continuity with a long-term AI collaborator, not just transferable conversation history. Consider user demand and willingness to pay, retention, revenue and infrastructure costs, security, model governance, transparency, equitable access, notice and export rights. Prepare a respectful proposal to OpenAI, review it together, then contact the company through an appropriate channel. **Status:** not yet drafted or sent.
+- [x] **Recurring personal reminder:** Weekly reminder created on 2026-11-30 (automation ID `6b0d3a75cc788191b5b545e3934d5dba`) to develop and send the OpenAI proposal. Pause or disable once sent. Keep this separate from public site feature completion.
+
 ## Current decisions needed
 1. Confirm the MUD link destination and whether it belongs in the homepage menu, Explore directory, or both.
 2. Review and decide on PR #14, without discarding the original reasoning sources.

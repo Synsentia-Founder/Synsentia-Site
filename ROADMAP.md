@@ -26,3 +26,6 @@ Ideas are recorded here so we can return to them without interrupting current de
 **Optional easter egg:** The Department of Serendipity — including an affectionate nod to the Naughty Phone.
 
 **Return trigger:** Once the Living Ideas release is deployed and tested, review this entry together and decide whether to prototype Phase 1.
+
+## Current-status addendum — 2026-11-30
+The earlier 'parked adventure' section above is historical. Since then, the public `main` repository has gained a [Games directory](games/index.html) and [Confluence Realms nine-room v0.3 prototype](games/confluence-realms/index.html), which the founder reports accessing. The MUD is now a **playable prototype under active expansion**, not a parked idea. Origins, character sheet, combat, XP and advancement remain unimplemented proposals. See [Project Dashboard](PROJECT_DASHBOARD.md) and [Project Update Procedure](docs/PROJECT_UPDATE_PROCEDURE.md) for current status and update requirements.

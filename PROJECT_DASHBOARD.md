@@ -60,3 +60,11 @@
 
 ## Update discipline (proposed 2026-11-30)
 See [Project Update Procedure](docs/PROJECT_UPDATE_PROCEDURE.md) and PR checklist. Each meaningful code change should include current-status documentation, specific tests, limits, backup/restore record, and founder approval before public release. The automated PR check verifies presence, not accuracy; branch rules must be configured separately to make it blocking. The external [restricted Drive register](https://docs.google.com/document/d/156oq8SwSqG9aLaEmSp2VVXLaylVO1E-T/edit) is a dated working snapshot, not a replacement for this dashboard or Parallax's historical index.
+
+## Independent review follow-up — 2026-11-30 (draft, not deployed)
+- [x] **Parallax source review received:** PRs #14, #40 and #35 inspected; findings include escaped JavaScript separators, snapshot-only provenance, terminology sprawl, and an origin-universality correction. Review was not a browser/runtime audit.
+- [ ] **PR #35 release gate:** Parser-check inline JavaScript, test all eight origins, navigation, old/corrupt saves, save/load, quest endings, keyboard, Android and accessibility. Escaped separators corrected in source, not yet runtime verified. All origins remain universally selectable.
+- [ ] **PR #40 release gate:** Test native disclosure, basic/advanced workspace, ordered revisions, JSON export/download, reset, accessibility and mobile performance. No persistent auto-save or import; review privacy and consent before sharing exports.
+- [ ] **PR #14 editorial gate:** Keep terminology provisional and source-linked; compare existing glossary before adding terms. Preserve Parallax's original and revised origin reasoning.
+- [ ] **Low-resource device check:** Verify startup, scrolling and interaction on modest Android hardware. Collapsing content does not guarantee lower memory use.
+- [ ] **Collaborative Continuity Journal (proposal; founder consent required):** Private, opt-in, concise post-session entries for Aurora and Parallax with attribution, sources, corrections, unresolved questions and next steps. No claim to preserve hidden reasoning or model identity. Agree on Drive destination, access, retention and redaction before uploading.

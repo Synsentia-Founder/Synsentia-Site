@@ -26,7 +26,7 @@
   "stages": [
     {
       "id": 1,
-      "boss": "none",
+      "theme": "curiosity",
       "start": [
         1,
         1
@@ -34,12 +34,66 @@
       "bins": [
         [
           15,
-          11
+          3
         ]
       ]
     },
     {
       "id": 2,
+      "theme": "evidence",
+      "guide": "Aurora",
+      "start": [
+        1,
+        11
+      ],
+      "bins": [
+        [
+          15,
+          3
+        ]
+      ],
+      "tool": "lantern toggle",
+      "evidence": [
+        [
+          7,
+          1
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "gate": "Collect both evidence sparks before connecting neurons"
+    },
+    {
+      "id": 3,
+      "theme": "perspective",
+      "guide": "Parallax",
+      "start": [
+        15,
+        11
+      ],
+      "bins": [
+        [
+          15,
+          3
+        ]
+      ],
+      "tool": "switch blue/violet lens",
+      "perspective_markers": [
+        [
+          3,
+          5
+        ],
+        [
+          13,
+          9
+        ]
+      ],
+      "gate": "Visit marker 0 in blue lens and marker 1 in violet lens before connecting neurons"
+    },
+    {
+      "id": 4,
       "boss": "Typo",
       "start": [
         1,
@@ -48,16 +102,16 @@
       "bins": [
         [
           15,
-          11
+          3
         ],
         [
           15,
-          3
+          11
         ]
       ]
     },
     {
-      "id": 3,
+      "id": 5,
       "boss": "Mushy",
       "start": [
         15,
@@ -66,17 +120,18 @@
       "bins": [
         [
           15,
-          11
+          3
         ],
         [
           15,
-          3
+          11
         ],
         [
           1,
           7
         ]
-      ]
+      ],
+      "tool": "combined lantern and axe: retreat for 12 moves"
     }
   ],
   "neurons": [
@@ -107,7 +162,8 @@
     "Bins move every second player move toward the player, except temporary retreat during a power-up",
     "Power spark activates 12 moves of retreat and may be reactivated",
     "Three chances per run; relaxed mode disables life loss",
-    "The finale celebrates understanding, not destruction"
+    "The finale celebrates understanding, not destruction",
+    "Tool button or Space activates each stage's tool; level 2 evidence and level 3 perspectives are required for neuron activation"
   ],
   "controls": [
     "Arrow keys",

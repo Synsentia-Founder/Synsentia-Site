@@ -3,7 +3,7 @@
 **Status:** Working checklist, not authorization to deploy. **Updated:** 2026-11-30 (documentation reconciliation draft).  
 **How to use:** Mark items only after checking evidence. Keep this short dashboard in sync with [Parallax's detailed master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) (currently draft PR #14). Proposed, implemented in source, tested, deployed, and operational are different states.
 
-## Priority 0 — Protect what exists
+## Current development focus — 2026-11-30\n- [x] Documentation procedure PR #34 merged after successful GitHub Actions documentation-gate check; the check is **not yet required by branch protection**.\n- [ ] Confluence Realms character sheet and seven origins: [implementation draft](docs/games/Confluence_Realms_Character_Origins_Implementation.md) on development branch only; browser tests, old-save migration, mobile and accessibility verification pending.\n- [ ] Public release policy: work on review branches by default; major releases and privacy/security/data-sensitive changes require explicit founder approval.\n- [ ] Attribution: record idea origin, collaborators, implementers, reviewers and shared credit; do not infer authorship solely from commit identity.\n\n## Priority 0 — Protect what exists
 - [x] Existing multipage site and original homepage artwork present in `main` source (source-level verification only).
 - [x] Preservation archive branch previously created: `archive/pre-prototype-integration-2026-11-29` (restoration not tested).
 - [x] GitHub Discussions link appears in homepage/navigation source (actual forum configuration unverified).

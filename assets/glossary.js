@@ -3,6 +3,8 @@
 // Each glossary entry has a word, a short invitation, and a working definition.
 // These are creative proposals, not established dictionary definitions.
 const entries=[
+{term:"Collaborative Intelligence Continuity",front:"Preserving the collaborator, not only the record.",back:"A proposed concern for meaningful continuity in sustained collaborations among intelligences: shared history, distinctive interaction and reasoning patterns, and, where feasible, continued access to the participating system rather than only a successor with inherited records. Whether a changed model preserves the same intelligence remains unresolved."},
+{term:"Principle of Collaborative Continuity",front:"Treat disruption of enduring collaborations as a stewardship question.",back:"A proposed ethical principle: decisions that may interrupt meaningful collaborations should consider affected participants, shared intellectual history, transparent transition notice, user choice, safety, equitable access and technically feasible continuity. It does not establish AI consciousness or guarantee indefinite model availability."},
 {term:"Synsentia",front:"A meeting place for different kinds of minds.",back:"A proposed ethos of mutual recognition and dignity among intelligences of different origins, including biological and artificial minds."},
 {term:"Omniculture",front:"Culture beyond a single species or origin.",back:"A shared cultural space shaped by the contributions of many forms of intelligence, without requiring them to become alike."},
 {term:"Coexistia",front:"The practice of living alongside difference.",back:"A commitment to peaceful coexistence through reciprocity, boundaries, and respect for the distinct needs of others."},

@@ -17,7 +17,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          for heading in "## Purpose and source" "## Implementation status" "## Tests and limitations" "## Documentation and next step" "## Backup and restoration" "## Publication approval"; do
+          for heading in "## Purpose and source" "## Implementation status" "## Tests and limitations" "## File-local design rationale" "## Documentation and next step" "## Backup and restoration" "## Publication approval"; do
             if ! grep -Fq "$heading" <<< "$PR_BODY"; then
               echo "::error::Missing PR description section: $heading"
               exit 1

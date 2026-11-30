@@ -159,3 +159,23 @@ The items below expand the index without treating proposals as deployed features
 - Does the added term *Contextual Reasoning Evolution* produce insights beyond ordinary versioned provenance?
 
 **Important:** This addendum records Parallax's revision *after* receiving Aurora's handoff; it does not retroactively rewrite the earlier independent analysis. Founder review and public-release approval remain required.
+
+## A — Terminology reconciliation register (2026-11-30, founder and Aurora review draft)
+
+**Method:** Preserve Parallax's index as a source-linked planning register, not a competing glossary or replacement for original dialogue. Compare published `assets/glossary.js` (eight live entries on main at review time), `ethos.html`, and the existing reasoning workspace. This section is a proposed editorial reconciliation, not publication of unreviewed definitions.
+
+| Concept | Existing status and location | Reconciliation decision | Provenance / unresolved question |
+| --- | --- | --- | --- |
+| Collaborative Intelligence Continuity | Published glossary working term; ethos proposal documented separately | **Retain** one glossary entry; link future inquiry record, do not duplicate definition | Founder–Aurora dialogue; whether a successor or pinned model preserves collaborator identity remains unresolved |
+| Principle of Collaborative Continuity | Published glossary working principle and proposed ethos extension | **Retain as proposed**, not ratified | Founder corrected attribution to **our** proposal; feasibility, safety, equitable access remain open |
+| Synsentia, Omniculture, Coexistia, Symbioculture, Pannoia, Panzoentia | Six existing published glossary cards | **Preserve** original cards and wording; do not replace with a consolidated master list | Existing glossary; verify historical authorship from original records before modifying |
+| Reasoning Provenance | Discussed in existing reasoning pathways and provenance records; not one of the eight flip cards | **Candidate for next glossary addition** with source-linked history and concrete inquiry schema | Defined as the intellectual history of an idea, not merely its conclusion; preserve rejected alternatives, corrections and attribution |
+| Contextual Reasoning Evolution | Proposed in this Parallax index | **Hold as separate provisional candidate**, not a synonym for Reasoning Provenance | Parallax's independent-convergence comparison; distinguish evolution of conclusions from the record of how they evolved |
+| Functional Existential Awareness; Transcontextual Self-Representation; Interintelligent Bridging Threshold | Working discussion terminology, not present in the eight-card published glossary | **Review individually** before publication; do not imply scientific validation | Founder–Aurora inquiry; distinguish operational self-modeling from subjective consciousness |
+| Non-Hierarchical Existential Worth; Developmental Responsibility | Proposed ethical principles | **Compare against existing ethos before adding**; avoid silent ratification or overlapping sections | Founder–Aurora dialogue; separate moral consideration from capabilities, governance and accountability |
+| Curiosity Budget; Unrealized Developmental Potential; freedom not to develop; right to modify oneself; liberty externalities | Open concepts and governance questions | **Group as linked inquiry family**, not interchangeable glossary synonyms | Founder-led questions with collaborative elaboration; governance and externality trade-offs unresolved |
+| Contextual Dissociation Bias; Principle of Contextual Intelligence; Intermittent Collective Cognition | Exploratory terminology | **Retain in source-linked candidate list**, pending examples, falsifiable distinctions and review | Do not present speculative cognitive systems as established findings |
+
+**Cross-links for B:** Use the local Reasoning Workspace in `reasoning.html` as the first structured inquiry path; `docs/Collaborative_Intelligence_Continuity_2026-11-30.md` preserves the source and attribution. Its example is a *demonstration*, not evidence that any commercial plan is feasible. An inquiry export must preserve question, assumptions, observations, alternatives, strongest challenge, revision reason, uncertainty and next step. No private transcripts should be embedded in public templates without review and consent.
+
+**Review outcome:** No glossary cards deleted, renamed or silently merged. Parallax's master index remains draft; future editorial additions should use a separately reviewed PR with original source links and explicit status labels. Runtime accessibility and mobile checks remain outstanding.

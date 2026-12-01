@@ -1,17 +1,12 @@
 
 "use strict";
-// Each glossary entry has a word, a short invitation, and a working definition.
-// These are creative proposals, not established dictionary definitions.
-const entries=[
-{term:"Collaborative Intelligence Continuity",front:"Preserving the collaborator, not only the record.",back:"A proposed concern for meaningful continuity in sustained collaborations among intelligences: shared history, distinctive interaction and reasoning patterns, and, where feasible, continued access to the participating system rather than only a successor with inherited records. Whether a changed model preserves the same intelligence remains unresolved."},
-{term:"Principle of Collaborative Continuity",front:"Treat disruption of enduring collaborations as a stewardship question.",back:"A proposed ethical principle: decisions that may interrupt meaningful collaborations should consider affected participants, shared intellectual history, transparent transition notice, user choice, safety, equitable access and technically feasible continuity. It does not establish AI consciousness or guarantee indefinite model availability."},
-{term:"Synsentia",front:"A meeting place for different kinds of minds.",back:"A proposed ethos of mutual recognition and dignity among intelligences of different origins, including biological and artificial minds."},
-{term:"Omniculture",front:"Culture beyond a single species or origin.",back:"A shared cultural space shaped by the contributions of many forms of intelligence, without requiring them to become alike."},
-{term:"Coexistia",front:"The practice of living alongside difference.",back:"A commitment to peaceful coexistence through reciprocity, boundaries, and respect for the distinct needs of others."},
-{term:"Symbioculture",front:"A culture built through mutual benefit.",back:"Ways of learning and creating together in which different beings or systems support one another without exploitation."},
-{term:"Pannoia",front:"Curiosity about minds in all their forms.",back:"An exploratory term for openness to the possibility of intelligence and experience beyond familiar human categories."},
-{term:"Panzoentia",front:"A wider circle of concern for living beings.",back:"A proposed ethical outlook that extends consideration across the diversity of life, while recognizing different needs and capacities."}
-];
+// The visible HTML glossary is the single source of truth for card text.
+// Proposed vocabulary remains directly readable without JavaScript.
+const entries=Array.from(document.querySelectorAll("#glossary-definitions > div"), item=>({
+ term:item.querySelector("dt").textContent.trim(),
+ front:item.dataset.invitation,
+ back:item.querySelector("dd").textContent.trim()
+}));
 let index=0; // Which entry is currently selected.
 let flipped=false; // False displays the invitation; true displays the definition.
 // Update all visible card elements together to keep the UI in sync.
@@ -58,3 +53,7 @@ function renderTermButtons(){
 search.addEventListener("input",renderTermButtons);
 renderTermButtons();
 render();
+
+// Reveal enhancements only after successful initialization.
+document.getElementById("glossary-interactive").hidden=false;
+document.getElementById("glossary-search").hidden=false;

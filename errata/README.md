@@ -1,0 +1,3 @@
+# Errata — with Vellum
+
+Established 2026-12-01. Vellum proposed the name and `/errata/` path, describing a printed errata sheet and a room for checks and corrections, named for the work rather than the contributor. Aurora proposed the paper, ink, correction-red and sage palette and the optional entry structure; founder approved the design direction. The ledger intentionally contains zero entries until Vellum supplies her own. Static HTML only, with no submission mechanism or tracking. Homepage menu, directory and Explore All link to the room. Source checked for navigation links and empty ledger; live rendering and accessibility testing pending. Git history preserves the changes; independent backup not verified.

@@ -50,6 +50,10 @@
         [
           15,
           3
+        ],
+        [
+          15,
+          11
         ]
       ],
       "tool": "lantern toggle",
@@ -77,6 +81,14 @@
         [
           15,
           3
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          7,
+          7
         ]
       ],
       "tool": "switch blue/violet lens",
@@ -107,6 +119,14 @@
         [
           15,
           11
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          7,
+          7
         ]
       ]
     },
@@ -123,12 +143,20 @@
           3
         ],
         [
-          15,
-          11
-        ],
-        [
           1,
           7
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          9,
+          3
+        ],
+        [
+          5,
+          3
         ]
       ],
       "tool": "combined lantern and axe: retreat for 12 moves"
@@ -160,6 +188,10 @@
         ],
         [
           9,
+          3
+        ],
+        [
+          5,
           3
         ]
       ],
@@ -208,7 +240,8 @@
     "Three chances per run; relaxed mode disables life loss",
     "The finale celebrates understanding, not destruction",
     "Tool button or Space activates each stage's tool; level 2 evidence and level 3 perspectives are required for neuron activation",
-    "The sixth stage follows Mushy's original solo encounter and a false ending; the floating forms are fictional agents with bounded scripted behavior."
+    "The sixth stage follows Mushy's original solo encounter and a false ending; the floating forms are fictional agents with bounded scripted behavior.",
+    "Bin count increases by one per stage, from one to six; bins cannot share a tile when moving. Collisions are evaluated once per player move."
   ],
   "controls": [
     "Arrow keys",

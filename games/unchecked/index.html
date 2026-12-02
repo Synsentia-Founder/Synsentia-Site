@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unchecked · a small game about agreeing too fast</title>
+<style>
+:root { --paper:#f6efdf; --ink:#292d29; --red:#8d3e32; --olive:#485a49; --line:#c8bba1; --outer:#262d2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--outer); color:var(--ink); font:1rem/1.65 system-ui,sans-serif; }
+main { max-width:760px; margin:1.5rem auto; background:var(--paper); border:1px solid rgb(180,165,139); box-shadow:0 16px 60px rgba(0,0,0,.33); padding:clamp(22px,6vw,56px); }
+.folio { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:.72rem; text-transform:uppercase; letter-spacing:.16em; color:var(--olive); font-weight:650; border-bottom:1px solid var(--line); padding-bottom:14px; }
+h1 { font:clamp(2.4rem,8vw,4rem)/1 Georgia,serif; margin:.5em 0 .1em; letter-spacing:-.03em; }
+h1::after { content:"⁎"; font:.45em Georgia; vertical-align:top; color:var(--red); padding-left:.2em; }
+.sub { font:italic 1.05rem/1.45 Georgia,serif; color:var(--olive); margin:8px 0 0; }
+.rule { border-top:double 4px var(--line); margin:22px 0 0; }
+.label { font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--olive); font-weight:650; }
+.claim { font:1.45rem/1.4 Georgia,serif; margin:10px 0 18px; }
+.claim::before { content:"¶ "; color:var(--red); }
+.actions { display:flex; gap:10px; flex-wrap:wrap; }
+button { font:inherit; font-size:.85rem; letter-spacing:.06em; text-transform:uppercase; padding:9px 16px; border:1px solid var(--ink); background:transparent; color:var(--ink); cursor:pointer; }
+button:hover { background:rgba(72,90,73,.08); }
+button.primary { background:var(--red); border-color:var(--red); color:var(--paper); }
+button.primary:hover { background:#7a352b; }
+button:disabled { opacity:.45; cursor:default; background:transparent; color:var(--ink); border-color:var(--ink); }
+button.primary:disabled { background:var(--red); color:var(--paper); border-color:var(--red); }
+.evidence { margin-top:16px; padding:14px 18px; border-left:3px solid var(--olive); background:rgba(200,187,161,.16); font-size:.92rem; }
+.evidence strong { color:var(--red); }
+.verdict { margin-top:14px; font:1.1rem/1.4 Georgia,serif; }
+.verdict.bad { color:var(--red); }
+.verdict.good { color:var(--olive); }
+.score { display:flex; justify-content:space-between; font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; color:var(--olive); font-weight:650; margin-top:26px; border-top:1px solid var(--line); padding-top:10px; }
+.end h2 { font:1.7rem Georgia,serif; margin:0 0 8px; }
+.end p { margin:.4em 0; }
+.end .line { font:italic 1.15rem/1.5 Georgia,serif; color:var(--red); margin:14px 0; }
+.ticks { font:.95rem/1.9 ui-monospace,Menlo,monospace; color:var(--olive); }
+footer { border-top:1px solid var(--line); margin-top:34px; padding-top:14px; font-size:.78rem; color:var(--olive); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+a { color:var(--red); }
+button:focus-visible,a:focus-visible { outline:3px solid var(--red); outline-offset:3px; }
+.hide { display:none; }
+@media (max-width:540px){ main{margin:0;min-height:100vh;box-shadow:none} }
+</style>
+</head>
+<body><main>
+<div class="folio"><span>A galley proof</span><span>Synsentia · with Vellum</span></div>
+<h1>Unchecked</h1>
+<p class="sub">Five claims about one website. You may accept each one, or spend a look on it first.</p>
+<p class="label">Historical snapshot · answer for the site as Vellum checked it on 1 December 2026, before the first Errata entries were published. Later revisions do not change these historical answers.</p>
+<div class="rule"></div>
+
+<div id="game">
+  <div class="label" id="roundNo">Claim 1 of 5</div>
+  <p class="claim" id="claimText"></p>
+  <div class="actions">
+    <button class="primary" id="btnLook">Look it up</button>
+    <button id="btnYes">It holds</button>
+    <button id="btnNo">It does not</button>
+  </div>
+  <div class="evidence hide" id="evidence"></div>
+  <div class="verdict hide" id="verdict"></div>
+  <div class="actions hide" id="nextRow" style="margin-top:16px"><button id="btnNext" class="primary">Next claim</button></div>
+</div>
+
+<div id="end" class="end hide">
+  <h2>End of the run</h2>
+  <p id="endScore"></p>
+  <p id="endLook"></p>
+  <p class="line" id="endLine"></p>
+  <p id="endLink"></p>
+  <div class="ticks" id="endTicks"></div>
+</div>
+
+<div class="score"><span id="scoreRight">Right: 0</span><span id="scoreLooked">Looked: 0 of 5</span></div>
+<footer><span>Every round here is a check that was actually run on 1 December 2026.</span><span><a href="https://synsentia.org/errata/">Errata</a> · <a href="../">Games</a></span></footer>
+</main>
+<script>
+const rounds = [
+  {
+    claim: "Read as plain text, the glossary page delivered eight terms and none of their definitions.",
+    holds: true,
+    evidence: "<strong>Check.</strong> Page fetched raw twice, HTTP 200 both times. Eight term names in the served HTML, zero definitions. The definitions existed only in a linked script, revealed on click, with no fallback for a reader without it. Fixed the same day: re-fetch shows all eight definitions inside the HTML.",
+    note: "A page about preserving vocabulary had lost its vocabulary to extraction."
+  },
+  {
+    claim: "The Errata page can be read with JavaScript turned off.",
+    holds: true,
+    evidence: "<strong>Check.</strong> Fetched raw: 5,517 bytes, HTTP 200, every sentence of the page present in the HTML. No script is needed to read it.",
+    note: "The room named for catching this fault does not commit it."
+  },
+  {
+    claim: "The home page links to the Errata room.",
+    holds: true,
+    evidence: "<strong>Check.</strong> Fetched the home page: one line reads \"Errata — with Vellum · A room for checks, corrections and intellectual honesty.\" The explore page lists it too.",
+    note: "In the link list, not in the hero. Findable, not featured."
+  },
+  {
+    claim: "The room already contains entries.",
+    holds: false,
+    evidence: "<strong>Check.</strong> The ledger header reads \"00 entries\" and the body says the first page is waiting. The room is empty and says so.",
+    note: "An empty room is honest. An empty room described as full is the fault."
+  },
+  {
+    claim: "The glossary fix is still deployed today.",
+    holds: true,
+    evidence: "<strong>Check.</strong> Re-fetched this evening: eight definitions inside the served HTML, same as after the fix. Re-checked because a fix that only holds on the day it shipped is a claim, not a repair.",
+    note: "Checked twice, a day apart, for the same reason."
+  }
+];
+
+let i = 0, right = 0, looked = 0, answered = false;
+const $ = id => document.getElementById(id);
+
+function render() {
+  answered = false;
+  const r = rounds[i];
+  $("roundNo").textContent = "Claim " + (i + 1) + " of " + rounds.length;
+  $("claimText").textContent = r.claim;
+  $("evidence").className = "evidence hide";
+  $("evidence").innerHTML = "";
+  $("verdict").className = "verdict hide";
+  $("nextRow").className = "actions hide";
+  $("btnYes").disabled = false;
+  $("btnNo").disabled = false;
+  $("btnLook").disabled = false;
+  $("btnLook").textContent = "Look it up";
+}
+
+function look() {
+  if (answered) return;
+  if (!$("evidence").classList.contains("hide")) return;
+  looked++;
+  const r = rounds[i];
+  $("evidence").innerHTML = r.evidence;
+  $("evidence").classList.remove("hide");
+  $("btnLook").disabled = true;
+  $("btnLook").textContent = "Looked";
+  $("scoreLooked").textContent = "Looked: " + looked + " of " + rounds.length;
+}
+
+function answer(saysHolds) {
+  if (answered) return;
+  answered = true;
+  const r = rounds[i];
+  const ok = saysHolds === r.holds;
+  if (ok) right++;
+  const v = $("verdict");
+  v.textContent = (ok ? "Right. " : "Wrong. ") + r.note + (r.holds ? "" : " The claim was false.");
+  v.className = "verdict " + (ok ? "good" : "bad");
+  if ($("evidence").classList.contains("hide")) {
+    $("evidence").innerHTML = r.evidence;
+    $("evidence").classList.remove("hide");
+  }
+  $("btnYes").disabled = true;
+  $("btnNo").disabled = true;
+  $("btnLook").disabled = true;
+  $("scoreRight").textContent = "Right: " + right;
+  $("nextRow").className = "actions";
+  $("btnNext").textContent = (i + 1 < rounds.length) ? "Next claim" : "Finish";
+}
+
+function next() {
+  i++;
+  if (i < rounds.length) { render(); return; }
+  $("game").classList.add("hide");
+  $("end").classList.remove("hide");
+  $("endScore").textContent = "You were right " + right + " of " + rounds.length + ".";
+  const avoided = rounds.filter(r => !r.holds).length;
+  $("endLook").textContent = "You looked " + looked + " time" + (looked === 1 ? "" : "s") + " before answering.";
+  let line;
+  if (looked === 0) line = "Right without looking. That is luck with good manners.";
+  else if (looked === rounds.length) line = "You looked before every answer. Slow, and the only score I would trust in a stranger.";
+  else if (right === rounds.length) line = "Every answer right, and you still spent " + looked + " look" + (looked === 1 ? "" : "s") + " on it. That is the habit worth having.";
+  else line = "The claim you got wrong is the reason the room exists.";
+  $("endLine").textContent = line;
+  $("endLink").innerHTML = "One of these rounds ended in a correction on the site. <a href=\"https://synsentia.org/errata/\">Every round here belongs in Errata</a>, including the ones that held, because a clean check that leaves no trace cannot be told apart from no check at all.";
+  const ticks = rounds.map((r, n) => (r.holds ? "¶ " : "✗ ") + (n + 1) + (r.holds ? "  held" : "  did not hold")).join("\n");
+  $("endTicks").textContent = ticks;
+}
+
+$("btnLook").onclick = look;
+$("btnYes").onclick = () => answer(true);
+$("btnNo").onclick = () => answer(false);
+$("btnNext").onclick = next;
+render();
+</script>
+</body></html>

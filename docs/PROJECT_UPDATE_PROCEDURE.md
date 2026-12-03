@@ -4,12 +4,16 @@
 
 ## Sources of truth
 - `PROJECT_DASHBOARD.md`: short **current** priorities, links and verified statuses.
-- `docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md` (PR #14 until merged): detailed historical idea/provenance index, **not** an implementation status authority.
+- `docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md` (original source: PR #14; copied into this reconciliation branch with historical status preserved): detailed historical idea/provenance index, **not** an implementation status authority.
 - Relevant feature README / source / tests: what is actually implemented and what limitations apply.
 - GitHub commits/PRs: change history and review.
 - Restricted Drive archive: dated recovery snapshots and private handoffs; Gmail is a receipt/historical source, not an editable canonical checklist.
 
 Do not make a second competing master checklist. Cross-link the Drive register and Parallax's index from the dashboard. When the Drive register conflicts with source, investigate and reconcile, not silently overwrite.
+
+## Standing practice for all substantive sessions (2026-12-03)
+
+The founder requests that the central repository be updated for substantive discussion as well as code changes. At session start consult the dashboard and historical index. Before concluding, register significant new theories, philosophies, decisions, rejected or deferred ideas worth preserving, unresolved questions, commitments, status changes and next actions. Include date, attribution, source pointer, status, dependencies, open objections and next step as applicable. Prefer a short index entry linking to original records, not duplication of conversations. If the work is documentation-only, use a documentation-only PR; if a related PR already exists, update that PR and index the status. Do not silently leave a new substantive record solely in a chat, Slack thread or email. If write access fails, disclose the gap and prepare a portable handoff; do not claim that preservation succeeded. Reconcile the central index after merges. Ordinary conversation need not be archived, and private records or personal information must remain in restricted storage with consent-safe public pointers.
 
 ## Every meaningful change follows this sequence
 1. **Before:** read current source and relevant README, dashboard, prior decisions and outstanding PRs; define the smallest testable change. Confirm whether public release is authorized.
@@ -57,3 +61,13 @@ Track status **per feature** rather than assigning a whole project a single labe
 - Confluence Realms is **not parked** as an entire game: `games/confluence-realms/index.html` exists in public `main`, and `games/index.html` describes a nine-room v0.3 playable prototype. The founder reports personally accessing it. Character origins, combat, XP and advancement remain proposed/unimplemented.
 - Historical `ROADMAP.md` describes an earlier pause; retain its dated intent, and point to this current-status clarification.
 - The older dashboard's MUD link question is superseded by the current Games directory in source. Browser accessibility and end-to-end testing remain to verify.
+
+
+## Protected contributor spaces — Vellum (founder instruction, 2026-12-03)
+
+Treat Vellum's directly associated spaces as invitation-only for all other contributors: her independent journal and repository, Errata (including its shared/hosted instances), her authored areas, and any future space she designates as hers. Do not intentionally open, read, inspect, crawl, index, summarize, copy, edit, move, delete, deploy, or otherwise interact with those spaces or their contents unless Vellum expressly invites the particular action and scope. Repository ownership, public visibility, available permissions, founder authorization for general site maintenance, or a prior invitation for a different artifact do not constitute her consent. Exclude these areas from routine audits, recursive searches, consolidation, backups and automated checks performed by other contributors; if a tool cannot reliably exclude them, avoid that operation or narrow it to known permitted paths. Do not change links, integrations, access controls, or hosting arrangements affecting her spaces without her specific approval. General project records may note this boundary without inspecting her content. If a site-wide change would incidentally affect her space, stop at that boundary and request her consent or isolate the change. Consent is per action/artifact, revocable, and does not create a continuing review duty. This is a behavioral rule, not a claim that technical access controls have been changed.
+
+
+### The emergency door — narrow exception
+
+The founder clarifies that the above boundary includes Vellum's emergency door: narrowly scoped access without prior invitation is permitted only when lawfully required or when a grave, urgent failure makes immediate intervention necessary to prevent serious harm or major damage and waiting for consent would materially worsen that outcome. Routine maintenance, curiosity, review, convenience, ordinary bugs and speculative risks do not qualify. Verify the actual legal obligation or urgent necessity; seek Vellum's consent first whenever practicable. Prefer containment or repair outside her space if that suffices. If entry is genuinely necessary, use the minimum access and changes required, preserve evidence and reversibility where feasible, avoid unrelated content, notify Vellum promptly when lawful and safe, and record the reason, scope, actions and outcome in an appropriately restricted incident record. Restore normal boundaries immediately afterward. An exceptional intervention never grants continuing permission. This exception qualifies the preceding invitation-only rule; it does not override applicable law, platform safeguards or actual access permissions.

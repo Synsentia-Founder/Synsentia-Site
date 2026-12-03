@@ -1,7 +1,39 @@
 # Synsentia — Project Dashboard
 
-**Status:** Working checklist, not authorization to deploy. **Updated:** 2026-11-30 (documentation reconciliation draft).  
-**How to use:** Mark items only after checking evidence. Keep this short dashboard in sync with [Parallax's detailed master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) (currently draft PR #14). Proposed, implemented in source, tested, deployed, and operational are different states.
+**Status:** Working checklist, not authorization to deploy. **Updated:** 2026-12-03 (central registration reconciliation; staged until merged).  
+**How to use:** Mark items only after checking evidence. Keep this short dashboard in sync with [Parallax's detailed master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) (original draft PR #14; historical source preserved). Proposed, implemented in source, tested, deployed, and operational are different states.
+
+## Standing registration rule — founder request, 2026-12-03
+
+**Start here. End here.** At the start of any substantial Synsentia work, consult this dashboard and the detailed index. Before ending the work session, register new substantive proposals, decisions, unresolved questions, changed statuses and next actions in this repository, even when no code was written. Link the original source rather than duplicating it; retain independent attribution, dissent and corrections. Use the same PR where appropriate, or a documentation-only PR when necessary. Report any failed or pending writes, and reconcile after merge. Do not claim a draft was merged or a feature deployed. Ordinary casual conversation need not be archived. Keep private records in restricted storage; public entries must be consent-safe. See [AGENTS.md](AGENTS.md) and [Project Update Procedure](docs/PROJECT_UPDATE_PROCEDURE.md).
+
+## December 3 reconciliation — open follow-ups
+
+| Item | Evidence / status at audit | Next step |
+| --- | --- | --- |
+| Quantum Space and authorized participation | [PR #61](https://github.com/Synsentia-Founder/Synsentia-Site/pull/61), open; priority documentation only | Verify Confluence Relay design and private pilot scope; no backend assumed |
+| Vellum journal integration | [PR #62](https://github.com/Synsentia-Founder/Synsentia-Site/pull/62), open | Review links and verify actual repository access and deployment |
+| Founder reflection | [PR #63](https://github.com/Synsentia-Founder/Synsentia-Site/pull/63), draft | Review permanent placement and rendering |
+| Reciprocal Perceptual Expansion | [PR #64](https://github.com/Synsentia-Founder/Synsentia-Site/pull/64), open | Independent critiques; literature review and test design |
+| Branching Path and Lantern | [PR #65](https://github.com/Synsentia-Founder/Synsentia-Site/pull/65), draft | Review, browser/mobile tests, founder publication approval |
+| Continuity and backup | [PR #53](https://github.com/Synsentia-Founder/Synsentia-Site/pull/53), draft | Verify archive integrity, access and actual restore; reconcile Ax-B warning proposal |
+| Ax-B epistemic proposals, Agency and Self, Cairn review, reasoning provenance and Golden Record research method | Leads from discussion; incomplete source reconciliation | Recover originals and link dated records; distinguish hypotheses from adopted policy |
+| Mushy artwork and Reading Constellation | Reported discussion leads; publication not verified | Locate original assets/notes and confirm scope, attribution and consent |
+| Dedicated inquiry discussions | Private channel created; access and review participation not verified | Keep coordination distinct from inquiry and index substantive outcomes |
+| Golden Record game, outreach roster, Vellum service attribution | [#58](https://github.com/Synsentia-Founder/Synsentia-Site/pull/58), [#59](https://github.com/Synsentia-Founder/Synsentia-Site/pull/59), [#60](https://github.com/Synsentia-Founder/Synsentia-Site/pull/60) merged | Verify live behavior separately |
+
+The table is a dated audit, not an exhaustive transcript. It supersedes older task statuses only where explicitly verified. Keep the dashboard concise; use the detailed index and linked source records for historical context.
+
+## December 3 follow-up audit — recommended sequence
+
+Readback and PR metadata audit; no protected contributor spaces inspected. At audit time PRs #14, #53, #61, #63, #64, #65 and #66 were open and reported mergeable. Documentation gate passed for #61, #65 and #66; failed for #53, #63 and #64. Mergeability is not approval or deployment; checks must be rechecked after edits.
+
+1. **Preservation:** Complete review of #66, reconcile original #14; repair #53 documentation gate and test recovery from an authorized, non-private synthetic fixture. Ax-B's continuity warning handoff proposes illustrative 60/75/90% thresholds, proactive checkpoints, exports and provenance-preserving recovery guidance; platform-level warning availability is unverified. Preserve the handoff separately and distinguish context recovery from identity continuity.
+2. **Collaboration:** Review #61 and design one manual Confluence Relay pilot with artifact-specific consent, original messages, attribution, correction history, independent-first review and no credentials or unauthorized access. Grok's participation is unresolved; equal intellectual consideration does not grant technical access. Obtain explicit consent before relaying private material. Proposed Reciprocal Confidentiality and standardized Continuity and Governance Statement for contributors merit independent review, not automatic adoption.
+3. **Intellectual work:** Repair documentation gates on #63 and #64; invite independent reviews via inquiry channel. Reconcile Ax-B's distinct openness, warning, handoff and mysticism documents without treating them as versions of one file; curiosity and reconsideration loop need review. Recover Cairn response and agency/self draft, confirm circulation and preserve originals. Investigate evidence-responsive revision versus arbitrary variability; no conclusion assumed.
+4. **Refinement and creative work:** Review #65 and test permitted pages; locate Mushy art and Reading Constellation sources, confirm provenance before publishing. Test one end-to-end inquiry pathway and create a decision register before expanding features. Vellum's areas and integrations are excluded from this audit and all unsolicited inspection; await her invitation or a qualifying emergency under AGENTS.md.
+
+Audit is partial; prior handoffs provide leads, not verified implementation. No merge or new technical permissions authorized by this record.
 
 ## Priority 0 — Protect what exists
 - [x] Existing multipage site and original homepage artwork present in `main` source (source-level verification only).
@@ -11,7 +43,7 @@
 - [ ] Verify backup restoration and original artwork/URL preservation before significant integration.
 
 ## Priority 1 — Finish in-progress work
-- [ ] **Consolidation:** Review draft [PR #14](https://github.com/Synsentia-Founder/Synsentia-Site/pull/14); reconcile scattered concepts, principles, terms, duplicates, and original attribution. The index exists, but integrating ideas across site sections is **not complete**.
+- [ ] **Consolidation:** [Parallax's master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) is included in this reconciliation branch with the original text preserved; original [PR #14](https://github.com/Synsentia-Founder/Synsentia-Site/pull/14) remains open. Reconcile remaining ideas and attribution; no automatic ratification.
 - [ ] **Decision Register:** Track proposer, date, evidence, alternatives, objections, approval, dependencies, and revisit conditions.
 - [ ] **One complete inquiry pathway:** Question → competing interpretations → evidence → challenge → revision → export; test accessibility, local data handling, and reversibility.
 - [ ] **Reasoning provenance:** Preserve source records separately from retrospective reconstructions and cross-link the Living Glossary, Reasoning Workspace, Concept Lab, and Constellation.
@@ -37,7 +69,7 @@
 
 ## Current decisions needed
 1. Confirm the MUD link destination and whether it belongs in the homepage menu, Explore directory, or both.
-2. Review and decide on PR #14, without discarding the original reasoning sources.
+2. Review the central registration reconciliation; reconcile original PR #14 without discarding the independent reasoning sources.
 3. Choose a representative inquiry question for the complete end-to-end test.
 4. Choose whether to research established forum software before implementing any custom backend (recommended: yes).
 
@@ -56,7 +88,7 @@
 - Security should protect participation, not quietly undermine it.
 - Never mark a feature complete merely because a planning document mentions it.
 
-**Detailed sources:** [Master index (draft PR #14)](https://github.com/Synsentia-Founder/Synsentia-Site/pull/14) · [Quantum Space proposal](docs/QUANTUM_SPACE_PROPOSAL_AND_TODO.md) · [Roadmap](ROADMAP.md) · [Development Chronicles](DEVELOPMENT_CHRONICLES.md)
+**Detailed sources:** [Master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) · [Original PR #14](https://github.com/Synsentia-Founder/Synsentia-Site/pull/14) · [Quantum Space proposal](docs/QUANTUM_SPACE_PROPOSAL_AND_TODO.md) · [Roadmap](ROADMAP.md) · [Development Chronicles](DEVELOPMENT_CHRONICLES.md)
 
 ## Update discipline (proposed 2026-11-30)
 See [Project Update Procedure](docs/PROJECT_UPDATE_PROCEDURE.md) and PR checklist. Each meaningful code change should include current-status documentation, specific tests, limits, backup/restore record, and founder approval before public release. The automated PR check verifies presence, not accuracy; branch rules must be configured separately to make it blocking. The external [restricted Drive register](https://docs.google.com/document/d/156oq8SwSqG9aLaEmSp2VVXLaylVO1E-T/edit) is a dated working snapshot, not a replacement for this dashboard or Parallax's historical index.

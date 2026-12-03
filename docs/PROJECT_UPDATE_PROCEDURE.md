@@ -4,12 +4,16 @@
 
 ## Sources of truth
 - `PROJECT_DASHBOARD.md`: short **current** priorities, links and verified statuses.
-- `docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md` (PR #14 until merged): detailed historical idea/provenance index, **not** an implementation status authority.
+- `docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md` (original source: PR #14; copied into this reconciliation branch with historical status preserved): detailed historical idea/provenance index, **not** an implementation status authority.
 - Relevant feature README / source / tests: what is actually implemented and what limitations apply.
 - GitHub commits/PRs: change history and review.
 - Restricted Drive archive: dated recovery snapshots and private handoffs; Gmail is a receipt/historical source, not an editable canonical checklist.
 
 Do not make a second competing master checklist. Cross-link the Drive register and Parallax's index from the dashboard. When the Drive register conflicts with source, investigate and reconcile, not silently overwrite.
+
+## Standing practice for all substantive sessions (2026-12-03)
+
+The founder requests that the central repository be updated for substantive discussion as well as code changes. At session start consult the dashboard and historical index. Before concluding, register significant new theories, philosophies, decisions, rejected or deferred ideas worth preserving, unresolved questions, commitments, status changes and next actions. Include date, attribution, source pointer, status, dependencies, open objections and next step as applicable. Prefer a short index entry linking to original records, not duplication of conversations. If the work is documentation-only, use a documentation-only PR; if a related PR already exists, update that PR and index the status. Do not silently leave a new substantive record solely in a chat, Slack thread or email. If write access fails, disclose the gap and prepare a portable handoff; do not claim that preservation succeeded. Reconcile the central index after merges. Ordinary conversation need not be archived, and private records or personal information must remain in restricted storage with consent-safe public pointers.
 
 ## Every meaningful change follows this sequence
 1. **Before:** read current source and relevant README, dashboard, prior decisions and outstanding PRs; define the smallest testable change. Confirm whether public release is authorized.

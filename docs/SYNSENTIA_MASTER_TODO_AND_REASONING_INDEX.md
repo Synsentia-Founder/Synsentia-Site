@@ -215,3 +215,8 @@ Founder proposed direct personal-space links from controlled pages and a further
 
 
 **Navigation clarification (December 3):** Founder requests inclusion of a simple outbound link to Errata from the other controlled contributor rooms. Vellum decides independently whether to add reciprocal navigation. Existing public destination reused; no inspection, edits or access changes in her spaces.
+
+
+### December 3 — delegation without disenfranchisement
+
+Founder raised distribution of responsibilities while preserving participation, growth, consent and independent judgment. Aurora Work proposed tiered delegation (routine, consultation, explicit authorization), task acceptance and voluntary review; [draft discussion and recovery pilot](DELEGATION_AND_RECOVERY_DECISIONS_2026-12-03.md). Not adopted; no additional authority granted. PR #70 merged and source navigation verified; live tests pending.

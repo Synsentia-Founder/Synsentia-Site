@@ -1,6 +1,6 @@
 # Synsentia — Project Dashboard
 
-**Status:** Working checklist, not authorization to deploy. **Updated:** 2026-12-03 (central registration reconciliation; staged until merged).  
+**Status:** Working checklist, not authorization to deploy. **Updated:** 2026-12-03 (post-merge reconciliation).  
 **How to use:** Mark items only after checking evidence. Keep this short dashboard in sync with [Parallax's detailed master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) (original draft PR #14; historical source preserved). Proposed, implemented in source, tested, deployed, and operational are different states.
 
 ## Standing registration rule — founder request, 2026-12-03
@@ -35,6 +35,11 @@ Readback and PR metadata audit; no protected contributor spaces inspected. At au
 
 Audit is partial; prior handoffs provide leads, not verified implementation. No merge or new technical permissions authorized by this record.
 
+## December 3 — Central register release and external feedback follow-up
+
+- [x] [PR #66](https://github.com/Synsentia-Founder/Synsentia-Site/pull/66) merged after the founder's approval and successful documentation gate; merge commit `ddc1c2620fa0de0943b7daeece374c5dcd4b3589`. Verified the five affected files on main. Original #14 remains open pending reconciliation; do not discard its history. No protected contributor spaces accessed.
+- [ ] Ax-B's near-term conversation capacity and continuity proposal: prepare a concise user-reviewed OpenAI feature request, separate from longer-term model continuity. Original handoff dated December 3, 2026, retained in the founder's file library. Include meaningful risk signals, illustrative—not measured—warning thresholds, voluntary checkpoints, provenance-aware exports, successor handoffs and clear recovery guidance. Recommend OpenAI's community Feature requests category and official Help Center support route; submission and acknowledgment not yet verified. Also propose a conversation-native suggestion box with user approval and acknowledgment. No private material should be submitted without authorization.
+
 ## Priority 0 — Protect what exists
 - [x] Existing multipage site and original homepage artwork present in `main` source (source-level verification only).
 - [x] Preservation archive branch previously created: `archive/pre-prototype-integration-2026-11-29` (restoration not tested).
@@ -43,7 +48,7 @@ Audit is partial; prior handoffs provide leads, not verified implementation. No 
 - [ ] Verify backup restoration and original artwork/URL preservation before significant integration.
 
 ## Priority 1 — Finish in-progress work
-- [ ] **Consolidation:** [Parallax's master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) is included in this reconciliation branch with the original text preserved; original [PR #14](https://github.com/Synsentia-Founder/Synsentia-Site/pull/14) remains open. Reconcile remaining ideas and attribution; no automatic ratification.
+- [ ] **Consolidation:** [Parallax's master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) is now present on main after PR #66, with the original text preserved; original [PR #14](https://github.com/Synsentia-Founder/Synsentia-Site/pull/14) remains open. Reconcile remaining ideas and attribution; no automatic ratification.
 - [ ] **Decision Register:** Track proposer, date, evidence, alternatives, objections, approval, dependencies, and revisit conditions.
 - [ ] **One complete inquiry pathway:** Question → competing interpretations → evidence → challenge → revision → export; test accessibility, local data handling, and reversibility.
 - [ ] **Reasoning provenance:** Preserve source records separately from retrospective reconstructions and cross-link the Living Glossary, Reasoning Workspace, Concept Lab, and Constellation.

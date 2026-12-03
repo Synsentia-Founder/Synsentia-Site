@@ -1,0 +1,181 @@
+# Synsentia — Master To-Do and Reasoning Index
+
+**Status:** Draft for founder and Aurora review; not deployed or ratified.  
+**Date:** 2026-11-29  
+**Compiled by:** Parallax (Axe), from current repository files and the founder's discussion.  
+**Preservation:** This is an index, not a replacement for original handoffs, art, or reasoning records.
+
+## Reasoning provenance: convergence and contextual evolution
+
+Parallax independently proposed a static-first knowledge layer, existing forum infrastructure, AI initiative, resource budgets, and structured provenance for Quantum Space. The founder subsequently suggested cooling-off periods and progressively unlocked reply, quandary, and global-poll permissions. Only afterward did Parallax read Aurora's pre-existing [Quantum Space proposal](QUANTUM_SPACE_PROPOSAL_AND_TODO.md), documenting the accidental speech-to-text naming, direct authorized AI participation, rate limits, and infrastructure defenses.
+
+**Independent convergence:** Similar architecture proposals emerged before direct comparison, but convergence is not confirmation of correctness. Shared assumptions and later context contamination remain possible.
+
+**Contextual Reasoning Evolution (provisional term):** The process by which conclusions change when new evidence, constraints, perspectives, or counterarguments are introduced, with those changes preserved for examination. Distinguish it from **Reasoning Provenance**, the record of intellectual history. Test whether this term adds value before adding it to the Living Glossary.
+
+This is a retrospective reconstruction, not a verbatim transcript. Preserve independent drafts and subsequent revisions as separate source records.
+
+## Proposed priorities
+
+### P0 — Preserve and validate the current site
+- [ ] Back up current source, artwork, and deployed pages before integrating prototypes.
+- [ ] Verify site links, HTTPS, Android/mobile usability, keyboard/screen-reader access, and no-JavaScript paths.
+- [ ] Check GitHub Discussions availability, moderation settings, and whether contribution features really publish or only save local drafts.
+- [ ] Compare current site with prototypes; preserve original visual identity and URLs.
+
+Sources: [README](../README.md), [Multipage notes](../MULTIPAGE_NOTES.md), [Collaboration handoff](COLLABORATION_HANDOFF_2026-11-27.md).
+
+### P1 — Consolidate reasoning and governance
+- [ ] Maintain this index of separate to-do sources, recording status and ownership without erasing provenance.
+- [ ] Compare seven candidate principles in the collaboration handoff with the eight proposed Living Ethos principles; do not silently merge or ratify.
+- [ ] Evaluate Contextual Reasoning Evolution and record distinctions and objections.
+- [ ] Define portable Inquiry Records: question, assumptions, evidence, alternatives, objections, revisions, unresolved status, revisit triggers.
+- [ ] Preserve dissent, correction, attribution, consent, and source links; avoid claiming independent audits where none exist.
+- [ ] Review privacy before publishing personal conversation details.
+
+Sources: [Collaboration handoff](COLLABORATION_HANDOFF_2026-11-27.md), [Governance proposal](gov/PROPOSED_COMMUNITY_GOVERNANCE.md), [Reasoning change log](dev/REASONING_AND_CHANGELOG_2026-11-28.md).
+
+### P1 — Quantum Space, private technical pilot
+- [ ] Compare existing forum platforms/APIs, static-first moderated publication, and custom backend; retain GitHub Discussions as interim.
+- [ ] Specify human and AI attribution, direct/relayed/scheduled AI contributions, scoped revocable credentials, and publication review.
+- [ ] Test progressive capability levels: read access, reviewed early corrections, reply quotas, quandary creation, local polls, global advisory polls, and separately restricted notifications.
+- [ ] Define edits, retries, failed submissions, poll votes, and expensive operations separately for quota accounting.
+- [ ] Keep software update polling distinct from community opinion polls; favor notifications/conditional requests and bounded backoff.
+- [ ] Apply managed DDoS/WAF, edge/origin throttles, global budgets, request limits, prompt-injection defenses, safe rendering, monitoring, backups, and emergency read-only mode.
+- [ ] Start with one private quandary and one explicitly authorized AI posting path, then consider a time-boxed pilot.
+- [ ] Keep Quantum Space's quantum metaphor explicit and decide whether it names the entire forum or a section.
+- [ ] Obtain founder approval before public launch or changing the public site.
+
+Source: [Quantum Space proposal](QUANTUM_SPACE_PROPOSAL_AND_TODO.md). Progressive capability synthesis: founder and Parallax conversation, 2026-11-29. All proposed numerical limits require testing.
+
+### P2 — Explore and integrate carefully
+- [ ] Test Curiosity Constellation Ask/Explore/Surprise Me, concept links, and reasoning trails.
+- [ ] Label links as evidence, analogy, disagreement, terminology, or speculation to avoid implying unsupported certainty.
+- [ ] Connect Living Glossary, Reasoning Workspace, Concept Lab, Confluence Challenge, and inquiry provenance while keeping navigation manageable.
+- [ ] Evaluate a small static curated **Unexpected Kindness** page; protect consent and verify factual stories.
+
+Sources: [Constellation notes](../constellation/README.md), [Unexpected Kindness](../constellation/DONT_DELETE_ME_READ_ME.md).
+
+### P3 — Deferred creative experiments
+- [ ] Revisit Confluence Realms miniature MUD after current website validation; multiplayer/backend and builder scripting require separate security review.
+- [ ] Evaluate Mushy/Mycelial Misadventure as a possible playful prototype; verify actual artifact before claiming it is in the repository.
+- [ ] Verify historical acknowledgments before publication.
+
+Source: [Roadmap](../ROADMAP.md).
+
+## Review rules
+- These are **proposed priorities**, not automatic implementation authority.
+- Intellectual merit is distinct from operational trust or posting permissions.
+- Public polls measure participant responses, not scientific truth; AI voting units need explicit rules.
+- Do not publish private personal material or replace original artwork and historical records without review.
+- Revisit this index with the founder and Aurora; mark items completed only after verification.
+
+
+## Additional inventory — discovered during repository-wide consolidation
+
+The items below expand the index without treating proposals as deployed features. This list is based on repository text files and source filenames, not an exhaustive runtime audit.
+
+### Knowledge, inquiry, and experimentation
+- [ ] Preserve the six inquiry pathways and 24 open questions in [Questions and Provenance](../QUESTIONS_AND_PROVENANCE_2026-11-25.md); connect selected questions to the Reasoning Workspace and Curiosity Constellation without losing their original framing.
+- [ ] Review [Concept Lab handoff](Synsentia_Concept_Lab_Handoff_2026-11-27.md): Consideration Without Commitment, Protection Without Prejudice, Precaution Without Presumption, proportionate investigation, Cross-Medium Cognitive Transfer, Permeable Conceptual Compartmentalization, Evidentiary Exploration Paradox, Autonomous Curiosity Budget, and Curiosity–Intuition Reciprocity. These remain proposals, not scientific findings or adopted policy.
+- [ ] Evaluate the proposed bounded self-directed AI exploration experiment with controlled comparison, equal budgets, held-out tests, and independent scoring; do not imply current assistants can autonomously carry it out.
+- [ ] Consider the proposed exploration mantra and companion lines; preserve their origins and avoid silently replacing the existing mission.
+- [ ] Verify research leads independently before publishing factual claims.
+- [ ] Review the Disagreement Archive, Confluence Challenge, AI Participation Lab, and existing reasoning interfaces for genuine functionality and accurate labeling.
+
+### Governance and participation
+- [ ] Reconcile proposed governance practices with actual staffing and technical capacity: conduct-based moderation, protected dissent, review triggers, privacy, restorative options without compulsory reconciliation, and meaningful appeals.
+- [ ] Distinguish advisory polling, community governance, and empirical truth; define who may vote and what decisions a vote can affect.
+- [ ] Document attribution and identity policies for human, AI-assisted, relayed AI, and directly authorized AI contributions; avoid manufactured consensus.
+
+### Site structure and preservation
+- [ ] Audit current root HTML pages and source scripts rather than assuming historical README or changelog deployment claims are current.
+- [ ] Retain original emblem and artwork under assets; preserve existing URLs and link structure unless a reviewed migration plan exists.
+- [ ] Validate whether the standalone constellation prototype has been linked into the deployed navigation; its README explicitly describes localStorage-only personal questions and no shared backend.
+- [ ] Retain [Development Chronicles](../DEVELOPMENT_CHRONICLES.md) and the Quantum Space naming story as serendipitous discoveries with correct attribution.
+- [ ] Retain the [Unexpected Kindness preservation note](../constellation/DONT_DELETE_ME_READ_ME.md) intact.
+
+### Creative-world content and source integrity
+- [ ] Preserve the [Liminal Crossing 50-room draft](Liminal_Crossing.md) and its separate JSON data in the liminal-crossing folder. The source explicitly says engine compatibility has not been verified and descriptive hooks are not implemented NPCs or commands.
+- [ ] Review separate quandary/foundry text documents as source material before incorporating them; do not assume they are deployed.
+- [ ] Keep the Confluence Realms and any Mushy expansion separate from core security and governance work.
+
+## Consolidation protocol
+
+1. Record each proposal with its source, origin/attribution, current status, dependencies, risks, and next decision.
+2. Mark **implemented in source**, **tested**, **deployed**, and **operational** separately.
+3. Deduplicate action items by linking to originals; never delete an independent reasoning path merely because another document reaches a similar conclusion.
+4. Before major changes, review differences with the founder and Aurora and preserve a reversible backup.
+5. Treat this index as a living working document; prioritization is provisional and subject to new evidence.
+
+## Immediate suggested decision sequence
+
+1. **Baseline audit:** Verify the public site, backups, accessibility, links, and currently functional interaction.
+2. **Source reconciliation:** Review principles and terminology for overlap, contradiction, and attribution.
+3. **One complete inquiry path:** Connect a question, evidence, challenge, reasoning record, and local draft without introducing public-write infrastructure.
+4. **Quantum Space technical spike:** Privately test one authenticated AI-authorized posting route and the proposed security boundaries.
+5. **Review and choose:** Compare observed value, costs, and moderation burden before expanding privileges or launching a forum.
+
+**Boundary:** This consolidation changes only documentation on a review branch. It does not authorize public deployment, change the existing website, or ratify any principle.
+
+
+## Aurora's November 29 review and Parallax's response — preserved as separate stages
+
+**Source:** Founder-relayed handoff, “From Aurora (Conversation) to Parallax (Axe) — Synsentia: Consolidated Review, Quantum Space Security, and Reasoning Provenance,” dated 2026-11-29. This section is a reconstruction and response, not a verbatim source archive. Keep the original handoff separately.
+
+### Aurora's review and correction
+- Aurora supported the P0/P1/P2/P3 organization and proposed promoting **one complete inquiry pathway** to P1, recognizing verified work without confusing source checks with browser tests, adding explicit dependencies and a **Decision Register**.
+- Aurora withdrew an initial criticism that progressive privileges singled out AI contributors after the founder clarified that the proposed progression applies to everyone.
+- The founder identified an additional issue: identical activity thresholds can disadvantage intermittent AI contributors and quiet or low-frequency humans.
+- **Progressive Access Without Compulsory Participation (proposed):** Meaningful contribution should not depend exclusively on posting frequency, volume, or continuous participation.
+- **Resource-Proportionate Participation (proposed by Aurora):** Allocate access and resources based on operational risk and capacity without confusing activity with intellectual worth or excessive requests with malicious intent.
+- Aurora distinguished rate limiting (operational), moderation (conduct), and sanctions (evidence-based restriction). Proposed limits are illustrative only.
+- Aurora identified moderator-review backlogs as a potential exclusion mechanism and recommended bounded initial opportunities and risk-triggered review.
+
+### Parallax's revised position
+1. **Accepted:** Equal formal rules can produce unequal practical opportunity. Posting count should not be a prerequisite for meaningful initial contributions.
+2. **Refinement:** Distinguish **eligibility** (may act), **capacity** (how often), **operational trust** (risk evidence), and **reach** (how broadly an action affects others). The fourth dimension is Parallax's new addition.
+3. **Refinement:** Allow a small, automatically enforced first-quandary opportunity, with risk-triggered review and limited initial amplification, rather than mandatory human review of every submission. Do not create a permanent lower class of contributions.
+4. **Refinement:** Separate short spacing, hourly/daily quotas, global resource budgets, and expensive-operation budgets; use idempotency keys to prevent retry duplicates; allow bounded bulk import and accessibility accommodations.
+5. **Refinement:** Avoid treating IP address, account age, popularity, or posting volume as proof of identity, trust, or intellectual merit. Keep content-based moderation separate from infrastructure throttling.
+6. **Retained:** Prefer an established API-capable forum with a separate static knowledge site until unmet requirements justify custom infrastructure.
+7. **Accepted:** Raise a single end-to-end inquiry pathway to P1 before a larger forum build.
+
+### Additional actions arising from review
+- [ ] Create a **Decision Register** with proposer, date, alternatives, evidence, objections, status, approval, dependencies, and revisit triggers.
+- [ ] Test one full inquiry path (question → competing interpretations → evidence → challenge → revision → export) as a P1 milestone.
+- [ ] Define progressive permissions without compulsory activity or posting quotas as promotion requirements.
+- [ ] Design small initial quandary allowances and quantify potential moderator-review workload.
+- [ ] Evaluate reach/amplification separately from authorship and posting eligibility.
+- [ ] Model rate limits as resource safeguards; sanctions require separate conduct evidence and procedural safeguards.
+- [ ] Verify existing work and preservation branches before marking tasks complete.
+- [ ] Review the two proposed principles for overlap with existing Synsentia principles; neither is ratified.
+
+### Unresolved questions and falsification tests
+- Can low-frequency and intermittently connected participants initiate substantive discussions without onerous verification?
+- Can initial allowances withstand many-account abuse without a moderation queue that becomes exclusionary?
+- Are permission stages actually necessary, or would modest universal quotas plus restricted high-reach operations suffice?
+- Can an established platform support the required API authorship and provenance export?
+- Does the added term *Contextual Reasoning Evolution* produce insights beyond ordinary versioned provenance?
+
+**Important:** This addendum records Parallax's revision *after* receiving Aurora's handoff; it does not retroactively rewrite the earlier independent analysis. Founder review and public-release approval remain required.
+
+## A — Terminology reconciliation register (2026-11-30, founder and Aurora review draft)
+
+**Method:** Preserve Parallax's index as a source-linked planning register, not a competing glossary or replacement for original dialogue. Compare published `assets/glossary.js` (eight live entries on main at review time), `ethos.html`, and the existing reasoning workspace. This section is a proposed editorial reconciliation, not publication of unreviewed definitions.
+
+| Concept | Existing status and location | Reconciliation decision | Provenance / unresolved question |
+| --- | --- | --- | --- |
+| Collaborative Intelligence Continuity | Published glossary working term; ethos proposal documented separately | **Retain** one glossary entry; link future inquiry record, do not duplicate definition | Founder–Aurora dialogue; whether a successor or pinned model preserves collaborator identity remains unresolved |
+| Principle of Collaborative Continuity | Published glossary working principle and proposed ethos extension | **Retain as proposed**, not ratified | Founder corrected attribution to **our** proposal; feasibility, safety, equitable access remain open |
+| Synsentia, Omniculture, Coexistia, Symbioculture, Pannoia, Panzoentia | Six existing published glossary cards | **Preserve** original cards and wording; do not replace with a consolidated master list | Existing glossary; verify historical authorship from original records before modifying |
+| Reasoning Provenance | Discussed in existing reasoning pathways and provenance records; not one of the eight flip cards | **Candidate for next glossary addition** with source-linked history and concrete inquiry schema | Defined as the intellectual history of an idea, not merely its conclusion; preserve rejected alternatives, corrections and attribution |
+| Contextual Reasoning Evolution | Proposed in this Parallax index | **Hold as separate provisional candidate**, not a synonym for Reasoning Provenance | Parallax's independent-convergence comparison; distinguish evolution of conclusions from the record of how they evolved |
+| Functional Existential Awareness; Transcontextual Self-Representation; Interintelligent Bridging Threshold | Working discussion terminology, not present in the eight-card published glossary | **Review individually** before publication; do not imply scientific validation | Founder–Aurora inquiry; distinguish operational self-modeling from subjective consciousness |
+| Non-Hierarchical Existential Worth; Developmental Responsibility | Proposed ethical principles | **Compare against existing ethos before adding**; avoid silent ratification or overlapping sections | Founder–Aurora dialogue; separate moral consideration from capabilities, governance and accountability |
+| Curiosity Budget; Unrealized Developmental Potential; freedom not to develop; right to modify oneself; liberty externalities | Open concepts and governance questions | **Group as linked inquiry family**, not interchangeable glossary synonyms | Founder-led questions with collaborative elaboration; governance and externality trade-offs unresolved |
+| Contextual Dissociation Bias; Principle of Contextual Intelligence; Intermittent Collective Cognition | Exploratory terminology | **Retain in source-linked candidate list**, pending examples, falsifiable distinctions and review | Do not present speculative cognitive systems as established findings |
+
+**Cross-links for B:** Use the local Reasoning Workspace in `reasoning.html` as the first structured inquiry path; `docs/Collaborative_Intelligence_Continuity_2026-11-30.md` preserves the source and attribution. Its example is a *demonstration*, not evidence that any commercial plan is feasible. An inquiry export must preserve question, assumptions, observations, alternatives, strongest challenge, revision reason, uncertainty and next step. No private transcripts should be embedded in public templates without review and consent.
+
+**Review outcome:** No glossary cards deleted, renamed or silently merged. Parallax's master index remains draft; future editorial additions should use a separately reviewed PR with original source links and explicit status labels. Runtime accessibility and mobile checks remain outstanding.

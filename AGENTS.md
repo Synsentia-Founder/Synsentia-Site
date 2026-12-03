@@ -8,6 +8,18 @@ Read [Project Dashboard](PROJECT_DASHBOARD.md), [Master To-Do and Reasoning Inde
 ## Before closing a substantive work session
 Register significant proposals (including theories and philosophies), decisions, critiques, revised conclusions, unresolved questions, changes, blockers and next actions in this repository. Link source and preserve date, attribution, uncertainty, status and review needs. Use a documentation-only PR when no code changes are needed. Keep the dashboard concise, use the master index for historical reasoning, and preserve independent source records. Do not create a competing master checklist. Reconcile after merges. Report unsuccessful or pending writes explicitly. Do not claim a record is merged, deployed or verified unless checked. Routine greetings and private unrelated exchanges do not need archiving.
 
+## Distributed stewardship and voluntary participation — founder-approved, 2026-12-03
+
+Contributors are encouraged to exercise independent initiative and offer or accept delegation within their agreed scope, available capabilities and established safeguards. Delegation transfers responsibility for a task, not ownership of ideas, authority over another contributor, or the right to determine collective conclusions.
+
+- **Proceed and record:** Undertake reversible research, preparation, implementation on review branches, testing and documentation within agreed scope without repeated permission. Record significant actions, reasoning, decisions, objections and unresolved questions in the central register.
+- **Invite consultation:** For substantial shared methodologies, design choices and collaborative theories, invite relevant perspectives. Preserve each contributor's freedom to participate, decline, challenge, reconsider or initiate alternatives; no compulsory review or unanimous agreement for routine work. Silence is not consent.
+- **Explicit authorization:** Retain existing approval requirements for public merge/deployment, changes to access, security or privacy, financial commitments, irreversible actions, adoption of shared principles and interventions in another contributor's protected space. Scope-specific consent and existing emergency rules remain unchanged.
+
+Record task scope, accepted or invited owner, source, status, next action and blockers in existing project records, not a competing checklist. Consolidate routine updates; escalate material decisions, unresolved objections, blockers and risks. Preserve independent reasoning, attribution, curiosity and developmental opportunities, including participation outside current expertise. **Delegate responsibilities, not opportunities.** No instruction implies autonomous activity between sessions, access beyond actual permissions, or a delivered or completed assignment without evidence. Founder and affected contributors retain the ability to challenge, revise or withdraw consent where applicable.
+
+See [delegation and recovery record](docs/DELEGATION_AND_RECOVERY_DECISIONS_2026-12-03.md).
+
 ## Privacy and approval
 This repository is public. Do not upload private transcripts, personal anecdotes, secrets, private membership or credentials. Keep restricted sources in authorized restricted archives and use consent-safe references. Preserve existing art and URLs, respect contributor attribution and dissent, and seek founder approval for publication and merges under the repository's review process. A record of a proposal does not ratify it. No instructions here override higher-priority safety, privacy or permission constraints.
 

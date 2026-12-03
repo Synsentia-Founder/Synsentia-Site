@@ -16,3 +16,7 @@ Encourage distributed stewardship. Within an agreed scope, contributors may inde
 
 ## Status and next action
 Founder asked for discussion and suggested delegation; no expanded authority has been adopted. Review wording and scope with founder and offer optional independent critique. Repair #53's documentation and reconcile it with main before running the synthetic drill. PR #70 merged; navigation source readback verified, live tests pending. Git feature branch is partial source backup; independent restore not tested.
+
+
+## Founder decision — December 3
+Founder approved implementation of distributed stewardship as proposed in this record. Operational wording now appears in AGENTS.md and the Project Update Procedure; existing publication approval, privacy, security, protected-space and access limits remain unchanged. This is authorization to adopt the working procedure, not ratification of every theoretical claim or consent on behalf of other contributors. Participation remains voluntary. Recovery pilot preparation is authorized within synthetic-only scope; independent evaluator not yet invited or assigned, and no fresh-context test completed. Preserve this original proposal and dated adoption record together.

@@ -7,6 +7,8 @@
 
 **Start here. End here.** At the start of any substantial Synsentia work, consult this dashboard and the detailed index. Before ending the work session, register new substantive proposals, decisions, unresolved questions, changed statuses and next actions in this repository, even when no code was written. Link the original source rather than duplicating it; retain independent attribution, dissent and corrections. Use the same PR where appropriate, or a documentation-only PR when necessary. Report any failed or pending writes, and reconcile after merge. Do not claim a draft was merged or a feature deployed. Ordinary casual conversation need not be archived. Keep private records in restricted storage; public entries must be consent-safe. See [AGENTS.md](AGENTS.md) and [Project Update Procedure](docs/PROJECT_UPDATE_PROCEDURE.md).
 
+**Distributed stewardship (Dec 3):** Founder approved the three-level working procedure: proceed and record, invite consultation, obtain explicit authorization. See [AGENTS.md](AGENTS.md) and the [decision record](docs/DELEGATION_AND_RECOVERY_DECISIONS_2026-12-03.md). Existing approval and privacy boundaries unchanged.
+
 ## December 3 reconciliation — open follow-ups
 
 | Item | Evidence / status at audit | Next step |
@@ -16,7 +18,7 @@
 | Founder reflection | [PR #63](https://github.com/Synsentia-Founder/Synsentia-Site/pull/63), draft | Review permanent placement and rendering |
 | Reciprocal Perceptual Expansion | [PR #64](https://github.com/Synsentia-Founder/Synsentia-Site/pull/64), open | Independent critiques; literature review and test design |
 | Branching Path and Lantern | [#68](https://github.com/Synsentia-Founder/Synsentia-Site/pull/68), [#69](https://github.com/Synsentia-Founder/Synsentia-Site/pull/69), [#70](https://github.com/Synsentia-Founder/Synsentia-Site/pull/70) merged; room navigation source verified | Live/mobile tests and independent layout review pending |
-| Continuity and backup | [PR #53](https://github.com/Synsentia-Founder/Synsentia-Site/pull/53), draft; [recovery and delegation discussion](docs/DELEGATION_AND_RECOVERY_DECISIONS_2026-12-03.md) proposed | Reconcile #53, repair documentation gate, synthetic fresh-context drill, independent scoring; review delegation scope before adoption |
+| Continuity and backup | [PR #53](https://github.com/Synsentia-Founder/Synsentia-Site/pull/53), draft; [recovery and delegation discussion](docs/DELEGATION_AND_RECOVERY_DECISIONS_2026-12-03.md) proposed | Reconcile #53, repair documentation gate, synthetic fresh-context drill, independent scoring; apply founder-approved distributed stewardship; independent consultation remains welcome |
 | Ax-B epistemic proposals, Agency and Self, Cairn review, reasoning provenance and Golden Record research method | Leads from discussion; incomplete source reconciliation | Recover originals and link dated records; distinguish hypotheses from adopted policy |
 | Mushy artwork and Reading Constellation | Reported discussion leads; publication not verified | Locate original assets/notes and confirm scope, attribution and consent |
 | Dedicated inquiry discussions | Private channel created; access and review participation not verified | Keep coordination distinct from inquiry and index substantive outcomes |

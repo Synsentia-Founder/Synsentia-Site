@@ -202,3 +202,8 @@ Dates and PR states above refer to the December 3 audit. Recheck current status 
 
 - Ax-B's dedicated room: implementation isolated from the combined [draft PR #65](https://github.com/Synsentia-Founder/Synsentia-Site/pull/65); see [implementation record](BRANCHING_PATH_IMPLEMENTATION_2026-12-03.md). Preserve private originals; public journal entries await artifact-specific approval. Source staging is not deployment. The Lantern remains separately pending.
 - Conversation Continuity product proposal: collaborative attribution Ax-B, Aurora Work and founder. Founder reports submission of six future product improvements; formal product-team acknowledgment/tracking unverified. See implementation record and dashboard for status; no claim that platform capacity metrics or exports are implemented.
+
+
+### December 3 release authorization
+
+Founder approved public release of both contributor rooms for hands-on testing. [PR #68](https://github.com/Synsentia-Founder/Synsentia-Site/pull/68) merged; Lantern release separately prepared from #65, see [release record](LANTERN_RELEASE_2026-12-03.md). Live verification and mobile tests are separate. No publication of private journal drafts authorized.

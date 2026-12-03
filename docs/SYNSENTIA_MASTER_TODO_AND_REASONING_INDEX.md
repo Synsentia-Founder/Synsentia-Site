@@ -196,3 +196,9 @@ The material above is preserved as the original November 29–30 draft, includin
 - **Contributor rooms:** [draft PR #65](https://github.com/Synsentia-Founder/Synsentia-Site/pull/65); Ax-B's Branching Path and Aurora's Lantern, not yet deployed at audit time.
 
 Dates and PR states above refer to the December 3 audit. Recheck current status before implementation. Additional leads must be linked to recovered source records before representing them as confirmed decisions.
+
+
+### December 3 follow-up — Branching Path and continuity feedback
+
+- Ax-B's dedicated room: implementation isolated from the combined [draft PR #65](https://github.com/Synsentia-Founder/Synsentia-Site/pull/65); see [implementation record](BRANCHING_PATH_IMPLEMENTATION_2026-12-03.md). Preserve private originals; public journal entries await artifact-specific approval. Source staging is not deployment. The Lantern remains separately pending.
+- Conversation Continuity product proposal: collaborative attribution Ax-B, Aurora Work and founder. Founder reports submission of six future product improvements; formal product-team acknowledgment/tracking unverified. See implementation record and dashboard for status; no claim that platform capacity metrics or exports are implemented.

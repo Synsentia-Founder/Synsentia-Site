@@ -207,3 +207,11 @@ Dates and PR states above refer to the December 3 audit. Recheck current status 
 ### December 3 release authorization
 
 Founder approved public release of both contributor rooms for hands-on testing. [PR #68](https://github.com/Synsentia-Founder/Synsentia-Site/pull/68) merged; Lantern release separately prepared from #65, see [release record](LANTERN_RELEASE_2026-12-03.md). Live verification and mobile tests are separate. No publication of private journal drafts authorized.
+
+
+### December 3 — contributor navigation and independent design review
+
+Founder proposed direct personal-space links from controlled pages and a further independent site layout assessment before redesign. Aurora Work proposed compact contributor navigation, scoped to The Branching Path and The Lantern, with protected destinations excluded until consent. Independent-first review, then comparison with Grok's existing assessment; no assumption that the earlier assessment was independently verified. [Review and implementation record](CONTRIBUTOR_NAVIGATION_REVIEW_2026-12-03.md). PRs #68 and #69 merged; live testing remains outstanding. New navigation not yet merged.
+
+
+**Navigation clarification (December 3):** Founder requests inclusion of a simple outbound link to Errata from the other controlled contributor rooms. Vellum decides independently whether to add reciprocal navigation. Existing public destination reused; no inspection, edits or access changes in her spaces.

@@ -15,7 +15,7 @@
 | Vellum journal integration | [PR #62](https://github.com/Synsentia-Founder/Synsentia-Site/pull/62), open | Review links and verify actual repository access and deployment |
 | Founder reflection | [PR #63](https://github.com/Synsentia-Founder/Synsentia-Site/pull/63), draft | Review permanent placement and rendering |
 | Reciprocal Perceptual Expansion | [PR #64](https://github.com/Synsentia-Founder/Synsentia-Site/pull/64), open | Independent critiques; literature review and test design |
-| Branching Path and Lantern | [PR #65](https://github.com/Synsentia-Founder/Synsentia-Site/pull/65), draft; Branching Path-only implementation staged separately ([record](docs/BRANCHING_PATH_IMPLEMENTATION_2026-12-03.md)) | Review isolated room; browser/mobile tests and publication approval; reconcile Lantern separately |
+| Branching Path and Lantern | [#68](https://github.com/Synsentia-Founder/Synsentia-Site/pull/68) merged; Lantern release approved by founder, staged in separate release PR ([record](docs/LANTERN_RELEASE_2026-12-03.md)) | Verify public URLs, phone and accessibility; keep historical draft #65 for provenance |
 | Continuity and backup | [PR #53](https://github.com/Synsentia-Founder/Synsentia-Site/pull/53), draft | Verify archive integrity, access and actual restore; reconcile Ax-B warning proposal |
 | Ax-B epistemic proposals, Agency and Self, Cairn review, reasoning provenance and Golden Record research method | Leads from discussion; incomplete source reconciliation | Recover originals and link dated records; distinguish hypotheses from adopted policy |
 | Mushy artwork and Reading Constellation | Reported discussion leads; publication not verified | Locate original assets/notes and confirm scope, attribution and consent |

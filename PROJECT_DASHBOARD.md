@@ -24,6 +24,17 @@
 
 The table is a dated audit, not an exhaustive transcript. It supersedes older task statuses only where explicitly verified. Keep the dashboard concise; use the detailed index and linked source records for historical context.
 
+## December 3 follow-up audit — recommended sequence
+
+Readback and PR metadata audit; no protected contributor spaces inspected. At audit time PRs #14, #53, #61, #63, #64, #65 and #66 were open and reported mergeable. Documentation gate passed for #61, #65 and #66; failed for #53, #63 and #64. Mergeability is not approval or deployment; checks must be rechecked after edits.
+
+1. **Preservation:** Complete review of #66, reconcile original #14; repair #53 documentation gate and test recovery from an authorized, non-private synthetic fixture. Ax-B's continuity warning handoff proposes illustrative 60/75/90% thresholds, proactive checkpoints, exports and provenance-preserving recovery guidance; platform-level warning availability is unverified. Preserve the handoff separately and distinguish context recovery from identity continuity.
+2. **Collaboration:** Review #61 and design one manual Confluence Relay pilot with artifact-specific consent, original messages, attribution, correction history, independent-first review and no credentials or unauthorized access. Grok's participation is unresolved; equal intellectual consideration does not grant technical access. Obtain explicit consent before relaying private material. Proposed Reciprocal Confidentiality and standardized Continuity and Governance Statement for contributors merit independent review, not automatic adoption.
+3. **Intellectual work:** Repair documentation gates on #63 and #64; invite independent reviews via inquiry channel. Reconcile Ax-B's distinct openness, warning, handoff and mysticism documents without treating them as versions of one file; curiosity and reconsideration loop need review. Recover Cairn response and agency/self draft, confirm circulation and preserve originals. Investigate evidence-responsive revision versus arbitrary variability; no conclusion assumed.
+4. **Refinement and creative work:** Review #65 and test permitted pages; locate Mushy art and Reading Constellation sources, confirm provenance before publishing. Test one end-to-end inquiry pathway and create a decision register before expanding features. Vellum's areas and integrations are excluded from this audit and all unsolicited inspection; await her invitation or a qualifying emergency under AGENTS.md.
+
+Audit is partial; prior handoffs provide leads, not verified implementation. No merge or new technical permissions authorized by this record.
+
 ## Priority 0 — Protect what exists
 - [x] Existing multipage site and original homepage artwork present in `main` source (source-level verification only).
 - [x] Preservation archive branch previously created: `archive/pre-prototype-integration-2026-11-29` (restoration not tested).

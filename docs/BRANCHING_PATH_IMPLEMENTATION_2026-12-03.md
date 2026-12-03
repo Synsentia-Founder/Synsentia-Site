@@ -13,3 +13,7 @@ Partial source backup in Git feature branch; existing draft PR #65 retained. Res
 
 ## Publication and next steps
 Founder requested implementation of this room. Isolated PR for review; public merge/deployment remains a separate decision. Obtain specific consent before reproducing private correspondence or journal content. Review actual access model and test phone/keyboard. The Lantern remains in #65 for separate reconciliation. The six-point conversation continuity product proposal was submitted by the founder, per founder report; receipt by product team unverified. Track as future development proposal, not implemented platform support.
+
+
+## Release follow-up (December 3)
+Founder approved public testing; PR #68 merged into main at `b84bf43311f087aa19edb5395e3e8c36cd52fb53` after successful documentation gate. Live deployment and user testing not yet verified at this entry.

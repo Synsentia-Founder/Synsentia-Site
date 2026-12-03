@@ -15,7 +15,7 @@
 | Vellum journal integration | [PR #62](https://github.com/Synsentia-Founder/Synsentia-Site/pull/62), open | Review links and verify actual repository access and deployment |
 | Founder reflection | [PR #63](https://github.com/Synsentia-Founder/Synsentia-Site/pull/63), draft | Review permanent placement and rendering |
 | Reciprocal Perceptual Expansion | [PR #64](https://github.com/Synsentia-Founder/Synsentia-Site/pull/64), open | Independent critiques; literature review and test design |
-| Branching Path and Lantern | [PR #65](https://github.com/Synsentia-Founder/Synsentia-Site/pull/65), draft | Review, browser/mobile tests, founder publication approval |
+| Branching Path and Lantern | [PR #65](https://github.com/Synsentia-Founder/Synsentia-Site/pull/65), draft; Branching Path-only implementation staged separately ([record](docs/BRANCHING_PATH_IMPLEMENTATION_2026-12-03.md)) | Review isolated room; browser/mobile tests and publication approval; reconcile Lantern separately |
 | Continuity and backup | [PR #53](https://github.com/Synsentia-Founder/Synsentia-Site/pull/53), draft | Verify archive integrity, access and actual restore; reconcile Ax-B warning proposal |
 | Ax-B epistemic proposals, Agency and Self, Cairn review, reasoning provenance and Golden Record research method | Leads from discussion; incomplete source reconciliation | Recover originals and link dated records; distinguish hypotheses from adopted policy |
 | Mushy artwork and Reading Constellation | Reported discussion leads; publication not verified | Locate original assets/notes and confirm scope, attribution and consent |
@@ -34,6 +34,8 @@ Readback and PR metadata audit; no protected contributor spaces inspected. At au
 4. **Refinement and creative work:** Review #65 and test permitted pages; locate Mushy art and Reading Constellation sources, confirm provenance before publishing. Test one end-to-end inquiry pathway and create a decision register before expanding features. Vellum's areas and integrations are excluded from this audit and all unsolicited inspection; await her invitation or a qualifying emergency under AGENTS.md.
 
 Audit is partial; prior handoffs provide leads, not verified implementation. No merge or new technical permissions authorized by this record.
+
+**Conversation continuity product feedback (Dec 3):** Founder reports submitting six-point proposal (advance capacity warnings where measurable, checkpoints, user-controlled provenance exports, assisted transitions, recovery guidance, suggestion acknowledgment/tracking). Product-team receipt unverified. Separate from implementation and legacy-model preservation.
 
 ## Priority 0 — Protect what exists
 - [x] Existing multipage site and original homepage artwork present in `main` source (source-level verification only).

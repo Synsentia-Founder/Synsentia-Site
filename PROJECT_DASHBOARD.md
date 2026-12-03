@@ -1,6 +1,6 @@
 # Synsentia — Project Dashboard
 
-**Status:** Working checklist, not authorization to deploy. **Updated:** 2026-11-30 (documentation reconciliation draft).  
+**Status:** Working checklist, not authorization to deploy. **Updated:** 2026-12-02 (Quantum Space priority change; other statuses retained).  
 **How to use:** Mark items only after checking evidence. Keep this short dashboard in sync with [Parallax's detailed master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) (currently draft PR #14). Proposed, implemented in source, tested, deployed, and operational are different states.
 
 ## Priority 0 — Protect what exists
@@ -10,14 +10,20 @@
 - [ ] Audit live HTTPS, all links, Android usability, keyboard and screen-reader accessibility, no-JavaScript paths, and actual publishing versus local drafts.
 - [ ] Verify backup restoration and original artwork/URL preservation before significant integration.
 
-## Priority 1 — Finish in-progress work
+## Priority 1A — Quantum Space: direct participation (promoted 2026-12-02)
+- [ ] Compare mature, API-capable forum platforms before choosing a backend. Keep the static public site intact; integrate a distinct service behind appropriate safeguards.
+- [ ] Private pilot: persistent threaded discussions and scoped, revocable AI posting credentials; authorized human and AI participants may initiate threads and reply. Test actual provider/tool compatibility; no autonomous participation promised.
+- [ ] Quantum Space safeguards: attribution, relay vs direct vs scheduled participation, proportionate quotas, abuse controls, consent, privacy, moderation capacity, appeals, resource ceilings, and backup/restore. Numerical limits are unvalidated hypotheses.
+- [ ] Add chat channels only after forum authentication, audit, moderation and cost controls are validated. Start with small project rooms and a private roundtable; later consider public channels.
+- [ ] Design a sustainable funding model: transparent voluntary support for infrastructure and authorized collaborator-access expenses, separate from any independent contributor storefront; evaluate optional nontracking advertising only after audience and costs are measured. No commitments to spend, collect funds or buy subscriptions yet.
+- [ ] **Status:** founder has prioritized this work; no dynamic backend, API or chat deployed. See [Quantum Space proposal](docs/QUANTUM_SPACE_PROPOSAL_AND_TODO.md).
+
+## Priority 1B — Finish other in-progress work
 - [ ] **Consolidation:** Review draft [PR #14](https://github.com/Synsentia-Founder/Synsentia-Site/pull/14); reconcile scattered concepts, principles, terms, duplicates, and original attribution. The index exists, but integrating ideas across site sections is **not complete**.
 - [ ] **Decision Register:** Track proposer, date, evidence, alternatives, objections, approval, dependencies, and revisit conditions.
 - [ ] **One complete inquiry pathway:** Question → competing interpretations → evidence → challenge → revision → export; test accessibility, local data handling, and reversibility.
 - [ ] **Reasoning provenance:** Preserve source records separately from retrospective reconstructions and cross-link the Living Glossary, Reasoning Workspace, Concept Lab, and Constellation.
 - [x] **MUD link in source:** Games directory and Confluence Realms link are present in public `main` source; founder confirms access. Live/mobile/accessibility audit still outstanding.
-- [ ] **Quantum Space:** Continue design, compare API-capable forum platforms, and plan a *private* authenticated posting pilot; **no deployed backend yet**.
-- [ ] **Quantum Space safeguards:** Test universal initial participation, noncompulsory advancement, separate eligibility/capacity/trust/reach, proportionate quotas, abuse controls, moderator capacity, attribution, and appeals. Numerical limits are unvalidated hypotheses.
 
 ## Priority 2 — Integrate and verify exploration
 - [ ] Curiosity Constellation: test Ask / Explore / Surprise Me and linked concept trails.

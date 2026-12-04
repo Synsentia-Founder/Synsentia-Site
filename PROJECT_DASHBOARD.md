@@ -96,3 +96,6 @@ Audit is partial; prior handoffs provide leads, not verified implementation. No 
 
 ## Update discipline (proposed 2026-11-30)
 See [Project Update Procedure](docs/PROJECT_UPDATE_PROCEDURE.md) and PR checklist. Each meaningful code change should include current-status documentation, specific tests, limits, backup/restore record, and founder approval before public release. The automated PR check verifies presence, not accuracy; branch rules must be configured separately to make it blocking. The external [restricted Drive register](https://docs.google.com/document/d/156oq8SwSqG9aLaEmSp2VVXLaylVO1E-T/edit) is a dated working snapshot, not a replacement for this dashboard or Parallax's historical index.
+
+## December 4 — shared navigation pilot
+- [PR #73](https://github.com/Synsentia-Founder/Synsentia-Site/pull/73): homepage and Explore All redesign implemented in source. Founder authorized a reversible live prototype release for Android testing instead of a separate deployment. Merge, deployment and usability are distinct; verify each separately. Next: test the two pages at mobile widths, link targets, keyboard and contrast. No protected contributor space changes. Previous main commit `43ad75a0dc918aebf9567179c01f67281153c4ce` is the source rollback reference; independent backup/restore not verified.

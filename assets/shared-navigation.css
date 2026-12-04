@@ -1,0 +1,27 @@
+/* Pilot: shared access, independent expression. Only pages opting in load this file. */
+.shared-skip{position:absolute;left:1rem;top:1rem;z-index:100;transform:translateY(-200%);padding:.75rem 1rem;background:#081b39;color:white;border-radius:.5rem}
+.shared-skip:focus{transform:none}
+.shared-header{position:relative;z-index:5;width:min(100%,1100px);margin:0 auto 1.2rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .8rem;padding:.65rem .8rem;background:#102641;border:1px solid #c2b8ab;border-radius:16px}
+.shared-header a{display:inline-flex;align-items:center;min-height:44px;padding:.55rem .65rem;color:#fff8f3;text-decoration:underline;text-underline-offset:.2em;line-height:1.3;overflow-wrap:anywhere}
+.shared-header .shared-brand{font:700 1.25rem Georgia,serif;text-decoration:none}
+.shared-header nav{display:flex;flex-wrap:wrap;gap:.1rem .35rem}
+.shared-header [aria-current=page]{font-weight:700;text-decoration:underline double}
+.shared-header a:focus-visible,.shared-skip:focus-visible,.atlas a:focus-visible,.shared-main a:focus-visible{outline:3px solid #ffe1bf;outline-offset:3px}
+main.shared-main{width:min(100%,960px);text-align:initial;margin:0 auto}
+.shared-main .welcome{text-align:center;padding-bottom:1rem}
+.shared-main .welcome .artful-stage{min-height:0;margin:1.25rem auto 0}
+.shared-main .welcome .welcome-emblem{width:min(65vw,360px)}
+.shared-main .home-intro{padding:.8rem 1rem;border-radius:12px;background:#102641}
+.shared-main .welcome h1,.shared-main .welcome>p{color:#fff8f3;text-shadow:0 2px 5px #081b39,0 0 10px #081b39}
+.atlas{display:grid;gap:1rem;min-width:0}
+.atlas section{background:#102641;color:#fff8f3;border:1px solid #c2b8ab;border-radius:16px;padding:1rem;min-width:0}
+.atlas h2{font:700 1.4rem Georgia,serif;margin:0 0 .6rem}
+.atlas p{line-height:1.55}
+.atlas ul{list-style:none;padding:0;margin:0}
+.atlas li{padding:.35rem 0;border-top:1px solid #ffffff30;line-height:1.55;overflow-wrap:anywhere}
+.atlas a{color:#fff8f3;text-underline-offset:.2em;display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+.atlas .atlas-jump{display:flex;flex-wrap:wrap;gap:.3rem .8rem;padding:.5rem .8rem;border-radius:12px;background:#102641}
+.atlas .atlas-jump a{font-size:.95rem}
+.atlas .atlas-detail{display:block;font-size:.95rem;color:#e6e8ed}
+@media(min-width:760px){.atlas{grid-template-columns:repeat(2,minmax(0,1fr))}.atlas-jump{grid-column:1/-1}}
+@media(max-width:480px){.shared-header nav{width:100%}.shared-header a{padding:.45rem .5rem}.atlas section{padding:.8rem}}

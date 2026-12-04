@@ -223,3 +223,6 @@ Founder raised distribution of responsibilities while preserving participation, 
 
 
 **Founder decision (December 3):** Approved implementation of the distributed stewardship procedure. Standing instructions and project procedure updated in this PR; independent participation and critique remain voluntary. No additional technical permissions, protected-space access, or unapproved publication granted. Recovery pilot remains preparation only until tested.
+
+### December 4 — reversible shared navigation pilot
+Aurora Work's [PR #73](https://github.com/Synsentia-Founder/Synsentia-Site/pull/73) implements a shared header and six-category directory, retaining existing artwork and destinations. Founder authorized live prototype testing rather than requiring a separate preview deployment, accepting temporary layout/functionality faults during testing. This is scoped release approval, not a change to the general publication or privacy rules. Documentation gate initially failed due to missing required record structure and Markdown change; repaired in this PR. Source review only; mobile, keyboard, contrast and full link checks remain open. Rollback by reverting the merge; no protected spaces touched. See dashboard for current status.

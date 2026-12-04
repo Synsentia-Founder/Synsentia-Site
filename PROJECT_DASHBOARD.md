@@ -99,3 +99,6 @@ See [Project Update Procedure](docs/PROJECT_UPDATE_PROCEDURE.md) and PR checklis
 
 ## December 4 — shared navigation pilot
 - [PR #73](https://github.com/Synsentia-Founder/Synsentia-Site/pull/73): homepage and Explore All redesign implemented in source. Founder authorized a reversible live prototype release for Android testing instead of a separate deployment. Merge, deployment and usability are distinct; verify each separately. Next: test the two pages at mobile widths, link targets, keyboard and contrast. No protected contributor space changes. Previous main commit `43ad75a0dc918aebf9567179c01f67281153c4ce` is the source rollback reference; independent backup/restore not verified.
+
+## December 4 — Idea Garden proposal
+- Proposed: activate the existing Confluence Idea Garden panel and curate already documented inquiry ideas, beginning with the Living Atlas of Inquiry. Prioritize completion and investigation of existing work without restricting new curiosity. Recover and verify original sources and attribution, then prepare a small mobile-friendly pilot for review. See the December 4 proposal in the [master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md). No implementation or publication approval recorded.

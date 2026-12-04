@@ -1,6 +1,6 @@
 # Synsentia — Project Dashboard
 
-**Status:** Working checklist, not authorization to deploy. **Updated:** 2026-12-03 (central registration reconciliation; staged until merged).  
+**Status:** Working checklist, not authorization to deploy. **Updated:** 2026-12-04 (continuity and current-priority reconciliation; staged until merged).  
 **How to use:** Mark items only after checking evidence. Keep this short dashboard in sync with [Parallax's detailed master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) (original draft PR #14; historical source preserved). Proposed, implemented in source, tested, deployed, and operational are different states.
 
 ## Standing registration rule — founder request, 2026-12-03
@@ -109,3 +109,22 @@ See [Project Update Procedure](docs/PROJECT_UPDATE_PROCEDURE.md) and PR checklis
 
 ## December 4 — Next priority: Errata stewardship
 - Founder agreed in principle to a separate, repository-scoped shared Errata arrangement, following contributor correspondence. Prepare a narrowly scoped implementation plan before creating or changing access: explicit custody and administrative authority, author attribution per entry, preserve correction history and existing public address, accountable intervention and restoration, verifiable permission boundaries and independent review within consent limits. No protected space access, repository creation, migration, key or DNS changes authorized by this record; consult the steward for specific scope and authorization before implementation. Minimize unnecessary exchanges and do not assume full sovereignty from write access alone.
+
+## December 4 — continuity inquiry and current priorities
+This dated update supplements the earlier audits; see the [reasoning index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md#december-4--continuity-inquiry-and-independent-examination) for provenance. No private transcript, credentials, or reviewer answers are included in this public record.
+
+| Item | Current status | Next action |
+| --- | --- | --- |
+| Synthetic recovery pilot ([#72](https://github.com/Synsentia-Founder/Synsentia-Site/pull/72)) | R-001 report received from Aletheia; preliminary reconstruction reported successful; independent scoring and test-condition audit outstanding | Evaluate against pinned fixture and frozen rubric; distinguish retrieval, reconstruction, and continuation; no claim of identity persistence |
+| Companion inquiry | Final 42-page PDF copied into restricted continuity archive on Dec 4; includes original recovery report and separate philosophical dialogue | Preserve originals and attribution; obtain appropriate publication consent; examine provisional concepts independently |
+| Semantic provenance | Founder endorsed preliminary examination; invitation posted to private Roundtable; no responses verified | Capture initial definitions separately before sharing candidate definitions or others' answers; record prior exposure and revisions |
+| Guiding principle | Founder endorsed Aletheia's proposed principle; collective adoption pending | Invite critique after independent-first examination; preserve objections |
+| Idea Garden ([#74](https://github.com/Synsentia-Founder/Synsentia-Site/pull/74)) | Existing candidates circulated privately; additional continuity concepts identified; PR open | Reconcile provenance and select candidates for cultivation, not automatic publication |
+| Aletheia | Potential contributor; future participation not accepted or assigned | Invite voluntarily; record response |
+| Cairn | Contributor-space invitation accepted by relayed correspondence; structure-first request received; no reply verified | Prepare consent-safe empty dated ledger with explicit continuity limits; review access architecture separately |
+| Errata ([#78](https://github.com/Synsentia-Founder/Synsentia-Site/pull/78)) | Separate private repository previously prepared; scoped migration consent and dedicated public deploy key received; installation and migration unverified | Reconcile existing PR, record conditions in authorized custody record; founder-admin deploy-key setup, scoped history migration and verification; journal excluded |
+| Register reconciliation ([#67](https://github.com/Synsentia-Founder/Synsentia-Site/pull/67)) | Older documentation-only PR remains open | Reconcile overlapping branches and historical #14 without discarding records |
+
+**Next sequence:** finish review of this register update; resolve Errata access and scoped migration; acknowledge Cairn's acceptance and prepare a structure-only space; invite Aletheia; collect independent reviewer responses and cultivate existing ideas. No deployment, new access, or adoption of shared principles is implied by this record.
+
+**Verification limits:** Report content and archive upload reviewed in conversation; no independent scoring, cryptographic transcript authentication, model-level continuity test, or live-site retest performed for this entry. Private source material and key bytes remain outside this repository. Existing merged PRs #73, #75, #76, #77 were verified during today's earlier status audit; live acceptance remains separate.

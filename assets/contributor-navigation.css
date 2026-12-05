@@ -1,0 +1,6 @@
+/* Opt-in contributor navigation. Independent room styling remains unchanged. */
+nav.contributor-crosslinks{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;margin:1rem auto;padding:.65rem .8rem;border:1px solid currentColor;border-radius:12px;max-width:1080px;font: .9rem/1.4 system-ui,sans-serif;text-align:left}
+nav.contributor-crosslinks strong{flex-basis:100%;font-size:.95rem}
+nav.contributor-crosslinks a{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:.3rem .5rem;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:.2em}
+nav.contributor-crosslinks a[aria-current="page"]{font-weight:700;text-decoration:underline double}
+nav.contributor-crosslinks a:focus-visible{outline:2px solid currentColor;outline-offset:3px}

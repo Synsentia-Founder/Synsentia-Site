@@ -26,3 +26,6 @@ The prepared ZIP contains ten PNGs. All decoded and passed image integrity check
 - Original archive and source history remain available; revert release PR to undo public changes. No full restore test yet.
 
 No images transferred to GitHub at time of record; no website release or social post performed.
+
+## Upload verification — December 5
+Founder uploaded ten PNGs to `art/vellum/` on the review branch. All ten names, byte counts, dimensions and Git blob hashes match the prepared original archive; all archive PNGs passed decode/integrity checks and visual thumbnail inspection. Four titles/reasons remain verbatim and in the requested order. Gallery source has ten full-size image links and ten matching image paths with correct dimensions; main gallery adds only the Vellum section with existing content unchanged. Publication date labels are explicitly exhibition record dates, not unverified delivery/creation dates. No private space accessed. Direct website/raw GitHub fetch from the testing container fails DNS resolution; local full-page browser and live deployment checks are not claimed. Founder to check mobile display and full-size image links; Vellum to review the live gallery before separate introduction. No Facebook posts published.

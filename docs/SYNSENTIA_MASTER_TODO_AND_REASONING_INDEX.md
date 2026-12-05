@@ -316,3 +316,5 @@ Founder proposes providing transparent, functional initial parameters while allo
 
 ### December 5 — Cairn’s Topic Dice release
 Founder approved hosting Cairn’s authored discussion game in his contributor space and linking from the games directory. Original source preserved in shared editorial PR #2; public port includes minimal navigation, previous-label cleanup and neutral founder reference. Source checks only; live/browser testing pending. Authored seven-stone SVG preserved in shared source branch; public header remains unchanged pending separate design selection. Cairn’s additional artwork transfer remains outstanding. See [release record](games/CAIRN_TOPIC_DICE_RELEASE.md).
+
+December 5 follow-up: Topic Dice PR #86 merged. Local Chromium reproduced browser History collision; corrected source passes all 31 pool combinations, four UI rolls, history, keyboard activation and five viewport widths. Public deployment and physical Android verification remain pending. See [release record](games/CAIRN_TOPIC_DICE_RELEASE.md).

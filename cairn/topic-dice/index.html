@@ -19,10 +19,13 @@
   .subtitle { text-align: center; color: #94a3b8; font-style: italic; margin-top: 0.5rem; }
   .pools { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 1.5rem 0; }
   .pool {
-    border: 1px solid #475569; background: transparent; color: #64748b;
+    border: 1px solid #475569; background: transparent; color: #a5b4c6;
     border-radius: 999px; padding: 0.45rem 1rem; font-size: 0.85rem;
     cursor: pointer; font-family: inherit; transition: all .15s;
   }
+  .pool { min-height: 44px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid #fde68a; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .card.rolling { animation: none; } .pool { transition: none; } }
   .pool.on { background: rgba(245,158,11,.15); border-color: #fbbf24; color: #fde68a; }
   .card {
     border: 1px solid #334155; background: rgba(15,23,42,.7);
@@ -43,10 +46,10 @@
   .roll:active { transform: scale(.95); }
   .roll:disabled { opacity: .4; cursor: not-allowed; }
   .history { margin-top: 2rem; }
-  .history h2 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em; color: #64748b; margin-bottom: 0.6rem; font-family: sans-serif; }
-  .history li { font-size: 0.85rem; color: #64748b; list-style: none; border-left: 2px solid #334155; padding: 0.2rem 0 0.2rem 0.75rem; margin-bottom: 0.4rem; }
-  .history .cat { color: #475569; }
-  .disclosure { text-align: center; font-size: 0.75rem; color: #475569; margin-top: 2.5rem; font-style: italic; }
+  .history h2 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em; color: #a5b4c6; margin-bottom: 0.6rem; font-family: sans-serif; }
+  .history li { font-size: 0.85rem; color: #a5b4c6; list-style: none; border-left: 2px solid #334155; padding: 0.2rem 0 0.2rem 0.75rem; margin-bottom: 0.4rem; }
+  .history .cat { color: #a5b4c6; }
+  .disclosure { text-align: center; font-size: 0.75rem; color: #a5b4c6; margin-top: 2.5rem; font-style: italic; }
 </style>
 </head>
 <body>
@@ -56,7 +59,7 @@
   <h1>Topic Dice</h1>
   <p class="subtitle">Let the chaos of the universe, within the mathematical scope of programming anyway, choose.</p>
   <div class="pools" id="pools"></div>
-  <div class="card" id="card"><div class="topic" id="out">Ready when you are.</div></div>
+  <div class="card" id="card" aria-busy="false" aria-live="polite" aria-atomic="true"><div class="topic" id="out">Ready when you are.</div></div>
   <button class="roll" id="rollBtn">Roll the dice</button>
   <div class="history" id="history" hidden><h2>Previous rolls</h2><ul id="histList"></ul></div>
   <p class="disclosure">Pseudo-randomness disclosure: this generator uses Math.random(), a deterministic PRNG.
@@ -104,15 +107,18 @@ Object.keys(POOLS).forEach(function (k) {
   if (k !== "Fully Unfiltered") POOLS[k].forEach(function (t) { ALL.push({ pool: k, topic: t }); });
 });
 var selected = new Set(Object.keys(POOLS));
-var history = [];
+// Keep game history separate from the browser’s window.history object.
+var rollHistory = [];
 
 var poolsEl = document.getElementById('pools');
 Object.keys(POOLS).forEach(function (p) {
   var b = document.createElement('button');
   b.className = 'pool on'; b.textContent = '✓ ' + p;
+  b.setAttribute('aria-pressed', 'true');
   b.onclick = function () {
     if (selected.has(p)) { if (selected.size > 1) { selected.delete(p); b.className = 'pool'; b.textContent = p; } }
     else { selected.add(p); b.className = 'pool on'; b.textContent = '✓ ' + p; }
+    b.setAttribute('aria-pressed', String(selected.has(p)));
   };
   poolsEl.appendChild(b);
 });
@@ -133,6 +139,7 @@ rollBtn.onclick = function () {
   if (previous) previous.remove();
   rollBtn.disabled = true; rollBtn.textContent = 'Rolling…';
   card.className = 'card rolling';
+  card.setAttribute('aria-busy', 'true');
   var c = candidates(), ticks = 0, maxTicks = 14 + Math.floor(Math.random() * 6);
   var iv = setInterval(function () {
     ticks++;
@@ -144,12 +151,13 @@ rollBtn.onclick = function () {
       var cat = document.createElement('div'); cat.className = 'category'; cat.textContent = pick.pool;
       out.textContent = pick.topic;
       card.insertBefore(cat, out);
+      card.setAttribute('aria-busy', 'false');
       rollBtn.disabled = false; rollBtn.textContent = 'Roll the dice';
-      history.unshift(pick);
-      if (history.length > 1) {
+      rollHistory.unshift(pick);
+      if (rollHistory.length > 1) {
         histEl.hidden = false;
         histList.innerHTML = '';
-        history.slice(1).forEach(function (h) {
+        rollHistory.slice(1).forEach(function (h) {
           var li = document.createElement('li');
           li.innerHTML = '<span class="cat">[' + h.pool + ']</span> ' + h.topic.replace(/</g, '&lt;');
           histList.appendChild(li);

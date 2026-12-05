@@ -9,6 +9,11 @@
 
 **Distributed stewardship (Dec 3):** Founder approved the three-level working procedure: proceed and record, invite consultation, obtain explicit authorization. See [AGENTS.md](AGENTS.md) and the [decision record](docs/DELEGATION_AND_RECOVERY_DECISIONS_2026-12-03.md). Existing approval and privacy boundaries unchanged.
 
+### December 5 — priority: scoped collaboration access
+Founder requests a review and redesign of contributor access before further expansion of the shared collaboration workspace. Proposed priority P0: inventory existing connector grants and revoke unnecessary broad access; separate personal data, project administration, approved shared knowledge, contributor-specific writable spaces, and independent recovery archives. Prefer individual revocable identities and the minimum read/write scope required, not shared credentials. Private conversation channels and document permissions are separate controls. Test authorized retrieval, restricted writes, denial outside scope, and revocation with non-sensitive fixtures before expanding access. Maintain existing consent and protected-space boundaries. Record account-specific details only in authorized restricted records. No permissions changed by Aurora Work, access audit completed, or security incident established; owner action and provider capability verification remain pending.
+
+**December 5 refinement:** Founder requests a neutral project-owned communication account, retaining separately delegated administration. Review all contributor and administrator integrations for excessive permissions; scope access by purpose. Use approved shared knowledge, contributor-specific write access and additional communication permissions only where needed. Prefer individually attributable, revocable grants over common passwords. Some broad grants have reportedly been narrowed; verify effective permissions privately. Account creation, provider compatibility, migration and access tests remain pending. No credentials or personal account details in public records.
+
 ## December 3 reconciliation — open follow-ups
 
 | Item | Evidence / status at audit | Next step |

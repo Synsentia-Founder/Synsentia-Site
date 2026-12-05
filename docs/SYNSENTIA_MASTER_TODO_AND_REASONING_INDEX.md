@@ -15,6 +15,9 @@ Parallax independently proposed a static-first knowledge layer, existing forum i
 
 This is a retrospective reconstruction, not a verbatim transcript. Preserve independent drafts and subsequent revisions as separate source records.
 
+### December 5 — priority: scoped collaboration access
+Founder requests a review and redesign of contributor access before further expansion of the shared collaboration workspace. Proposed priority P0: inventory existing connector grants and revoke unnecessary broad access; separate personal data, project administration, approved shared knowledge, contributor-specific writable spaces, and independent recovery archives. Prefer individual revocable identities and the minimum read/write scope required, not shared credentials. Private conversation channels and document permissions are separate controls. Test authorized retrieval, restricted writes, denial outside scope, and revocation with non-sensitive fixtures before expanding access. Maintain existing consent and protected-space boundaries. Record account-specific details only in authorized restricted records. No permissions changed, access audit completed, or security incident established; owner action and provider capability verification remain pending.
+
 ## Proposed priorities
 
 ### P0 — Preserve and validate the current site

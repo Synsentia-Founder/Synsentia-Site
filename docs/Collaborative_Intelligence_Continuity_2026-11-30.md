@@ -41,3 +41,7 @@ These questions are not settled. Invite Parallax and other independent contribut
 ## Backup and restoration
 
 Git branch and commits preserve previous versions. Revert the PR merge commit or restore the preceding blobs if necessary. No independent archive or email backup was created in this change. Public publication requires explicit approval, provided in the originating conversation.
+
+## Related proposed recovery methodology — December 1, 2026
+
+See [Decision status and research provenance](gov/PROPOSED_DECISION_AND_RESEARCH_PROVENANCE_2026-12-01.md#candidate-recovery-protocol). This is a candidate protocol for handoff fidelity and recovery, not an executed experiment or evidence of subjective identity. The original proposal and its attribution remain unchanged.

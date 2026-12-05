@@ -15,3 +15,7 @@ Synsentia welcomes good-faith dissent, including criticism of founders, principl
 **Reasoning Provenance:** For significant decisions preserve (1) question and origin; (2) evidence and assumptions; (3) alternatives and objections; (4) decision, authority, and reasons; (5) unresolved matters and revisit triggers. Keep ordinary conversation lightweight and sensitive evidence private.
 
 **Current limitations:** No independent appeals board, case-management system, random-audit program, automated moderation, or on-site account registration is claimed to exist. GitHub Discussions is hosted by GitHub, whose own platform rules and account requirements apply. Its current posting and moderation settings should be checked before a public launch announcement.
+
+## Related working draft — December 1, 2026
+
+See [Decision status and research provenance](PROPOSED_DECISION_AND_RESEARCH_PROVENANCE_2026-12-01.md) for candidate procedures distinguishing agreements, proposals, disagreements, variation and measurement, and archive recovery. This is not an adoption of those proposals.

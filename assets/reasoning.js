@@ -27,14 +27,83 @@
     try {
       const stored=JSON.parse(sessionStorage.getItem(key)||"null");
       if(stored?.version!==1||!validFields(stored.fields)||!validFields(stored.baseline))return;
-      if(stored.source?.kind==="garden"&&seeds.has(stored.source.id))source=seeds.get(stored.source.id);
-      else if(stored.source?.kind==="featured"&&typeof stored.source.title==="string")source={kind:"featured",title:stored.source.title};
-      else source=initialSource;
+      source=snapshotSource(stored.source)||initialSource;
       baseline=stored.baseline;
       fields.forEach(k=>$("rl-"+k).value=stored.fields[k]);
       status("Your previous draft in this tab has been restored.");
     }catch{storageAvailable=false;}
   }
+  // Persistent storage is an explicitly saved snapshot, distinct from tab-session autosave.
+  // Keep the source as it was saved, even if the public Garden record later changes.
+  const localKey = "synsentia-reasoning-saved-v1";
+  const localStatus = message => {$("rl-local-status").textContent=message;};
+  function snapshotSource(s) {
+    if(!s||typeof s.title!=="string")return null;
+    if(s.kind==="example")return {...initialSource};
+    if(s.kind==="featured")return {kind:"featured",title:s.title};
+    const required=["id","title","status","statement","working_perspective","attribution","original_source","garden_url"];
+    if(s.kind!=="garden"||!required.every(k=>typeof s[k]==="string"))return null;
+    // Stored provenance is plain text in exports and source labels, never rendered as HTML or a live link.
+    return {kind:"garden",...Object.fromEntries(required.map(k=>[k,s[k]]))};
+  }
+  function readLocal() {
+    let raw;
+    try{raw=localStorage.getItem(localKey);}catch{return {state:"unavailable"};}
+    if(raw===null)return {state:"empty"};
+    try{
+      const record=JSON.parse(raw),src=snapshotSource(record?.source);
+      if(record?.version!==1||!validFields(record.fields)||!validFields(record.baseline)||!src||typeof record.saved_at!=="string"||!Number.isFinite(Date.parse(record.saved_at)))return {state:"invalid",raw};
+      return {state:"ready",raw,record:{...record,source:src}};
+    }catch{return {state:"invalid",raw};}
+  }
+  function refreshLocal() {
+    const s=readLocal();
+    $("rl-local-save").disabled=s.state==="unavailable";
+    $("rl-local-restore").disabled=s.state!=="ready";
+    $("rl-local-delete").disabled=!["ready","invalid"].includes(s.state);
+    $("rl-local-info").textContent=s.state==="ready"?"Saved copy: "+s.record.source.title+" · "+new Date(s.record.saved_at).toLocaleString():s.state==="empty"?"No saved copy in this browser.":s.state==="invalid"?"A saved record is unreadable. It has not been changed; you may delete it or explicitly replace it.":"Local storage is unavailable in this browser.";
+    return s;
+  }
+  function stillCurrent(before) {
+    const after=readLocal();
+    if(after.state!==before.state||after.raw!==before.raw){refreshLocal();localStatus("The saved copy changed in another tab or became unavailable. Please try again.");return false;}
+    return true;
+  }
+  $("rl-local-save").addEventListener("click",()=>{
+    const before=readLocal();
+    if(before.state==="unavailable"){refreshLocal();localStatus("Could not save locally. Download JSON instead.");return;}
+    if(before.state!=="empty"&&!window.confirm("Replace the existing saved copy in this browser? Your current working draft will become the saved copy. Cancel to keep the previous one.")){localStatus("Previous saved copy kept.");return;}
+    if(!stillCurrent(before))return;
+    try{
+      const record={version:1,fields:values(),source:snapshotSource(source),baseline:{...baseline},saved_at:new Date().toISOString()};
+      localStorage.setItem(localKey,JSON.stringify(record));
+      refreshLocal();localStatus("Draft saved locally. Export JSON for a separate backup.");
+    }catch{refreshLocal();localStatus("Local save failed. Your working draft is unchanged; download JSON instead.");}
+  });
+  $("rl-local-restore").addEventListener("click",()=>{
+    const before=readLocal();
+    if(before.state!=="ready"){refreshLocal();localStatus("No readable saved copy to restore.");return;}
+    // Confirm replacement even for an unedited working inquiry if its content or provenance differs.
+    const differs=fields.some(k=>values()[k]!==before.record.fields[k])||JSON.stringify(source)!==JSON.stringify(before.record.source);
+    if(differs&&!window.confirm("Restore the saved copy and replace your current working draft? Cancel to keep working. Download a JSON copy first if needed.")){localStatus("Working draft and saved copy kept.");return;}
+    if(!stillCurrent(before))return;
+    baseline=Object.fromEntries(fields.map(k=>[k,before.record.baseline[k]]));
+    fields.forEach(k=>$("rl-"+k).value=before.record.fields[k]);
+    source=before.record.source;sourceLabel();save();
+    $("rl-output").textContent="Saved draft restored. Create a new structured summary when ready.";
+    status("Working draft restored from the saved local copy.");
+    localStatus("Saved copy restored. The saved copy remains available.");
+  });
+  $("rl-local-delete").addEventListener("click",()=>{
+    const before=readLocal();
+    if(!["ready","invalid"].includes(before.state)){refreshLocal();return;}
+    if(!window.confirm("Delete only the saved local copy? Your current working draft and downloaded files will remain.")){localStatus("Saved copy kept.");return;}
+    if(!stillCurrent(before))return;
+    try{localStorage.removeItem(localKey);refreshLocal();localStatus("Saved copy deleted. Current working draft unchanged.");}
+    catch{refreshLocal();localStatus("Could not delete the saved copy. Check browser storage settings.");}
+  });
+  window.addEventListener("storage",event=>{if(event.key===localKey||event.key===null)refreshLocal();});
+  refreshLocal();
   function changed() {const now=values();return fields.some(k=>now[k]!==baseline[k]);}
   function allowReplace() {
     if(!changed())return true;

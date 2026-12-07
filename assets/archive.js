@@ -9,7 +9,9 @@
   // Preserve legacy records; never replace an unreadable archive with an empty one.
   function readArchive(){
     try{
-      const raw=localStorage.getItem(key),data=JSON.parse(raw??"[]");
+      const raw=localStorage.getItem(key);
+      if(readable&&raw===committed)return true;
+      const data=JSON.parse(raw??"[]");
       if(!Array.isArray(data)||data.length>250||!data.every(r=>r&&typeof r.question==="string"))throw Error("Invalid archive");
       records=data;committed=raw;readable=true;return true;
     }catch{readable=false;status("Local archive is unavailable or unreadable. Existing data has not been changed.");return false;}
@@ -141,7 +143,7 @@
   $("v8-export").addEventListener("click",()=>{
     if(!readArchive()){render();return;}
     const approved=records.filter(r=>r.consent===true).map(({history,transfer_id,...r})=>r);
-    if(!approved.length){status("No records have export consent.");return;}
+    if(!approved.length){render();status("No records have export consent.");return;}
     const blob=new Blob([JSON.stringify({format:"synsentia-archive-v1",records:approved},null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="synsentia-consented-contributions.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);status("Exported "+approved.length+" consented record(s). No data was uploaded.");render();
   });

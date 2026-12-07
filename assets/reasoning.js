@@ -147,7 +147,19 @@
     a.href=url;a.download="synsentia-reasoning-draft.json";document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
-  $("rl-reset").addEventListener("click",()=>{if(replaceDraft(defaults,initialSource))status("Original example restored.");});
+  $("rl-reset").addEventListener("click",()=>{
+    if(replaceDraft(defaults,initialSource)){
+      $("rl-garden-select").value="";
+      $("rl-seed-preview").hidden=true;
+      status("Original example restored.");
+    }
+  });
+  $("rl-archive").addEventListener("click",()=>{
+    const report=msg=>{$("rl-archive-status").textContent=msg;};
+    if(!values().question.trim()){report("Enter a question before preparing an Archive transfer.");return;}
+    if(!window.SynsentiaArchiveHandoff){report("Transfer unavailable. Download draft JSON instead.");return;}
+    window.SynsentiaArchiveHandoff.stage(summary(),"archive.html#v8-handoff",report);
+  });
   $("rl-garden-select").addEventListener("change",()=>preview($("rl-garden-select").value));
   $("rl-load-seed").addEventListener("click",loadSeed);
   $("rl-dismiss-seed").addEventListener("click",()=>{$("rl-seed-preview").hidden=true;$("rl-garden-select").value="";status("Current draft retained.");});

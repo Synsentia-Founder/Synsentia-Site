@@ -76,12 +76,14 @@
         const counterargument=prompt("Revised counterargument",r.counterargument);if(counterargument===null)return;
         const revision_condition=prompt("What would change your mind?",r.revision_condition);if(revision_condition===null)return;
         const history=[...(Array.isArray(r.history)?r.history:[]),{position:r.position,evidence:r.evidence,counterargument:r.counterargument,revision_condition:r.revision_condition,at:new Date().toISOString()}];
+        if(records[i]!==r){status("Record changed while editing. Review and retry.");return;}
         const next=records.slice();next[i]={...r,position,evidence,counterargument,revision_condition,history,consent:false};
         if(persist(next)){render();status("Revision saved; export consent reset. Original inquiry preserved.");}
       };box.append(edit);
       const consent=document.createElement("button");consent.type="button";consent.textContent=r.consent===true?"Withdraw export permission":"Permit export";
       consent.onclick=()=>{
         if(r.consent!==true&&r.original_snapshot&&!confirm("Permit export of the current contribution AND its complete original inquiry snapshot? Review both first. Revision history is excluded."))return;
+        if(records[i]!==r){status("Record changed. Review and retry.");return;}
         const next=records.slice();next[i]={...r,consent:r.consent!==true};
         if(persist(next)){render();status("Export preference saved. Previously exported copies cannot be recalled.");}
       };box.append(consent);

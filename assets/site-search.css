@@ -1,0 +1,26 @@
+/* Opt-in, scoped navigation: no global styling or contributor-space changes. */
+.syn-find-bar,.syn-search-home{box-sizing:border-box;position:relative;z-index:4;width:min(calc(100% - 1.2rem),1100px);margin:.6rem auto 1.1rem;padding:.75rem 1rem;border:1px solid #7395ab;border-radius:14px;background:#102b46;color:#fff8f0;text-align:left;font-family:system-ui,sans-serif}
+.syn-find-bar *,.syn-search-page *{box-sizing:border-box}
+.syn-find-bar label,.syn-search-controls label{display:block;font-size:.92rem;font-weight:650;margin-bottom:.35rem;color:#fff8f0}
+.syn-find-input{display:flex;gap:.4rem;align-items:stretch}
+.syn-find-input input,.syn-search-controls input,.syn-search-controls select{width:100%;min-width:0;padding:.65rem .75rem;min-height:44px;font:inherit;color:#fff8f0;background:#071c31;border:1px solid #91afc0;border-radius:9px}
+.syn-find-input input::placeholder,.syn-search-controls input::placeholder{color:#b9cbd6}
+.syn-find-bar button,.syn-search-controls button{min-height:44px;min-width:44px;padding:.6rem .85rem;font:600 .92rem system-ui,sans-serif;background:#e8c587;color:#14263a;border:1px solid #e8c587;border-radius:9px;cursor:pointer}
+.syn-find-menu{margin-top:.5rem;min-width:0}
+.syn-find-menu summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#ffe2a8;font-weight:650}
+.syn-find-menu nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.25rem;padding:.25rem 0}
+.syn-find-menu a,.syn-search-home a,.syn-search-page a{color:#bdebf5;text-decoration:underline;text-underline-offset:.18em;overflow-wrap:anywhere}
+.syn-find-menu a{display:flex;align-items:center;min-height:44px;padding:.4rem .65rem;border:1px solid #54748c;border-radius:9px;background:#163a55;font-size:.95rem}
+.syn-find-bar :focus-visible,.syn-search-home :focus-visible,.syn-search-page :focus-visible{outline:3px solid #ffd28a;outline-offset:3px}
+.syn-search-page{max-width:980px;margin:0 auto;text-align:left;min-width:0}
+.syn-search-controls,.syn-search-group{background:#102b46;color:#fff8f0;border:1px solid #7395ab;border-radius:16px;padding:1rem;margin:1rem 0;min-width:0;text-align:left}
+.syn-search-controls select{margin-bottom:.6rem}
+.syn-search-controls label{margin-top:.7rem}
+.syn-search-group h2,.syn-search-controls h2{margin:.1rem 0 .8rem}
+.syn-search-group ul{list-style:none;padding:0;margin:0}
+.syn-search-group li{padding:.75rem 0;border-top:1px solid #ffffff35;overflow-wrap:anywhere}
+.syn-search-group li a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+.syn-search-group li p{margin:.25rem 0;line-height:1.5;color:#e2ecf1;font-size:.96rem}
+.syn-search-page [hidden]{display:none!important}
+@media(min-width:760px){.syn-find-bar{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:flex-end}.syn-find-form{flex:1 1 320px}.syn-find-menu{flex:1 1 200px;margin:0}.syn-find-menu[open]{flex-basis:100%}}
+@media(max-width:480px){.syn-find-bar{padding:.6rem .7rem}.syn-find-menu nav{grid-template-columns:repeat(2,minmax(0,1fr))}}

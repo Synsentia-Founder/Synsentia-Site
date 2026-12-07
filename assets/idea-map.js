@@ -16,6 +16,7 @@
   if (!nodes.length || nodes.length !== byId.size || edges.some(e => !byId.has(e.from) || !byId.has(e.to))) return;
   const box = $("idea-map"), heading = $("map-name"), info = $("map-info"), neighbors = $("map-neighbors");
   const search = $("map-search"), group = $("map-group"), count = $("map-count"), destination = $("map-destination");
+  const original = $("map-original"), all = $("map-all");
   let chosen = "evolution-of-ideas";
   function element(tag, text, className) {
     const el = document.createElement(tag);
@@ -67,9 +68,18 @@
       b.addEventListener("click", () => select(n.id));
       box.append(b);
     }
-    count.textContent = visible.length + " of " + nodes.length + " ideas";
+    original.setAttribute("aria-pressed", String(group.value === "Original map" && !query));
+    all.setAttribute("aria-pressed", String(!group.value && !query));
+    count.textContent = visible.length + " of " + nodes.length + " ideas · All relationships remain accessible";
     if (!visible.length) box.append(element("p", "No matching ideas. Try another search or collection."));
   }
+  function changeView(value) {
+    search.value = "";
+    group.value = value;
+    render();
+  }
+  original.addEventListener("click", () => changeView("Original map"));
+  all.addEventListener("click", () => changeView(""));
   heading.tabIndex = -1;
   search.addEventListener("input", render);
   group.addEventListener("change", render);

@@ -4,7 +4,7 @@
 <p class="v8-muted">Synsentia · Version 8 · Local participation tools</p>
 <h2 id="v8-title">Collaborative Reasoning &amp; Disagreement Archive</h2>
 <p>Keep disagreements useful: record a claim, evidence, a serious counterargument, and what would change your mind. Contributions remain private to this browser unless you deliberately export and share them. This prototype has no server or public submission system.</p>
-<div class="v8-grid">
+<section id="v8-handoff" aria-labelledby="v8-handoff-title"><h3 id="v8-handoff-title">Review a transferred inquiry</h3><p>Transfers are temporary, in this tab only. Review the complete original snapshot before saving a new local record. Nothing is automatically saved, uploaded or approved for export. Local archive records are unencrypted and may be readable by anyone using this browser profile or scripts with access to site storage.</p><p><a href="reasoning.html#reasoning-lab">Return to Reasoning Workspace</a> · <a href="experiments/inquiry-path.html#draft">Return to Inquiry Path</a></p><p id="v8-handoff-info" role="status">No pending transfer.</p><div id="v8-handoff-preview" hidden><pre id="v8-handoff-content" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto"></pre><label for="v8-handoff-origin">Contribution origin (choose if known)</label><select id="v8-handoff-origin"><option>Not specified</option><option>Human-authored</option><option>AI-assisted</option><option>AI-generated at human request</option><option>Mixed or other</option></select><label for="v8-handoff-author">Attribution (optional)</label><input id="v8-handoff-author" maxlength="120"><button id="v8-handoff-accept" type="button">Save as new local record</button><button id="v8-handoff-discard" type="button">Discard pending transfer</button></div><p id="v8-handoff-status" role="status"></p></section><div class="v8-grid">
 <article><h3>Create a reasoning contribution</h3>
 <label for="v8-title-input">Question or claim</label><input id="v8-title-input" maxlength="240" placeholder="What are we investigating?"/>
 <label for="v8-position">Your current position</label><textarea id="v8-position" placeholder="State your provisional conclusion"></textarea>
@@ -16,11 +16,11 @@
 <label><input id="v8-consent" type="checkbox"/> I understand that exporting creates a shareable file; I choose to include this contribution in an export.</label>
 <button id="v8-save" type="button">Save privately</button><button id="v8-export" type="button">Export consented records</button>
 <p aria-live="polite" id="v8-status" role="status"></p></article>
-<article><h3>Disagreement Archive</h3><p class="v8-muted">Private local records. Import only files you trust. Imported records are not automatically approved for sharing.</p>
-<label for="v8-import">Import prior JSON export</label><input accept=".json,application/json" id="v8-import" type="file"/>
+<article><h3>Disagreement Archive</h3><p class="v8-muted">Private local records. Import only files you trust. Imported records are not automatically approved for sharing. Export permission covers the current contribution and its original transferred snapshot, if present, but not revision history. Review that snapshot before granting permission.</p>
+<label for="v8-import">Import prior archive or Workspace JSON export</label><input accept=".json,application/json" id="v8-import" type="file"/>
 <button id="v8-clear" type="button">Clear local archive</button>
 <div aria-live="polite" id="v8-records"></div></article>
 </div>
 <h3>Collaborative challenge protocol</h3><p>Each participant first records their interpretation independently. Exchange only the evidence necessary for the shared problem; identify which observations belong to whom, agree on a test that could disprove the leading explanation, and preserve unresolved disagreements. AI participation here means user-mediated exchange, not an autonomous live AI connection.</p>
 <p class="v8-muted">Accessible puzzle solutions are stored on separate pages, allowing text-based visitors to read the questions without receiving the answers automatically. Files in this bundle must be uploaded together for solution links to work.</p>
-</section></div><script defer="" src="assets/archive.js"></script><footer class="site-footer">Synsentia · Version 9 multipage edition · <a href="explore.html">Explore all sections</a></footer></body></html>
+</section></div><script defer="" src="assets/archive.js?v=20261207g"></script><footer class="site-footer">Synsentia · Version 9 multipage edition · <a href="explore.html">Explore all sections</a></footer></body></html>

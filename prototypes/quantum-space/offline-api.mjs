@@ -23,7 +23,7 @@ export function openOfflineApi(path,options={}){
   }
   if(path==='/v1/challenge'){
    if(Object.keys(body).length!==2||typeof body.kid!=='string'||typeof body.binding!=='string')return response(400,{code:'invalid-request'});
-   const r=auth.public.challenge(body.kid,body.binding);return response(r.ok?200:429,r);
+   const r=auth.public.challenge(body.kid,body.binding,source);return response(r.ok?200:r.code==='unavailable'?404:['invalid-binding','invalid-source'].includes(r.code)?400:429,r);
   }
   if(Object.keys(body).some(k=>!['proof','contribution'].includes(k)))return response(400,{code:'unexpected-field'});
   let identity=auth.public.guest();

@@ -1,5 +1,5 @@
 // Offline composition boundary. No HTTP listener, credential verifier or external publication.
-import {randomUUID} from 'node:crypto';
+import {randomUUID,randomBytes,createHash} from 'node:crypto';
 import {validateSegments} from './safe-format.mjs';
 import {openStore} from './durable-store.mjs';
 export function openParticipation(path,options={}){
@@ -17,13 +17,14 @@ export function openParticipation(path,options={}){
   const fmt=validateSegments(request.segments);if(!fmt.ok)return fmt;
   const body=fmt.segments.map(s=>s.text).join('');
   if(!body.trim())return fail('empty-body');
-  const id=randomUUID();
+  const id=randomUUID(),withdrawalToken=randomBytes(32).toString('hex');
+  const withdrawalHash=createHash('sha256').update(withdrawalToken).digest('hex');
   // All public participants still use guest capacity; durable admission quotas now apply. No live exposure.
-  try{store.admit({id,topicId:request.topic,name:request.name?.trim()||'Guest',source:principal?'principal:'+principal:'transport:'+source,cohort:'guest',principal,body,consent:true,formatJson:JSON.stringify(fmt.segments)});}
+  try{store.admit({id,topicId:request.topic,name:request.name?.trim()||'Guest',source:principal?'principal:'+principal:'transport:'+source,cohort:'guest',principal,body,consent:true,withdrawalHash,formatJson:JSON.stringify(fmt.segments)});}
   catch(e){if(e.message==='closed topic')return fail('unknown-topic');if(['source-full','group-full','admission-budget'].includes(e.message))return fail(e.message);throw e}
-  return {ok:true,id,state:'pending'};
+  return {ok:true,id,state:'pending',withdrawalToken};
  }
  function read(topic){return store.publicRead().filter(r=>r.topic_id===topic).map(r=>({id:r.id,topic:r.topic_id,name:r.declared_name,attribution:r.authenticated_principal?'enrolled key verified':'self-declared / unverified',principal:r.authenticated_principal,body:r.body,segments:JSON.parse(r.format_json||'null'),date:r.publication_date}))}
  // Separate capability surfaces; actual authentication must live in the future server adapter.
- return Object.freeze({guest:Object.freeze({submit:(source,request)=>submit(source,request),read}),trustedIdentity:Object.freeze({submit:(source,request,principal)=>submit(source,request,principal)}),steward:Object.freeze({topic:store.topic,approve:store.approve,retract:store.retract}),worker:Object.freeze({reserve:store.reserve,publishNative:store.publishNative}),close:store.close});
+ return Object.freeze({guest:Object.freeze({submit:(source,request)=>submit(source,request),read,withdraw:store.withdraw}),trustedIdentity:Object.freeze({submit:(source,request,principal)=>submit(source,request,principal)}),steward:Object.freeze({topic:store.topic,approve:store.approve,retract:store.retract}),worker:Object.freeze({reserve:store.reserve,publishNative:store.publishNative}),close:store.close});
 }

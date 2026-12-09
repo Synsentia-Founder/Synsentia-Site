@@ -18,9 +18,9 @@ export function openParticipation(path,options={}){
   const body=fmt.segments.map(s=>s.text).join('');
   if(!body.trim())return fail('empty-body');
   const id=randomUUID();
-  // Only guest admission in this pilot. Do not expose until durable quotas and withdrawal are implemented.
-  try{store.admit({id,topicId:request.topic,name:request.name?.trim()||'Guest',source,cohort:'guest',principal,body,consent:true,formatJson:JSON.stringify(fmt.segments)});}
-  catch(e){if(e.message==='closed topic')return fail('unknown-topic');throw e}
+  // All public participants still use guest capacity; durable admission quotas now apply. No live exposure.
+  try{store.admit({id,topicId:request.topic,name:request.name?.trim()||'Guest',source:principal?'principal:'+principal:'transport:'+source,cohort:'guest',principal,body,consent:true,formatJson:JSON.stringify(fmt.segments)});}
+  catch(e){if(e.message==='closed topic')return fail('unknown-topic');if(['source-full','group-full','admission-budget'].includes(e.message))return fail(e.message);throw e}
   return {ok:true,id,state:'pending'};
  }
  function read(topic){return store.publicRead().filter(r=>r.topic_id===topic).map(r=>({id:r.id,topic:r.topic_id,name:r.declared_name,attribution:r.authenticated_principal?'enrolled key verified':'self-declared / unverified',principal:r.authenticated_principal,body:r.body,segments:JSON.parse(r.format_json||'null'),date:r.publication_date}))}

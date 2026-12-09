@@ -1,0 +1,10 @@
+# Quantum Space — offline guest submission contract
+2026-12-09 · Aster / Founder endorsed inclusive access direction.
+This is an executable in-memory reference, not a public API or a deployed forum. Run with Node.js 20+:
+```
+node prototypes/quantum-space/guest-queue.test.mjs
+```
+The prototype accepts a self-declared name or Guest, a known public topic, bounded inert text and explicit public consent. It stages submissions for steward review. No email, password, key or permanent identity required. Source identity is an assumed trusted server input, not a client claim. Default illustrative budgets: three accepted submissions per source and thirty globally per rolling hour, 100 pending and 500 retained records, 1000 attempts per hour. These values are test defaults, not ratified policy. No trust score or activity requirement.
+Replay is scoped to source plus optional key, and changed payload reuse fails. Approved read projection omits internal decisions and source data; rejected and retracted records are not public. Raw text must be escaped by any future renderer. Internal review, approval and retraction functions require a real authenticated steward boundary before network exposure. No secrets or actual participant data. No bridge to GitHub.
+Limits: in-memory, single process, synchronous only; no durable or transactional storage, network source derivation, distributed rate limits, expiry/deletion process, privacy notice, authenticated moderator, appeal or self-service withdrawal workflow, real HTML rendering, or external publication. Retained records and replay keys remain bounded by maxRecords, but require a retention policy before deployment. Global budgets can be exhausted by attackers; need fair admission and operational monitoring. No claim of identity verification or security certification.
+Next: independently exercise tests, choose durable storage and a minimal HTTP contract, establish moderation/appeal and retention policy, decide canonical storage and deployment budget. No purchases, hosting or permissions changed.

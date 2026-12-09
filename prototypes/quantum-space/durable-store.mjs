@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {randomUUID,createHash} from 'node:crypto';
 const schema=readFileSync(new URL('./storage.sql',import.meta.url),'utf8');
 const hash=s=>createHash('sha256').update(s).digest('hex');
-export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs=300000,topicLimit=2,leaseMs=60000}={}){
- for(const n of [limit,windowMs,topicLimit,leaseMs])if(!Number.isSafeInteger(n)||n<1)throw new Error('invalid configuration');
+export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs=300000,topicLimit=2,leaseMs=60000,admissionWindowMs=3600000,guestSourceLimit=5,establishedSourceLimit=30,guestCapacity=100,establishedCapacity=100,guestAdmissionLimit=100,establishedAdmissionLimit=100}={}){
+ for(const n of [limit,windowMs,topicLimit,leaseMs,admissionWindowMs,guestSourceLimit,establishedSourceLimit,guestCapacity,establishedCapacity,guestAdmissionLimit,establishedAdmissionLimit])if(!Number.isSafeInteger(n)||n<1)throw new Error('invalid configuration');
  const db=new DatabaseSync(path);db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
  if(initialize)db.exec(schema);
  const run=(s,...a)=>db.prepare(s).run(...a),get=(s,...a)=>db.prepare(s).get(...a),all=(s,...a)=>db.prepare(s).all(...a);
@@ -14,10 +14,15 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
   if(!Number.isSafeInteger(t)||t<last||t>8640000000000000)throw new Error('invalid clock');
   run('UPDATE scheduler_state SET last_clock_ms=? WHERE singleton=1',t);return t}
  function topic(id,title){return tx(()=>run('INSERT INTO topics VALUES(?,?,1)',id,title))}
- // Synthetic admission only: upstream validation, source classification and quotas NOT implemented here.
+ // Trusted synthetic admission; accepted-volume and active queue budgets persisted. Network attempts require separate controls.
  function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null}){
-  if(consent!==true||typeof body!=='string'||!body.trim()||[...body].length>4000)throw new Error('invalid admission');
+  if(typeof source!=='string'||!source.length||source.length>256||!['guest','established'].includes(cohort)||consent!==true||typeof body!=='string'||!body.trim()||[...body].length>4000)throw new Error('invalid admission');
   return tx(()=>{const t=now();if(!get('SELECT id FROM topics WHERE id=? AND open=1',topicId))throw new Error('closed topic');
+   const sourceLimit=cohort==='guest'?guestSourceLimit:establishedSourceLimit, capacity=cohort==='guest'?guestCapacity:establishedCapacity, admissionLimit=cohort==='guest'?guestAdmissionLimit:establishedAdmissionLimit;
+   const active="(s.state='pending' OR (s.state='approved' AND o.state IN ('queued','reserved','uncertain')))";
+   if(get('SELECT count(*) AS n FROM submissions s LEFT JOIN outbox o ON o.submission_id=s.id WHERE '+active+' AND s.cohort=? AND s.source_bucket=?',cohort,source).n>=sourceLimit)throw new Error('source-full');
+   if(get('SELECT count(*) AS n FROM submissions s LEFT JOIN outbox o ON o.submission_id=s.id WHERE '+active+' AND s.cohort=?',cohort).n>=capacity)throw new Error('group-full');
+   if(get('SELECT count(*) AS n FROM submissions WHERE cohort=? AND created_ms>?',cohort,t-admissionWindowMs).n>=admissionLimit)throw new Error('admission-budget');
    run("INSERT INTO submissions(id,topic_id,declared_name,authenticated_principal,source_bucket,cohort,body,format_json,consent,payload_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,?,?,1,?,?,?,'pending')",id,topicId,name,principal,source,cohort,body,formatJson,hash(JSON.stringify([topicId,name,principal,body,formatJson])),t,t);return id})
  }
  function approve(id,actor,reason,{failAfterDecision=false}={}){
@@ -32,10 +37,11 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
    run("UPDATE outbox SET state='uncertain' WHERE state='reserved' AND lease_until_ms<=?",t);
    if(get('SELECT count(*) AS n FROM dispatch_slots WHERE at_ms>?',t-windowMs).n>=limit)return null;
    const preferred=get('SELECT preferred_cohort FROM scheduler_state WHERE singleton=1').preferred_cohort;
-   const s=get("SELECT o.submission_id AS id,s.topic_id,s.cohort FROM outbox o JOIN submissions s ON s.id=o.submission_id JOIN topics p ON p.id=s.topic_id WHERE o.state='queued' AND s.state='approved' AND p.open=1 AND (SELECT count(*) FROM dispatch_slots d WHERE d.topic_id=s.topic_id AND d.at_ms>?)<? ORDER BY CASE WHEN s.cohort=? THEN 0 ELSE 1 END,o.created_ms,o.submission_id LIMIT 1",t-windowMs,topicLimit,preferred);
+   const s=get("SELECT o.submission_id AS id,s.topic_id,s.cohort,s.source_bucket FROM outbox o JOIN submissions s ON s.id=o.submission_id JOIN topics p ON p.id=s.topic_id WHERE o.state='queued' AND s.state='approved' AND p.open=1 AND (SELECT count(*) FROM dispatch_slots d WHERE d.topic_id=s.topic_id AND d.at_ms>?)<? ORDER BY CASE WHEN s.cohort=? THEN 0 ELSE 1 END,COALESCE((SELECT st.last_slot FROM source_turns st WHERE st.cohort=s.cohort AND st.source_bucket=s.source_bucket),0),o.created_ms,o.submission_id LIMIT 1",t-windowMs,topicLimit,preferred);
    if(!s)return null;const lease=randomUUID();
    run("UPDATE outbox SET state='reserved',lease_id=?,lease_until_ms=? WHERE submission_id=?",lease,t+leaseMs,s.id);
    run('INSERT INTO dispatch_slots(submission_id,topic_id,at_ms,attempt_id) VALUES(?,?,?,?)',s.id,s.topic_id,t,lease);
+   run('INSERT INTO source_turns VALUES(?,?,(SELECT max(id) FROM dispatch_slots)) ON CONFLICT(cohort,source_bucket) DO UPDATE SET last_slot=excluded.last_slot',s.cohort,s.source_bucket);
    run('UPDATE scheduler_state SET preferred_cohort=? WHERE singleton=1',s.cohort==='guest'?'established':'guest');
    return {id:s.id,lease};
   })}

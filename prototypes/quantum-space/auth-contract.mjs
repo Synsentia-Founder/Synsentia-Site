@@ -1,7 +1,7 @@
 // Offline authentication reference. No HTTP, sessions, enrollment endpoint or production key store.
 import {createPublicKey,randomBytes,verify,createHash} from 'node:crypto';
-export function createAuth({clock=Date.now,audience='synsentia-offline',ttlMs=120000,maxChallenges=1000,maxKeys=500}={}){
- if(typeof audience!=='string'||!audience||audience.length>128||![ttlMs,maxChallenges,maxKeys].every(n=>Number.isSafeInteger(n)&&n>0))throw new Error('invalid configuration');
+export function createAuth({clock=Date.now,audience='synsentia-offline',ttlMs=120000,maxChallenges=1000,maxKeys=500,maxPerPrincipal=8,maxPerSource=8}={}){
+ if(typeof audience!=='string'||!audience||audience.length>128||![ttlMs,maxChallenges,maxKeys,maxPerPrincipal,maxPerSource].every(n=>Number.isSafeInteger(n)&&n>0))throw new Error('invalid configuration');
  const keys=new Map(),pending=new Map();let last=-1;
  const now=()=>{const t=clock();if(!Number.isSafeInteger(t)||t<0||t<last||!Number.isSafeInteger(t+ttlMs))throw new Error('invalid clock');last=t;return t};
  const label=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(s);
@@ -18,14 +18,18 @@ export function createAuth({clock=Date.now,audience='synsentia-offline',ttlMs=12
   keys.set(kid,{principal,key});return {ok:true,kid};
  }
  function revoke(kid){if(!keys.delete(kid))return false;for(const [id,c] of pending)if(c.kid===kid)pending.delete(id);return true}
- function challenge(kid,binding=null){
+ function challenge(kid,binding=null,source='local'){
   if(binding!==null&&(typeof binding!=='string'||! /^[a-f0-9]{64}$/.test(binding)))return fail('invalid-binding');
   const t=now();for(const [id,c] of pending)if(c.expires<=t)pending.delete(id);
   if(!keys.has(kid))return fail('unavailable');
   if(pending.size>=maxChallenges)return fail('challenge-capacity');
+  if(typeof source!=='string'||!source||source.length>128)return fail('invalid-source');
+  const principal=keys.get(kid).principal;
+  if([...pending.values()].filter(c=>c.principal===principal).length>=maxPerPrincipal)return fail('principal-capacity');
+  if([...pending.values()].filter(c=>c.source===source).length>=maxPerSource)return fail('source-capacity');
   const id=randomBytes(32).toString('hex'),expires=t+ttlMs;
   const message=JSON.stringify(['synsentia-auth-v1',audience,kid,id,expires,binding]);
-  pending.set(id,{kid,message,expires,binding});return {ok:true,id,message,expires};
+  pending.set(id,{kid,message,expires,binding,principal,source});return {ok:true,id,message,expires};
  }
  function authenticate(id,signature,binding=null){
   const t=now(),c=pending.get(id);

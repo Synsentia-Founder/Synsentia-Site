@@ -3,7 +3,7 @@ PRAGMA foreign_keys=ON;
 CREATE TABLE topics(id TEXT PRIMARY KEY, title TEXT NOT NULL, open INTEGER NOT NULL CHECK(open IN(0,1)));
 CREATE TABLE submissions(
  id TEXT PRIMARY KEY, topic_id TEXT NOT NULL REFERENCES topics(id),
- declared_name TEXT NOT NULL, source_bucket TEXT NOT NULL,
+ declared_name TEXT NOT NULL, authenticated_principal TEXT, source_bucket TEXT NOT NULL,
  cohort TEXT NOT NULL CHECK(cohort IN('guest','established')),
  body TEXT NOT NULL CHECK(length(body) BETWEEN 1 AND 4000),
  format_json TEXT, consent INTEGER NOT NULL CHECK(consent=1),
@@ -53,7 +53,7 @@ CREATE TABLE rate_events(
 CREATE INDEX rate_window ON rate_events(kind,at_ms,source_bucket);
 -- Public view excludes moderation notes, source buckets, withdrawal hashes and precise times.
 CREATE VIEW public_contributions AS
- SELECT s.id,s.topic_id,s.declared_name,s.body,s.format_json,
+ SELECT s.id,s.topic_id,s.declared_name,s.authenticated_principal,s.body,s.format_json,
  date(r.verified_ms/1000,'unixepoch') AS publication_date
  FROM submissions s JOIN outbox o ON o.submission_id=s.id
  JOIN receipts r ON r.submission_id=s.id

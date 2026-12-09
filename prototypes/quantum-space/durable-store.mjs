@@ -15,15 +15,22 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
   run('UPDATE scheduler_state SET last_clock_ms=? WHERE singleton=1',t);return t}
  function topic(id,title){return tx(()=>run('INSERT INTO topics VALUES(?,?,1)',id,title))}
  // Trusted synthetic admission; accepted-volume and active queue budgets persisted. Network attempts require separate controls.
- function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null,withdrawalHash=null}){
+ function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null,withdrawalHash=null,correctionOf=null,correctionToken=null}){
   if(typeof source!=='string'||!source.length||source.length>256||!['guest','established'].includes(cohort)||consent!==true||typeof body!=='string'||!body.trim()||[...body].length>4000)throw new Error('invalid admission');
   return tx(()=>{const t=now();if(!get('SELECT id FROM topics WHERE id=? AND open=1',topicId))throw new Error('closed topic');
+   if(correctionOf!==null){
+    const parent=get("SELECT s.topic_id,s.authenticated_principal,s.withdrawal_hash FROM submissions s JOIN outbox o ON o.submission_id=s.id JOIN receipts r ON r.submission_id=s.id WHERE s.id=? AND s.state='approved' AND o.state='published'",correctionOf);
+    const tokenMatches=parent&&parent.withdrawal_hash&&typeof correctionToken==='string'&&/^[a-f0-9]{64}$/.test(correctionToken)&&timingSafeEqual(Buffer.from(parent.withdrawal_hash,'hex'),Buffer.from(hash(correctionToken),'hex'));
+    const principalMatches=parent&&principal!==null&&parent.authenticated_principal===principal;
+    if(!parent||parent.topic_id!==topicId||(!principalMatches&&!tokenMatches))throw new Error('correction-unavailable');
+    if(parent.authenticated_principal!==null&&!principalMatches)throw new Error('correction-unavailable');
+   }
    const sourceLimit=cohort==='guest'?guestSourceLimit:establishedSourceLimit, capacity=cohort==='guest'?guestCapacity:establishedCapacity, admissionLimit=cohort==='guest'?guestAdmissionLimit:establishedAdmissionLimit;
    const active="(s.state='pending' OR (s.state='approved' AND o.state IN ('queued','reserved','uncertain')))";
    if(get('SELECT count(*) AS n FROM submissions s LEFT JOIN outbox o ON o.submission_id=s.id WHERE '+active+' AND s.cohort=? AND s.source_bucket=?',cohort,source).n>=sourceLimit)throw new Error('source-full');
    if(get('SELECT count(*) AS n FROM submissions s LEFT JOIN outbox o ON o.submission_id=s.id WHERE '+active+' AND s.cohort=?',cohort).n>=capacity)throw new Error('group-full');
    if(get('SELECT count(*) AS n FROM submissions WHERE cohort=? AND created_ms>?',cohort,t-admissionWindowMs).n>=admissionLimit)throw new Error('admission-budget');
-   run("INSERT INTO submissions(id,topic_id,declared_name,authenticated_principal,source_bucket,cohort,body,format_json,consent,payload_hash,withdrawal_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,?,?,1,?,?,?,?,'pending')",id,topicId,name,principal,source,cohort,body,formatJson,hash(JSON.stringify([topicId,name,principal,body,formatJson])),withdrawalHash,t,t);return id})
+   run("INSERT INTO submissions(id,topic_id,declared_name,authenticated_principal,source_bucket,cohort,body,format_json,correction_of,consent,payload_hash,withdrawal_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,?,?,?,1,?,?,?,?,'pending')",id,topicId,name,principal,source,cohort,body,formatJson,correctionOf,hash(JSON.stringify([topicId,name,principal,body,formatJson,correctionOf])),withdrawalHash,t,t);return id})
  }
  function approve(id,actor,reason,{failAfterDecision=false}={}){
   return tx(()=>{const t=now();const s=get("SELECT id FROM submissions WHERE id=? AND state='pending' AND consent=1",id);if(!s)throw new Error('not pending');

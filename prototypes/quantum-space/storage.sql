@@ -6,7 +6,7 @@ CREATE TABLE submissions(
  declared_name TEXT NOT NULL, authenticated_principal TEXT, source_bucket TEXT NOT NULL,
  cohort TEXT NOT NULL CHECK(cohort IN('guest','established')),
  body TEXT NOT NULL CHECK(length(body) BETWEEN 1 AND 4000),
- format_json TEXT, consent INTEGER NOT NULL CHECK(consent=1),
+ format_json TEXT, correction_of TEXT REFERENCES submissions(id), consent INTEGER NOT NULL CHECK(consent=1),
  payload_hash TEXT NOT NULL, withdrawal_hash TEXT,
  created_ms INTEGER NOT NULL, updated_ms INTEGER NOT NULL,
  state TEXT NOT NULL CHECK(state IN('pending','approved','rejected','withdrawn','retracted')),
@@ -55,6 +55,7 @@ CREATE INDEX rate_window ON rate_events(kind,at_ms,source_bucket);
 -- Public view excludes moderation notes, source buckets, withdrawal hashes and precise times.
 CREATE VIEW public_contributions AS
  SELECT s.id,s.topic_id,s.declared_name,s.authenticated_principal,s.body,s.format_json,
+ CASE WHEN EXISTS (SELECT 1 FROM submissions parent JOIN outbox po ON po.submission_id=parent.id JOIN receipts pr ON pr.submission_id=parent.id WHERE parent.id=s.correction_of AND parent.state='approved' AND po.state='published') THEN s.correction_of ELSE NULL END AS correction_of,
  date(r.verified_ms/1000,'unixepoch') AS publication_date
  FROM submissions s JOIN outbox o ON o.submission_id=s.id
  JOIN receipts r ON r.submission_id=s.id

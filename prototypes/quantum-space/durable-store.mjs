@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {randomUUID,createHash,timingSafeEqual} from 'node:crypto';
 const schema=readFileSync(new URL('./storage.sql',import.meta.url),'utf8');
 const hash=s=>createHash('sha256').update(s).digest('hex');
-export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs=300000,topicLimit=2,leaseMs=60000,admissionWindowMs=3600000,guestSourceLimit=5,establishedSourceLimit=30,guestCapacity=100,establishedCapacity=100,guestAdmissionLimit=100,establishedAdmissionLimit=100}={}){
- for(const n of [limit,windowMs,topicLimit,leaseMs,admissionWindowMs,guestSourceLimit,establishedSourceLimit,guestCapacity,establishedCapacity,guestAdmissionLimit,establishedAdmissionLimit])if(!Number.isSafeInteger(n)||n<1)throw new Error('invalid configuration');
+export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs=300000,topicLimit=2,leaseMs=60000,admissionWindowMs=3600000,guestSourceLimit=5,establishedSourceLimit=30,guestCapacity=100,establishedCapacity=100,guestAdmissionLimit=100,establishedAdmissionLimit=100,pendingTtlMs=7*86400000}={}){
+ for(const n of [limit,windowMs,topicLimit,leaseMs,admissionWindowMs,guestSourceLimit,establishedSourceLimit,guestCapacity,establishedCapacity,guestAdmissionLimit,establishedAdmissionLimit,pendingTtlMs])if(!Number.isSafeInteger(n)||n<1)throw new Error('invalid configuration');
  const db=new DatabaseSync(path);db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
  if(initialize)db.exec(schema);
  const run=(s,...a)=>db.prepare(s).run(...a),get=(s,...a)=>db.prepare(s).get(...a),all=(s,...a)=>db.prepare(s).all(...a);
@@ -13,11 +13,19 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
  function now(){const t=clock(),last=get('SELECT last_clock_ms FROM scheduler_state WHERE singleton=1').last_clock_ms;
   if(!Number.isSafeInteger(t)||t<last||t>8640000000000000)throw new Error('invalid clock');
   run('UPDATE scheduler_state SET last_clock_ms=? WHERE singleton=1',t);return t}
+ function expirePending(t){
+  run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) SELECT id,'system-expiry','reject','pending deadline elapsed',? FROM submissions WHERE state='pending' AND created_ms<=?",t,t-pendingTtlMs);
+  run("UPDATE submissions SET state='rejected',updated_ms=?,withdrawal_hash=NULL WHERE state='pending' AND created_ms<=?",t,t-pendingTtlMs);
+ }
+ function sweep(){return tx(()=>expirePending(now()))}
+ function reject(id,actor,reason){return tx(()=>{const t=now();if(!get("SELECT id FROM submissions WHERE id=? AND state='pending'",id))throw new Error('not pending');
+ run("UPDATE submissions SET state='rejected',updated_ms=?,withdrawal_hash=NULL WHERE id=?",t,id);
+ run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) VALUES(?,?,'reject',?,?)",id,actor,reason,t);return id})}
  function topic(id,title){return tx(()=>run('INSERT INTO topics VALUES(?,?,1)',id,title))}
  // Trusted synthetic admission; accepted-volume and active queue budgets persisted. Network attempts require separate controls.
  function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null,withdrawalHash=null,correctionOf=null,correctionToken=null}){
   if(typeof source!=='string'||!source.length||source.length>256||!['guest','established'].includes(cohort)||consent!==true||typeof body!=='string'||!body.trim()||[...body].length>4000)throw new Error('invalid admission');
-  return tx(()=>{const t=now();if(!get('SELECT id FROM topics WHERE id=? AND open=1',topicId))throw new Error('closed topic');
+  sweep();return tx(()=>{const t=now();if(!get('SELECT id FROM topics WHERE id=? AND open=1',topicId))throw new Error('closed topic');
    if(correctionOf!==null){
     const parent=get("SELECT s.topic_id,s.authenticated_principal,s.withdrawal_hash FROM submissions s JOIN outbox o ON o.submission_id=s.id JOIN receipts r ON r.submission_id=s.id WHERE s.id=? AND s.state='approved' AND o.state='published'",correctionOf);
     const tokenMatches=parent&&parent.withdrawal_hash&&typeof correctionToken==='string'&&/^[a-f0-9]{64}$/.test(correctionToken)&&timingSafeEqual(Buffer.from(parent.withdrawal_hash,'hex'),Buffer.from(hash(correctionToken),'hex'));
@@ -33,7 +41,7 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
    run("INSERT INTO submissions(id,topic_id,declared_name,authenticated_principal,source_bucket,cohort,body,format_json,correction_of,consent,payload_hash,withdrawal_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,?,?,?,1,?,?,?,?,'pending')",id,topicId,name,principal,source,cohort,body,formatJson,correctionOf,hash(JSON.stringify([topicId,name,principal,body,formatJson,correctionOf])),withdrawalHash,t,t);return id})
  }
  function approve(id,actor,reason,{failAfterDecision=false}={}){
-  return tx(()=>{const t=now();const s=get("SELECT id FROM submissions WHERE id=? AND state='pending' AND consent=1",id);if(!s)throw new Error('not pending');
+  sweep();return tx(()=>{const t=now();const s=get("SELECT id FROM submissions WHERE id=? AND state='pending' AND consent=1",id);if(!s)throw new Error('not pending');
    run("UPDATE submissions SET state='approved',updated_ms=? WHERE id=?",t,id);
    run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) VALUES(?,?,'approve',?,?)",id,actor,reason,t);
    if(failAfterDecision)throw new Error('synthetic failure');
@@ -75,5 +83,5 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
   run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) VALUES(?,?,'retract',?,?)",id,actor,reason,t);
   run("UPDATE outbox SET state=CASE WHEN state='reserved' THEN 'uncertain' WHEN state='queued' THEN 'cancelled' ELSE state END WHERE submission_id=?",id);
  })}
- return Object.freeze({topic,admit,approve,reserve,publishNative,retract,withdraw,publicRead:()=>all('SELECT * FROM public_contributions ORDER BY id'),inspect:()=>all('SELECT submission_id,state FROM outbox ORDER BY submission_id'),close:()=>db.close()});
+ return Object.freeze({topic,admit,approve,reject,sweep,reserve,publishNative,retract,withdraw,publicRead:()=>all('SELECT * FROM public_contributions ORDER BY id'),inspect:()=>all('SELECT submission_id,state FROM outbox ORDER BY submission_id'),close:()=>db.close()});
 }

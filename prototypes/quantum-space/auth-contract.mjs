@@ -18,19 +18,20 @@ export function createAuth({clock=Date.now,audience='synsentia-offline',ttlMs=12
   keys.set(kid,{principal,key});return {ok:true,kid};
  }
  function revoke(kid){if(!keys.delete(kid))return false;for(const [id,c] of pending)if(c.kid===kid)pending.delete(id);return true}
- function challenge(kid){
+ function challenge(kid,binding=null){
+  if(binding!==null&&(typeof binding!=='string'||! /^[a-f0-9]{64}$/.test(binding)))return fail('invalid-binding');
   const t=now();for(const [id,c] of pending)if(c.expires<=t)pending.delete(id);
   if(!keys.has(kid))return fail('unavailable');
   if(pending.size>=maxChallenges)return fail('challenge-capacity');
   const id=randomBytes(32).toString('hex'),expires=t+ttlMs;
-  const message=JSON.stringify(['synsentia-auth-v1',audience,kid,id,expires]);
-  pending.set(id,{kid,message,expires});return {ok:true,id,message,expires};
+  const message=JSON.stringify(['synsentia-auth-v1',audience,kid,id,expires,binding]);
+  pending.set(id,{kid,message,expires,binding});return {ok:true,id,message,expires};
  }
- function authenticate(id,signature){
+ function authenticate(id,signature,binding=null){
   const t=now(),c=pending.get(id);
   if(!c)return fail('invalid-proof');
   pending.delete(id); // one attempt, including invalid proofs
-  if(c.expires<=t||!keys.has(c.kid)||typeof signature!=='string'||!/^[A-Za-z0-9+/]{86}==$/.test(signature))return fail('invalid-proof');
+  if(c.binding!==binding||c.expires<=t||!keys.has(c.kid)||typeof signature!=='string'||!/^[A-Za-z0-9+/]{86}==$/.test(signature))return fail('invalid-proof');
   const k=keys.get(c.kid);
   if(!verify(null,Buffer.from(c.message,'utf8'),k.key,Buffer.from(signature,'base64')))return fail('invalid-proof');
   return {ok:true,identity:Object.freeze({kind:'public-key',principal:k.principal,role:'participant',kid:c.kid})};

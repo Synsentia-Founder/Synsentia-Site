@@ -32,7 +32,7 @@ export function openOfflineApi(path,options={}){
   // Proof binds this exact serialized contribution; authenticated principal is stored separately from display name.
   // All participants still use guest capacity; enrollment does not grant operational privileges.
   const r=identity.kind==='public-key'?service.trustedIdentity.submit(source,body.contribution,identity.principal):service.guest.submit(source,body.contribution);
-  return response(r.ok?202:400,{...r,authentication:identity.kind,attribution:identity.kind==='public-key'?'enrolled key verified':'self-declared / unverified'});
+  return response(r.ok?202:['source-full','group-full','admission-budget'].includes(r.code)?429:400,{...r,authentication:identity.kind,attribution:identity.kind==='public-key'?'enrolled key verified':'self-declared / unverified'});
  }
  return Object.freeze({public:Object.freeze({handle}),admin:Object.freeze({enroll:auth.admin.enroll,revoke:auth.admin.revoke,topic:service.steward.topic}),steward:service.steward,worker:service.worker,close:service.close});
 }

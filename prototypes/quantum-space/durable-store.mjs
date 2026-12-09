@@ -1,7 +1,7 @@
 // Offline SQLite reference adapter. Node 22.13+ (node:sqlite). Trusted callers only.
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {randomUUID,createHash} from 'node:crypto';
+import {randomUUID,createHash,timingSafeEqual} from 'node:crypto';
 const schema=readFileSync(new URL('./storage.sql',import.meta.url),'utf8');
 const hash=s=>createHash('sha256').update(s).digest('hex');
 export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs=300000,topicLimit=2,leaseMs=60000,admissionWindowMs=3600000,guestSourceLimit=5,establishedSourceLimit=30,guestCapacity=100,establishedCapacity=100,guestAdmissionLimit=100,establishedAdmissionLimit=100}={}){
@@ -15,7 +15,7 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
   run('UPDATE scheduler_state SET last_clock_ms=? WHERE singleton=1',t);return t}
  function topic(id,title){return tx(()=>run('INSERT INTO topics VALUES(?,?,1)',id,title))}
  // Trusted synthetic admission; accepted-volume and active queue budgets persisted. Network attempts require separate controls.
- function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null}){
+ function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null,withdrawalHash=null}){
   if(typeof source!=='string'||!source.length||source.length>256||!['guest','established'].includes(cohort)||consent!==true||typeof body!=='string'||!body.trim()||[...body].length>4000)throw new Error('invalid admission');
   return tx(()=>{const t=now();if(!get('SELECT id FROM topics WHERE id=? AND open=1',topicId))throw new Error('closed topic');
    const sourceLimit=cohort==='guest'?guestSourceLimit:establishedSourceLimit, capacity=cohort==='guest'?guestCapacity:establishedCapacity, admissionLimit=cohort==='guest'?guestAdmissionLimit:establishedAdmissionLimit;
@@ -23,7 +23,7 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
    if(get('SELECT count(*) AS n FROM submissions s LEFT JOIN outbox o ON o.submission_id=s.id WHERE '+active+' AND s.cohort=? AND s.source_bucket=?',cohort,source).n>=sourceLimit)throw new Error('source-full');
    if(get('SELECT count(*) AS n FROM submissions s LEFT JOIN outbox o ON o.submission_id=s.id WHERE '+active+' AND s.cohort=?',cohort).n>=capacity)throw new Error('group-full');
    if(get('SELECT count(*) AS n FROM submissions WHERE cohort=? AND created_ms>?',cohort,t-admissionWindowMs).n>=admissionLimit)throw new Error('admission-budget');
-   run("INSERT INTO submissions(id,topic_id,declared_name,authenticated_principal,source_bucket,cohort,body,format_json,consent,payload_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,?,?,1,?,?,?,'pending')",id,topicId,name,principal,source,cohort,body,formatJson,hash(JSON.stringify([topicId,name,principal,body,formatJson])),t,t);return id})
+   run("INSERT INTO submissions(id,topic_id,declared_name,authenticated_principal,source_bucket,cohort,body,format_json,consent,payload_hash,withdrawal_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,?,?,1,?,?,?,?,'pending')",id,topicId,name,principal,source,cohort,body,formatJson,hash(JSON.stringify([topicId,name,principal,body,formatJson])),withdrawalHash,t,t);return id})
  }
  function approve(id,actor,reason,{failAfterDecision=false}={}){
   return tx(()=>{const t=now();const s=get("SELECT id FROM submissions WHERE id=? AND state='pending' AND consent=1",id);if(!s)throw new Error('not pending');
@@ -52,10 +52,21 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
    run("UPDATE outbox SET state='published',lease_id=NULL,lease_until_ms=NULL WHERE submission_id=?",id);
    if(failBeforeCommit)throw new Error('synthetic failure');return id})
  }
+ function withdraw(id,token){
+  if(typeof id!=='string'||typeof token!=='string'||! /^[a-f0-9]{64}$/.test(token))return false;
+  return tx(()=>{const t=now();const s=get("SELECT state,withdrawal_hash FROM submissions WHERE id=?",id);
+   if(!s||!s.withdrawal_hash||!timingSafeEqual(Buffer.from(s.withdrawal_hash,'hex'),Buffer.from(hash(token),'hex'))||!['pending','approved'].includes(s.state))return false;
+   const published=get("SELECT state FROM outbox WHERE submission_id=?",id)?.state==='published';
+   const state=published?'retracted':'withdrawn';
+   run("UPDATE submissions SET state=?,updated_ms=?,withdrawal_hash=NULL WHERE id=?",state,t,id);
+   run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) VALUES(?,'withdrawal-capability',?,'participant request',?)",id,published?'retract':'withdraw',t);
+   run("UPDATE outbox SET state=CASE WHEN state='reserved' THEN 'uncertain' WHEN state='queued' THEN 'cancelled' ELSE state END WHERE submission_id=?",id);
+   return true});
+ }
  function retract(id,actor,reason){return tx(()=>{const t=now();if(!get("SELECT id FROM submissions WHERE id=? AND state='approved'",id))throw new Error('not approved');
   run("UPDATE submissions SET state='retracted',updated_ms=? WHERE id=?",t,id);
   run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) VALUES(?,?,'retract',?,?)",id,actor,reason,t);
   run("UPDATE outbox SET state=CASE WHEN state='reserved' THEN 'uncertain' WHEN state='queued' THEN 'cancelled' ELSE state END WHERE submission_id=?",id);
  })}
- return Object.freeze({topic,admit,approve,reserve,publishNative,retract,publicRead:()=>all('SELECT * FROM public_contributions ORDER BY id'),inspect:()=>all('SELECT submission_id,state FROM outbox ORDER BY submission_id'),close:()=>db.close()});
+ return Object.freeze({topic,admit,approve,reserve,publishNative,retract,withdraw,publicRead:()=>all('SELECT * FROM public_contributions ORDER BY id'),inspect:()=>all('SELECT submission_id,state FROM outbox ORDER BY submission_id'),close:()=>db.close()});
 }

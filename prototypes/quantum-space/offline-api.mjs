@@ -14,9 +14,13 @@ export function openOfflineApi(path,options={}){
    // Offline bounded projection only; durable pagination still required.
    return response(200,{items:service.guest.read(path.split('/')[3]).slice(0,50)});
   }
-  if(method!=='POST'||!['/v1/challenge','/v1/contributions'].includes(path))return response(404,{code:'not-found'});
+  if(method!=='POST'||!['/v1/challenge','/v1/contributions','/v1/withdrawals'].includes(path))return response(404,{code:'not-found'});
   let body;try{body=JSON.parse(rawBody)}catch{return response(400,{code:'invalid-json'})}
   if(!body||typeof body!=='object'||Array.isArray(body))return response(400,{code:'invalid-body'});
+  if(path==='/v1/withdrawals'){
+   if(Object.keys(body).length!==2||typeof body.id!=='string'||typeof body.token!=='string')return response(400,{code:'invalid-request'});
+   return service.guest.withdraw(body.id,body.token)?response(200,{ok:true}):response(404,{code:'withdrawal-unavailable'});
+  }
   if(path==='/v1/challenge'){
    if(Object.keys(body).length!==2||typeof body.kid!=='string'||typeof body.binding!=='string')return response(400,{code:'invalid-request'});
    const r=auth.public.challenge(body.kid,body.binding);return response(r.ok?200:429,r);

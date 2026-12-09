@@ -1,7 +1,7 @@
 // Run all offline suites independently; no network or live data.
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-const suites=['guest-queue','fair-spooler','safe-format','durable-store','participation','auth-contract','offline-api','durable-admission'];
+const suites=['guest-queue','fair-spooler','safe-format','durable-store','participation','auth-contract','offline-api','durable-admission','withdrawal'];
 let failures=0;
 console.log('Node '+process.version);
 for(const suite of suites){

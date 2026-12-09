@@ -15,10 +15,10 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
   run('UPDATE scheduler_state SET last_clock_ms=? WHERE singleton=1',t);return t}
  function topic(id,title){return tx(()=>run('INSERT INTO topics VALUES(?,?,1)',id,title))}
  // Synthetic admission only: upstream validation, source classification and quotas NOT implemented here.
- function admit({id,topicId,name='Guest',source,cohort='guest',body,consent}){
+ function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null}){
   if(consent!==true||typeof body!=='string'||!body.trim()||[...body].length>4000)throw new Error('invalid admission');
   return tx(()=>{const t=now();if(!get('SELECT id FROM topics WHERE id=? AND open=1',topicId))throw new Error('closed topic');
-   run("INSERT INTO submissions(id,topic_id,declared_name,source_bucket,cohort,body,consent,payload_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,1,?,?,?,'pending')",id,topicId,name,source,cohort,body,hash(JSON.stringify([topicId,name,body])),t,t);return id})
+   run("INSERT INTO submissions(id,topic_id,declared_name,source_bucket,cohort,body,format_json,consent,payload_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,?,1,?,?,?,'pending')",id,topicId,name,source,cohort,body,formatJson,hash(JSON.stringify([topicId,name,body,formatJson])),t,t);return id})
  }
  function approve(id,actor,reason,{failAfterDecision=false}={}){
   return tx(()=>{const t=now();const s=get("SELECT id FROM submissions WHERE id=? AND state='pending' AND consent=1",id);if(!s)throw new Error('not pending');

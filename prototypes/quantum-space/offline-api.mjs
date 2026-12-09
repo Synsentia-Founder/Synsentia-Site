@@ -1,4 +1,6 @@
 // Offline request dispatcher. No network listener. Public API never returns administrative capabilities.
+import {createHash} from 'node:crypto';
+export const contributionBinding=contribution=>createHash('sha256').update(JSON.stringify(['POST','/v1/contributions',contribution])).digest('hex');
 import {createAuth} from './auth-contract.mjs';
 import {openParticipation} from './participation.mjs';
 export function openOfflineApi(path,options={}){
@@ -16,20 +18,21 @@ export function openOfflineApi(path,options={}){
   let body;try{body=JSON.parse(rawBody)}catch{return response(400,{code:'invalid-json'})}
   if(!body||typeof body!=='object'||Array.isArray(body))return response(400,{code:'invalid-body'});
   if(path==='/v1/challenge'){
-   if(Object.keys(body).length!==1||typeof body.kid!=='string')return response(400,{code:'invalid-request'});
-   const r=auth.public.challenge(body.kid);return response(r.ok?200:429,r);
+   if(Object.keys(body).length!==2||typeof body.kid!=='string'||typeof body.binding!=='string')return response(400,{code:'invalid-request'});
+   const r=auth.public.challenge(body.kid,body.binding);return response(r.ok?200:429,r);
   }
   if(Object.keys(body).some(k=>!['proof','contribution'].includes(k)))return response(400,{code:'unexpected-field'});
   let identity=auth.public.guest();
   if(body.proof!==undefined){
    const p=body.proof;
    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!['id','signature'].includes(k))||typeof p.id!=='string'||typeof p.signature!=='string')return response(401,{code:'invalid-proof'});
-   const r=auth.public.authenticate(p.id,p.signature);if(!r.ok)return response(401,{code:'invalid-proof'});identity=r.identity;
+   if(!body.contribution||typeof body.contribution!=='object')return response(400,{code:'invalid-body'});
+   const r=auth.public.authenticate(p.id,p.signature,contributionBinding(body.contribution));if(!r.ok)return response(401,{code:'invalid-proof'});identity=r.identity;
   }
-  // Proof is consumed for this request. Still guest admission until durable principal attribution/quotas exist.
-  // Never represent a verified proof as a durable authenticated author or established cohort yet.
-  const r=service.guest.submit(source,body.contribution);
-  return response(r.ok?202:400,{...r,authentication:identity.kind,attribution:'self-declared / unverified'});
+  // Proof binds this exact serialized contribution; authenticated principal is stored separately from display name.
+  // All participants still use guest capacity; enrollment does not grant operational privileges.
+  const r=identity.kind==='public-key'?service.trustedIdentity.submit(source,body.contribution,identity.principal):service.guest.submit(source,body.contribution);
+  return response(r.ok?202:400,{...r,authentication:identity.kind,attribution:identity.kind==='public-key'?'enrolled key verified':'self-declared / unverified'});
  }
  return Object.freeze({public:Object.freeze({handle}),admin:Object.freeze({enroll:auth.admin.enroll,revoke:auth.admin.revoke,topic:service.steward.topic}),steward:service.steward,worker:service.worker,close:service.close});
 }

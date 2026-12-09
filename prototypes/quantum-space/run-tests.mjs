@@ -1,0 +1,14 @@
+// Run all offline suites independently; no network or live data.
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const suites=['guest-queue','fair-spooler','safe-format','durable-store'];
+let failures=0;
+console.log('Node '+process.version);
+for(const suite of suites){
+ const p=fileURLToPath(new URL('./'+suite+'.test.mjs',import.meta.url));
+ const r=spawnSync(process.execPath,[p],{stdio:'inherit',timeout:60000});
+ if(r.error||r.status!==0){failures++;console.error('FAIL '+suite, r.error?.message||r.status)}
+ else console.log('PASS SUITE '+suite);
+}
+console.log((suites.length-failures)+'/'+suites.length+' suites passed');
+process.exitCode=failures?1:0;

@@ -7,7 +7,8 @@ export function openParticipation(path,options={}){
  // Adapter must derive these values from trusted transport/authentication, never request JSON.
  const validSource=s=>typeof s==='string'&&s.length>0&&s.length<=128&&!/[\p{Cc}\p{Cf}]/u.test(s);
  const fail=code=>({ok:false,code});
- function submit(source,request){
+ function submit(source,request,principal=null){
+  if(principal!==null&&!/^[A-Za-z0-9_-]{1,128}$/.test(principal))return fail('invalid-principal');
   if(!validSource(source)||!request||typeof request!=='object'||Array.isArray(request))return fail('invalid-request');
   if(Object.keys(request).some(k=>!['topic','name','segments','consent'].includes(k)))return fail('unexpected-field');
   if(request.consent!==true)return fail('consent-required');
@@ -18,11 +19,11 @@ export function openParticipation(path,options={}){
   if(!body.trim())return fail('empty-body');
   const id=randomUUID();
   // Only guest admission in this pilot. Do not expose until durable quotas and withdrawal are implemented.
-  try{store.admit({id,topicId:request.topic,name:request.name?.trim()||'Guest',source,cohort:'guest',body,consent:true,formatJson:JSON.stringify(fmt.segments)});}
+  try{store.admit({id,topicId:request.topic,name:request.name?.trim()||'Guest',source,cohort:'guest',principal,body,consent:true,formatJson:JSON.stringify(fmt.segments)});}
   catch(e){if(e.message==='closed topic')return fail('unknown-topic');throw e}
   return {ok:true,id,state:'pending'};
  }
- function read(topic){return store.publicRead().filter(r=>r.topic_id===topic).map(r=>({id:r.id,topic:r.topic_id,name:r.declared_name,attribution:'self-declared / unverified',body:r.body,segments:JSON.parse(r.format_json||'null'),date:r.publication_date}))}
+ function read(topic){return store.publicRead().filter(r=>r.topic_id===topic).map(r=>({id:r.id,topic:r.topic_id,name:r.declared_name,attribution:r.authenticated_principal?'enrolled key verified':'self-declared / unverified',principal:r.authenticated_principal,body:r.body,segments:JSON.parse(r.format_json||'null'),date:r.publication_date}))}
  // Separate capability surfaces; actual authentication must live in the future server adapter.
- return Object.freeze({guest:Object.freeze({submit,read}),steward:Object.freeze({topic:store.topic,approve:store.approve,retract:store.retract}),worker:Object.freeze({reserve:store.reserve,publishNative:store.publishNative}),close:store.close});
+ return Object.freeze({guest:Object.freeze({submit:(source,request)=>submit(source,request),read}),trustedIdentity:Object.freeze({submit:(source,request,principal)=>submit(source,request,principal)}),steward:Object.freeze({topic:store.topic,approve:store.approve,retract:store.retract}),worker:Object.freeze({reserve:store.reserve,publishNative:store.publishNative}),close:store.close});
 }

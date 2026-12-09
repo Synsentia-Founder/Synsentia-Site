@@ -35,6 +35,7 @@ CREATE TABLE dispatch_slots(
  topic_id TEXT NOT NULL REFERENCES topics(id), at_ms INTEGER NOT NULL, attempt_id TEXT NOT NULL UNIQUE
 );
 CREATE INDEX dispatch_window ON dispatch_slots(at_ms,topic_id);
+CREATE TABLE source_turns(cohort TEXT NOT NULL, source_bucket TEXT NOT NULL, last_slot INTEGER NOT NULL, PRIMARY KEY(cohort,source_bucket));
 CREATE TABLE receipts(
  submission_id TEXT PRIMARY KEY REFERENCES submissions(id),
  source_marker TEXT NOT NULL UNIQUE, destination_ref TEXT NOT NULL UNIQUE,

@@ -1,0 +1,30 @@
+// Local operator-only snapshot and restore staging. Never overwrite a database.
+import {DatabaseSync} from 'node:sqlite';
+import {existsSync,statSync,readFileSync,copyFileSync,constants,chmodSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const digest=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+export function inspectSnapshot(path){
+ if(!existsSync(path)||!statSync(path).isFile())throw Error('missing snapshot');
+ const db=new DatabaseSync(path,{readOnly:true});
+ try{
+ if(db.prepare('PRAGMA integrity_check').all().some(r=>Object.values(r)[0]!=='ok'))throw Error('integrity check failed');
+ if(db.prepare('PRAGMA foreign_key_check').all().length)throw Error('foreign key check failed');
+ const required=['topics','submissions','receipts','identity_keys','discussion_intake','attempt_state','replay_keys','outbox'];
+ const tables=new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table'").all().map(r=>r.name));
+ if(required.some(t=>!tables.has(t)))throw Error('incomplete service schema');
+ return {sha256:digest(path),bytes:statSync(path).size};
+ }finally{db.close()}
+}
+export function snapshot(source,destination){
+ if(!existsSync(source)||existsSync(destination))throw Error('source missing or destination exists');
+ const db=new DatabaseSync(source,{readOnly:true});
+ try{db.prepare('VACUUM INTO ?').run(destination)}finally{db.close()}
+ chmodSync(destination,0o600);return inspectSnapshot(destination);
+}
+export function stageRestore(source,destination,expectedHash){
+ if(!/^[a-f0-9]{64}$/.test(expectedHash)||inspectSnapshot(source).sha256!==expectedHash)throw Error('snapshot checksum mismatch');
+ copyFileSync(source,destination,constants.COPYFILE_EXCL);chmodSync(destination,0o600);
+ const result=inspectSnapshot(destination);
+ if(result.sha256!==expectedHash)throw Error('restore checksum mismatch');
+ return result;
+}

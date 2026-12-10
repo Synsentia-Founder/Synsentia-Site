@@ -23,10 +23,10 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
  run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) VALUES(?,?,'reject',?,?)",id,actor,reason,t);return id})}
  function topic(id,title){return tx(()=>run('INSERT INTO topics VALUES(?,?,1)',id,title))}
  // Trusted synthetic admission; accepted-volume and active queue budgets persisted. Network attempts require separate controls.
- function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null,withdrawalHash=null,correctionOf=null,correctionToken=null,replayKey=null}){
+ function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null,withdrawalHash=null,correctionOf=null,correctionToken=null,replayKey=null,clientCommitment=null}){
   if(typeof source!=='string'||!source.length||source.length>256||!['guest','established'].includes(cohort)||consent!==true||typeof body!=='string'||!body.trim()||[...body].length>4000)throw new Error('invalid admission');
   if(replayKey!==null&&(typeof replayKey!=='string'||! /^[a-f0-9]{64}$/.test(replayKey)))throw new Error('invalid-replay-key');
-  const payload=hash(JSON.stringify([topicId,name,principal,cohort,body,formatJson,correctionOf,correctionToken===null?null:hash(correctionToken)]));
+  const payload=hash(JSON.stringify([topicId,name,principal,cohort,body,formatJson,correctionOf,correctionToken===null?null:hash(correctionToken),clientCommitment]));
   sweep();return tx(()=>{const t=now();
    run('DELETE FROM replay_keys WHERE expires_ms<=?',t);
    if(replayKey!==null){

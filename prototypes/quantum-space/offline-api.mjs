@@ -11,10 +11,13 @@ export function canonicalJson(value,depth=0){
 }
 export const contributionBinding=contribution=>createHash('sha256').update(canonicalJson(['synsentia-binding-v2','POST','/v1/contributions',contribution])).digest('hex');
 export const recoveryBinding=id=>createHash('sha256').update(JSON.stringify(['POST','/v1/withdrawal-recovery',id])).digest('hex');
+import {openIdentityRegistry} from './identity-registry.mjs';
 import {createAuth} from './auth-contract.mjs';
 import {openParticipation} from './participation.mjs';
 export function openOfflineApi(path,options={}){
- const auth=createAuth(options.auth),service=openParticipation(path,options.store);
+ const service=openParticipation(path,options.store);
+ let registry,auth;
+ try{registry=openIdentityRegistry(path);auth=createAuth({...options.auth,registry})}catch(e){registry?.close();service.close();throw e}
  // Bounded process-local attempt budget; production must enforce a shared ingress budget too.
  const clock=options.rateClock??Date.now,attempts=new Map();
  const windowMs=60000,sourceLimit=12,globalLimit=240,maxSources=240;
@@ -68,5 +71,5 @@ export function openOfflineApi(path,options={}){
   const r=identity.kind==='public-key'?service.trustedIdentity.submit(source,body.contribution,identity.principal):service.guest.submit(source,body.contribution);
   return response(r.ok?(r.replayed?200:202):r.code==='replay-conflict'?409:['source-full','group-full','admission-budget'].includes(r.code)?429:400,{...r,authentication:identity.kind,attribution:identity.kind==='public-key'?'enrolled key verified':'self-declared / unverified'});
  }
- return Object.freeze({public:Object.freeze({handle}),admin:Object.freeze({enroll:auth.admin.enroll,revoke:auth.admin.revoke,topic:service.steward.topic}),steward:service.steward,worker:service.worker,close:service.close});
+ return Object.freeze({public:Object.freeze({handle}),admin:Object.freeze({enroll:auth.admin.enroll,revoke:auth.admin.revoke,topic:service.steward.topic}),steward:service.steward,worker:service.worker,close:()=>{try{service.close()}finally{registry.close()}}});
 }

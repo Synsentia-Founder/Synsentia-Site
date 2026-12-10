@@ -75,6 +75,11 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
    run("UPDATE outbox SET state='published',lease_id=NULL,lease_until_ms=NULL WHERE submission_id=?",id);
    if(failBeforeCommit)throw new Error('synthetic failure');return id})
  }
+ // Trusted authenticated principal only; rotate a capability without exposing the old one.
+ function recoverWithdrawal(id,principal,newHash){
+  if(typeof id!=='string'||typeof principal!=='string'||! /^[A-Za-z0-9_-]{1,128}$/.test(principal)||typeof newHash!=='string'||! /^[a-f0-9]{64}$/.test(newHash))return false;
+  sweep();return tx(()=>{const t=now();return run("UPDATE submissions SET withdrawal_hash=?,updated_ms=? WHERE id=? AND authenticated_principal=? AND state IN ('pending','approved')",newHash,t,id,principal).changes===1});
+ }
  function withdraw(id,token){
   if(typeof id!=='string'||typeof token!=='string'||! /^[a-f0-9]{64}$/.test(token))return false;
   return tx(()=>{const t=now();const s=get("SELECT state,withdrawal_hash FROM submissions WHERE id=?",id);
@@ -91,5 +96,5 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
   run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) VALUES(?,?,'retract',?,?)",id,actor,reason,t);
   run("UPDATE outbox SET state=CASE WHEN state='reserved' THEN 'uncertain' WHEN state='queued' THEN 'cancelled' ELSE state END WHERE submission_id=?",id);
  })}
- return Object.freeze({topic,admit,approve,reject,sweep,reserve,publishNative,retract,withdraw,publicRead:()=>all('SELECT * FROM public_contributions ORDER BY id'),inspect:()=>all('SELECT submission_id,state FROM outbox ORDER BY submission_id'),close:()=>db.close()});
+ return Object.freeze({topic,admit,approve,reject,sweep,reserve,publishNative,retract,withdraw,recoverWithdrawal,publicRead:()=>all('SELECT * FROM public_contributions ORDER BY id'),inspect:()=>all('SELECT submission_id,state FROM outbox ORDER BY submission_id'),close:()=>db.close()});
 }

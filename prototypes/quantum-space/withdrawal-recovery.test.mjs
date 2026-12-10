@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,sign,createHash,randomBytes} from 'node:crypto';
+import {openOfflineApi,contributionBinding,recoveryBinding} from './offline-api.mjs';
+const api=openOfflineApi(':memory:',{store:{initialize:true}});
+const call=(path,body)=>api.public.handle({method:'POST',path,rawBody:JSON.stringify(body),source:'test'});
+const enroll=principal=>{const pair=generateKeyPairSync('ed25519');return {key:pair.privateKey,kid:api.admin.enroll(principal,pair.publicKey.export({type:'spki',format:'pem'})).kid}};
+const proof=(person,binding)=>{const r=call('/v1/challenge',{kid:person.kid,binding});assert.equal(r.status,200);return {id:r.body.id,signature:sign(null,Buffer.from(r.body.message),person.key).toString('base64')}};
+const recover=(id,person)=>call('/v1/withdrawal-recovery',{id,proof:proof(person,recoveryBinding(id))});
+const hash=s=>createHash('sha256').update(s).digest('hex');
+let n=0;const check=(name,fn)=>{fn();n++;console.log('PASS '+name)};
+try{
+ api.admin.topic('t','Topic');
+ const a=enroll('a'),b=enroll('b');
+ const contribution={topic:'t',segments:[{type:'text',text:'example'}],consent:true};
+ const first=call('/v1/contributions',{contribution,proof:proof(a,contributionBinding(contribution))});
+ assert.equal(first.status,202);
+ const id=first.body.id,old=first.body.withdrawalToken;
+ check('another principal denied',()=>assert.equal(recover(id,b).status,404));
+ let replacement;
+ check('owner recovers',()=>{const r=recover(id,a);assert.equal(r.status,200);replacement=r.body.withdrawalToken;assert.notEqual(replacement,old)});
+ check('old token invalidated',()=>assert.equal(call('/v1/withdrawals',{id,token:old}).status,404));
+ check('new token works',()=>assert.equal(call('/v1/withdrawals',{id,token:replacement}).status,200));
+ check('terminal recovery denied',()=>assert.equal(recover(id,a).status,404));
+ const token=randomBytes(32).toString('hex');
+ const guest={...contribution,replayKey:randomBytes(32).toString('hex'),withdrawalCommitment:hash(token)};
+ const g=call('/v1/contributions',{contribution:guest});assert.equal(g.status,202);
+ check('client-held token not returned',()=>{assert.equal(g.body.clientHeldWithdrawal,true);assert.equal(g.body.withdrawalToken,undefined)});
+ check('guest cannot be claimed by enrolled identity',()=>assert.equal(recover(g.body.id,a).status,404));
+ check('retry preserves client-held credential',()=>{const r=call('/v1/contributions',{contribution:guest});assert.equal(r.status,200);assert.equal(r.body.id,g.body.id);assert.equal(r.body.withdrawalToken,undefined)});
+ check('changed commitment conflicts',()=>assert.equal(call('/v1/contributions',{contribution:{...guest,withdrawalCommitment:hash('different')}}).status,409));
+ check('client-held token withdraws',()=>assert.equal(call('/v1/withdrawals',{id:g.body.id,token}).status,200));
+ console.log(n+' withdrawal recovery checks passed');
+}finally{api.close()}

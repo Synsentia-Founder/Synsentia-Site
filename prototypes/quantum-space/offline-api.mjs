@@ -1,6 +1,7 @@
 // Offline request dispatcher. No network listener. Public API never returns administrative capabilities.
 import {createHash} from 'node:crypto';
 export const contributionBinding=contribution=>createHash('sha256').update(JSON.stringify(['POST','/v1/contributions',contribution])).digest('hex');
+export const recoveryBinding=id=>createHash('sha256').update(JSON.stringify(['POST','/v1/withdrawal-recovery',id])).digest('hex');
 import {createAuth} from './auth-contract.mjs';
 import {openParticipation} from './participation.mjs';
 export function openOfflineApi(path,options={}){
@@ -14,9 +15,17 @@ export function openOfflineApi(path,options={}){
    // Offline bounded projection only; durable pagination still required.
    return response(200,{items:service.guest.read(path.split('/')[3]).slice(0,50)});
   }
-  if(method!=='POST'||!['/v1/challenge','/v1/contributions','/v1/withdrawals'].includes(path))return response(404,{code:'not-found'});
+  if(method!=='POST'||!['/v1/challenge','/v1/contributions','/v1/withdrawals','/v1/withdrawal-recovery'].includes(path))return response(404,{code:'not-found'});
   let body;try{body=JSON.parse(rawBody)}catch{return response(400,{code:'invalid-json'})}
   if(!body||typeof body!=='object'||Array.isArray(body))return response(400,{code:'invalid-body'});
+  if(path==='/v1/withdrawal-recovery'){
+   const p=body.proof;
+   if(Object.keys(body).length!==2||typeof body.id!=='string'||! /^[a-f0-9-]{36}$/.test(body.id)||!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==2||typeof p.id!=='string'||typeof p.signature!=='string')return response(400,{code:'invalid-request'});
+   const r=auth.public.authenticate(p.id,p.signature,recoveryBinding(body.id));
+   if(!r.ok)return response(401,{code:'invalid-proof'});
+   const recovered=service.trustedIdentity.recover(body.id,r.identity.principal);
+   return response(recovered.ok?200:404,recovered);
+  }
   if(path==='/v1/withdrawals'){
    if(Object.keys(body).length!==2||typeof body.id!=='string'||typeof body.token!=='string')return response(400,{code:'invalid-request'});
    return service.guest.withdraw(body.id,body.token)?response(200,{ok:true}):response(404,{code:'withdrawal-unavailable'});

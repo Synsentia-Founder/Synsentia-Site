@@ -6,6 +6,17 @@ import {createAuth} from './auth-contract.mjs';
 import {openParticipation} from './participation.mjs';
 export function openOfflineApi(path,options={}){
  const auth=createAuth(options.auth),service=openParticipation(path,options.store);
+ // Bounded process-local attempt budget; production must enforce a shared ingress budget too.
+ const clock=options.rateClock??Date.now,attempts=new Map();
+ const windowMs=60000,sourceLimit=12,globalLimit=240,maxSources=240;
+ let epoch=-1,total=0,last=-1;
+ function allow(source){
+  const t=clock();if(!Number.isSafeInteger(t)||t<0||t<last)return false;last=t;
+  const bucket=Math.floor(t/windowMs);if(bucket!==epoch){epoch=bucket;total=0;attempts.clear()}
+  const n=attempts.get(source)??0;
+  if(total>=globalLimit||n>=sourceLimit||(!attempts.has(source)&&attempts.size>=maxSources))return false;
+  total++;attempts.set(source,n+1);return true;
+ }
  const response=(status,body)=>({status,body,headers:{'cache-control':'no-store','content-type':'application/json'}});
  function handle({method,path,rawBody='',source}={}){
   // Source is a trusted transport adapter argument, not a request-body property.
@@ -16,6 +27,7 @@ export function openOfflineApi(path,options={}){
    return response(200,{items:service.guest.read(path.split('/')[3]).slice(0,50)});
   }
   if(method!=='POST'||!['/v1/challenge','/v1/contributions','/v1/withdrawals','/v1/withdrawal-recovery'].includes(path))return response(404,{code:'not-found'});
+  if(['/v1/withdrawals','/v1/withdrawal-recovery','/v1/challenge'].includes(path)&&!allow(source))return response(429,{code:'attempt-budget'});
   let body;try{body=JSON.parse(rawBody)}catch{return response(400,{code:'invalid-json'})}
   if(!body||typeof body!=='object'||Array.isArray(body))return response(400,{code:'invalid-body'});
   if(path==='/v1/withdrawal-recovery'){

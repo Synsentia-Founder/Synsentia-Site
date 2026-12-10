@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {randomUUID,createHash,timingSafeEqual} from 'node:crypto';
 const schema=readFileSync(new URL('./storage.sql',import.meta.url),'utf8');
 const hash=s=>createHash('sha256').update(s).digest('hex');
-export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs=300000,topicLimit=2,leaseMs=60000,admissionWindowMs=3600000,guestSourceLimit=5,establishedSourceLimit=30,guestCapacity=100,establishedCapacity=100,guestAdmissionLimit=100,establishedAdmissionLimit=100,pendingTtlMs=7*86400000}={}){
- for(const n of [limit,windowMs,topicLimit,leaseMs,admissionWindowMs,guestSourceLimit,establishedSourceLimit,guestCapacity,establishedCapacity,guestAdmissionLimit,establishedAdmissionLimit,pendingTtlMs])if(!Number.isSafeInteger(n)||n<1)throw new Error('invalid configuration');
+export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs=300000,topicLimit=2,leaseMs=60000,admissionWindowMs=3600000,guestSourceLimit=5,establishedSourceLimit=30,guestCapacity=100,establishedCapacity=100,guestAdmissionLimit=100,establishedAdmissionLimit=100,pendingTtlMs=7*86400000,replayTtlMs=86400000}={}){
+ for(const n of [limit,windowMs,topicLimit,leaseMs,admissionWindowMs,guestSourceLimit,establishedSourceLimit,guestCapacity,establishedCapacity,guestAdmissionLimit,establishedAdmissionLimit,pendingTtlMs,replayTtlMs])if(!Number.isSafeInteger(n)||n<1)throw new Error('invalid configuration');
  const db=new DatabaseSync(path);db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
  if(initialize)db.exec(schema);
  const run=(s,...a)=>db.prepare(s).run(...a),get=(s,...a)=>db.prepare(s).get(...a),all=(s,...a)=>db.prepare(s).all(...a);
@@ -23,9 +23,17 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
  run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) VALUES(?,?,'reject',?,?)",id,actor,reason,t);return id})}
  function topic(id,title){return tx(()=>run('INSERT INTO topics VALUES(?,?,1)',id,title))}
  // Trusted synthetic admission; accepted-volume and active queue budgets persisted. Network attempts require separate controls.
- function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null,withdrawalHash=null,correctionOf=null,correctionToken=null}){
+ function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null,withdrawalHash=null,correctionOf=null,correctionToken=null,replayKey=null}){
   if(typeof source!=='string'||!source.length||source.length>256||!['guest','established'].includes(cohort)||consent!==true||typeof body!=='string'||!body.trim()||[...body].length>4000)throw new Error('invalid admission');
-  sweep();return tx(()=>{const t=now();if(!get('SELECT id FROM topics WHERE id=? AND open=1',topicId))throw new Error('closed topic');
+  if(replayKey!==null&&(typeof replayKey!=='string'||! /^[a-f0-9]{64}$/.test(replayKey)))throw new Error('invalid-replay-key');
+  const payload=hash(JSON.stringify([topicId,name,principal,cohort,body,formatJson,correctionOf,correctionToken===null?null:hash(correctionToken)]));
+  sweep();return tx(()=>{const t=now();
+   run('DELETE FROM replay_keys WHERE expires_ms<=?',t);
+   if(replayKey!==null){
+    const prior=get('SELECT r.payload_hash,r.submission_id,s.state FROM replay_keys r JOIN submissions s ON s.id=r.submission_id WHERE r.source_bucket=? AND r.key_hash=?',source,hash(replayKey));
+    if(prior){if(prior.payload_hash!==payload)throw new Error('replay-conflict');return {id:prior.submission_id,state:prior.state,replayed:true}}
+   }
+   if(!get('SELECT id FROM topics WHERE id=? AND open=1',topicId))throw new Error('closed topic');
    if(correctionOf!==null){
     const parent=get("SELECT s.topic_id,s.authenticated_principal,s.withdrawal_hash FROM submissions s JOIN outbox o ON o.submission_id=s.id JOIN receipts r ON r.submission_id=s.id WHERE s.id=? AND s.state='approved' AND o.state='published'",correctionOf);
     const tokenMatches=parent&&parent.withdrawal_hash&&typeof correctionToken==='string'&&/^[a-f0-9]{64}$/.test(correctionToken)&&timingSafeEqual(Buffer.from(parent.withdrawal_hash,'hex'),Buffer.from(hash(correctionToken),'hex'));
@@ -38,7 +46,7 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
    if(get('SELECT count(*) AS n FROM submissions s LEFT JOIN outbox o ON o.submission_id=s.id WHERE '+active+' AND s.cohort=? AND s.source_bucket=?',cohort,source).n>=sourceLimit)throw new Error('source-full');
    if(get('SELECT count(*) AS n FROM submissions s LEFT JOIN outbox o ON o.submission_id=s.id WHERE '+active+' AND s.cohort=?',cohort).n>=capacity)throw new Error('group-full');
    if(get('SELECT count(*) AS n FROM submissions WHERE cohort=? AND created_ms>?',cohort,t-admissionWindowMs).n>=admissionLimit)throw new Error('admission-budget');
-   run("INSERT INTO submissions(id,topic_id,declared_name,authenticated_principal,source_bucket,cohort,body,format_json,correction_of,consent,payload_hash,withdrawal_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,?,?,?,1,?,?,?,?,'pending')",id,topicId,name,principal,source,cohort,body,formatJson,correctionOf,hash(JSON.stringify([topicId,name,principal,body,formatJson,correctionOf])),withdrawalHash,t,t);return id})
+   run("INSERT INTO submissions(id,topic_id,declared_name,authenticated_principal,source_bucket,cohort,body,format_json,correction_of,consent,payload_hash,withdrawal_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,?,?,?,1,?,?,?,?,'pending')",id,topicId,name,principal,source,cohort,body,formatJson,correctionOf,hash(JSON.stringify([topicId,name,principal,body,formatJson,correctionOf])),withdrawalHash,t,t);if(replayKey!==null)run('INSERT INTO replay_keys VALUES(?,?,?,?,?)',source,hash(replayKey),payload,id,t+replayTtlMs);return replayKey===null?id:{id,state:'pending',replayed:false}})
  }
  function approve(id,actor,reason,{failAfterDecision=false}={}){
   sweep();return tx(()=>{const t=now();const s=get("SELECT id FROM submissions WHERE id=? AND state='pending' AND consent=1",id);if(!s)throw new Error('not pending');

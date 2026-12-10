@@ -1,11 +1,17 @@
 // Hosted synthetic-only transport. TLS termination must be provided by the hosting platform.
 import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
 import {TextDecoder} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {loadOrCreateSyntheticCredentials} from './synthetic-operator.mjs';
 import {openSyntheticApi} from './synthetic-api.mjs';
 export function createSyntheticServer(api,{maxConcurrent=8,timeoutMs=5000}={}){
  if(![maxConcurrent,timeoutMs].every(n=>Number.isSafeInteger(n)&&n>0))throw Error('invalid limits');
+ const assets=new Map([
+  ['/rehearsal/', ['browser-rehearsal.html','text/html; charset=utf-8']],
+  ['/rehearsal/browser-rehearsal.css',['browser-rehearsal.css','text/css; charset=utf-8']],
+  ['/rehearsal/browser-rehearsal.mjs',['browser-rehearsal.mjs','text/javascript; charset=utf-8']]
+ ].map(([route,[file,type]])=>[route,{type,body:readFileSync(new URL('./'+file,import.meta.url))}]));
  let active=0,epoch=-1,attempts=0;
  const send=(res,status,body)=>{
   if(res.destroyed||res.writableEnded)return;
@@ -19,6 +25,12 @@ export function createSyntheticServer(api,{maxConcurrent=8,timeoutMs=5000}={}){
   const release=()=>{if(!released){released=true;active--}};
   res.once('close',release);res.once('finish',release);
   if(req.method==='GET'&&req.url==='/healthz'){send(res,200,{ok:true,mode:'synthetic-api-only'});return}
+  if(assets.has(req.url)){
+   if(req.method!=='GET'&&req.method!=='HEAD'){send(res,405,{code:'method-not-allowed'});return}
+   const asset=assets.get(req.url);
+   res.writeHead(200,{'content-type':asset.type,'content-length':asset.body.length,'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",'connection':'close'});
+   res.end(req.method==='HEAD'?undefined:asset.body);return;
+  }
   if(typeof req.url!=='string'||req.url.length>512||!req.url.startsWith('/v1/')){send(res,404,{code:'not-found'});return}
   if(!['GET','POST'].includes(req.method)){send(res,405,{code:'method-not-allowed'});return}
   if(req.headers.origin!==undefined||req.headers['sec-fetch-site']==='cross-site'){send(res,403,{code:'origin-denied'});return}

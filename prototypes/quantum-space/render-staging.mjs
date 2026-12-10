@@ -15,6 +15,9 @@ export function createStagingProbe(directory){
   if(req.method==='GET'&&req.url==='/healthz'){
    try{const row=db.prepare('SELECT starts FROM probe WHERE id=1').get();if(!row)throw Error('missing probe');status=200;body={ok:true,mode:'staging-health-only'}}catch{status=503;body={ok:false}}
   }
+  if(req.method==='GET'&&req.url==='/staging-persistence'){
+   try{const row=db.prepare('SELECT marker,starts FROM probe WHERE id=1').get();if(!row)throw Error('missing probe');status=200;body={mode:'staging-health-only',syntheticMarker:row.marker,startupCount:row.starts}}catch{status=503;body={ok:false}}
+  }
   res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','connection':'close'});res.end(JSON.stringify(body));
  });
  server.maxConnections=32;

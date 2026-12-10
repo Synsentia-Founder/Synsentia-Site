@@ -1,6 +1,15 @@
 // Offline request dispatcher. No network listener. Public API never returns administrative capabilities.
 import {createHash} from 'node:crypto';
-export const contributionBinding=contribution=>createHash('sha256').update(JSON.stringify(['POST','/v1/contributions',contribution])).digest('hex');
+// Versioned deterministic JSON subset: object keys sorted by UTF-16 code units, arrays ordered.
+export function canonicalJson(value,depth=0){
+ if(depth>32)throw new Error('binding-depth');
+ if(value===null||typeof value==='boolean'||typeof value==='string')return JSON.stringify(value);
+ if(typeof value==='number'&&Number.isFinite(value))return JSON.stringify(value);
+ if(Array.isArray(value))return '['+value.map(v=>canonicalJson(v,depth+1)).join(',')+']';
+ if(value&&typeof value==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(value)))return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonicalJson(value[k],depth+1)).join(',')+'}';
+ throw new Error('invalid-binding-value');
+}
+export const contributionBinding=contribution=>createHash('sha256').update(canonicalJson(['synsentia-binding-v2','POST','/v1/contributions',contribution])).digest('hex');
 export const recoveryBinding=id=>createHash('sha256').update(JSON.stringify(['POST','/v1/withdrawal-recovery',id])).digest('hex');
 import {createAuth} from './auth-contract.mjs';
 import {openParticipation} from './participation.mjs';
@@ -23,8 +32,7 @@ export function openOfflineApi(path,options={}){
   if(typeof source!=='string'||!source||source.length>100)return response(400,{code:'invalid-source'});
   if(typeof rawBody!=='string'||Buffer.byteLength(rawBody)>32768)return response(413,{code:'payload-too-large'});
   if(method==='GET'&&typeof path==='string'&&/^\/v1\/topics\/[A-Za-z0-9_-]{1,128}\/contributions$/.test(path)){
-   // Offline bounded projection only; durable pagination still required.
-   return response(200,{items:service.guest.read(path.split('/')[3]).slice(0,50)});
+   return response(200,{items:service.guest.read(path.split('/')[3],{limit:50})});
   }
   if(method!=='POST'||!['/v1/challenge','/v1/contributions','/v1/withdrawals','/v1/withdrawal-recovery'].includes(path))return response(404,{code:'not-found'});
   if(['/v1/withdrawals','/v1/withdrawal-recovery','/v1/challenge'].includes(path)&&!allow(source))return response(429,{code:'attempt-budget'});
@@ -52,9 +60,10 @@ export function openOfflineApi(path,options={}){
    const p=body.proof;
    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!['id','signature'].includes(k))||typeof p.id!=='string'||typeof p.signature!=='string')return response(401,{code:'invalid-proof'});
    if(!body.contribution||typeof body.contribution!=='object')return response(400,{code:'invalid-body'});
-   const r=auth.public.authenticate(p.id,p.signature,contributionBinding(body.contribution));if(!r.ok)return response(401,{code:'invalid-proof'});identity=r.identity;
+   let binding;try{binding=contributionBinding(body.contribution)}catch{return response(400,{code:'invalid-binding'})}
+   const r=auth.public.authenticate(p.id,p.signature,binding);if(!r.ok)return response(401,{code:'invalid-proof'});identity=r.identity;
   }
-  // Proof binds this exact serialized contribution; authenticated principal is stored separately from display name.
+  // Proof binds this canonical contribution; authenticated principal is stored separately from display name.
   // All participants still use guest capacity; enrollment does not grant operational privileges.
   const r=identity.kind==='public-key'?service.trustedIdentity.submit(source,body.contribution,identity.principal):service.guest.submit(source,body.contribution);
   return response(r.ok?(r.replayed?200:202):r.code==='replay-conflict'?409:['source-full','group-full','admission-budget'].includes(r.code)?429:400,{...r,authentication:identity.kind,attribution:identity.kind==='public-key'?'enrolled key verified':'self-declared / unverified'});

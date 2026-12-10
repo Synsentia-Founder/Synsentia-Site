@@ -10,20 +10,22 @@ export function openParticipation(path,options={}){
  function submit(source,request,principal=null){
   if(principal!==null&&!/^[A-Za-z0-9_-]{1,128}$/.test(principal))return fail('invalid-principal');
   if(!validSource(source)||!request||typeof request!=='object'||Array.isArray(request))return fail('invalid-request');
-  if(Object.keys(request).some(k=>!['topic','name','segments','consent','correctionOf','correctionToken'].includes(k)))return fail('unexpected-field');
+  if(Object.keys(request).some(k=>!['topic','name','segments','consent','correctionOf','correctionToken','replayKey'].includes(k)))return fail('unexpected-field');
   if(request.consent!==true)return fail('consent-required');
   if(!validSource(request.topic))return fail('invalid-topic');
   if(request.name!==undefined&&(!validSource(request.name)||[...request.name].length>80||!request.name.trim()))return fail('invalid-name');
   if(request.correctionOf!==undefined&&!/^[a-f0-9-]{36}$/.test(request.correctionOf))return fail('correction-unavailable');
   if(request.correctionToken!==undefined&&(request.correctionOf===undefined||typeof request.correctionToken!=='string'||! /^[a-f0-9]{64}$/.test(request.correctionToken)))return fail('correction-unavailable');
+  if(request.replayKey!==undefined&&(typeof request.replayKey!=='string'||! /^[a-f0-9]{64}$/.test(request.replayKey)))return fail('invalid-replay-key');
   const fmt=validateSegments(request.segments);if(!fmt.ok)return fmt;
   const body=fmt.segments.map(s=>s.text).join('');
   if(!body.trim())return fail('empty-body');
   const id=randomUUID(),withdrawalToken=randomBytes(32).toString('hex');
   const withdrawalHash=createHash('sha256').update(withdrawalToken).digest('hex');
   // All public participants still use guest capacity; durable admission quotas now apply. No live exposure.
-  try{store.admit({id,topicId:request.topic,name:request.name?.trim()||'Guest',source:principal?'principal:'+principal:'transport:'+source,cohort:'guest',principal,body,consent:true,withdrawalHash,correctionOf:request.correctionOf??null,correctionToken:request.correctionToken??null,formatJson:JSON.stringify(fmt.segments)});}
-  catch(e){if(e.message==='closed topic')return fail('unknown-topic');if(['source-full','group-full','admission-budget','correction-unavailable'].includes(e.message))return fail(e.message);throw e}
+  let admission;try{admission=store.admit({id,topicId:request.topic,name:request.name?.trim()||'Guest',source:principal?'principal:'+principal:'transport:'+source,cohort:'guest',principal,body,consent:true,withdrawalHash,correctionOf:request.correctionOf??null,correctionToken:request.correctionToken??null,formatJson:JSON.stringify(fmt.segments),replayKey:request.replayKey??null});}
+  catch(e){if(e.message==='closed topic')return fail('unknown-topic');if(['source-full','group-full','admission-budget','correction-unavailable','replay-conflict'].includes(e.message))return fail(e.message);throw e}
+  if(admission?.replayed)return {ok:true,id:admission.id,state:admission.state,replayed:true};
   return {ok:true,id,state:'pending',withdrawalToken};
  }
  function read(topic){return store.publicRead().filter(r=>r.topic_id===topic).map(r=>({id:r.id,topic:r.topic_id,name:r.declared_name,attribution:r.authenticated_principal?'enrolled key verified':'self-declared / unverified',principal:r.authenticated_principal,body:r.body,segments:JSON.parse(r.format_json||'null'),date:r.publication_date,correctionOf:r.correction_of}))}

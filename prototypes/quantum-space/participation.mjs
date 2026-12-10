@@ -33,7 +33,7 @@ export function openParticipation(path,options={}){
   const token=randomBytes(32).toString('hex');
   return store.recoverWithdrawal(id,principal,createHash('sha256').update(token).digest('hex'))?{ok:true,withdrawalToken:token}:fail('withdrawal-unavailable');
  }
- function read(topic){return store.publicRead().filter(r=>r.topic_id===topic).map(r=>({id:r.id,topic:r.topic_id,name:r.declared_name,attribution:r.authenticated_principal?'enrolled key verified':'self-declared / unverified',principal:r.authenticated_principal,body:r.body,segments:JSON.parse(r.format_json||'null'),date:r.publication_date,correctionOf:r.correction_of}))}
+ function read(topic,page){return (page?store.publicPage(topic,page.limit,page.after):store.publicRead().filter(r=>r.topic_id===topic)).map(r=>({id:r.id,topic:r.topic_id,name:r.declared_name,attribution:r.authenticated_principal?'enrolled key verified':'self-declared / unverified',principal:r.authenticated_principal,body:r.body,segments:JSON.parse(r.format_json||'null'),date:r.publication_date,correctionOf:r.correction_of}))}
  // Separate capability surfaces; actual authentication must live in the future server adapter.
  return Object.freeze({guest:Object.freeze({submit:(source,request)=>submit(source,request),read,withdraw:store.withdraw}),trustedIdentity:Object.freeze({recover,submit:(source,request,principal)=>submit(source,request,principal)}),steward:Object.freeze({topic:store.topic,approve:store.approve,reject:store.reject,sweep:store.sweep,retract:store.retract}),worker:Object.freeze({reserve:store.reserve,publishNative:store.publishNative}),close:store.close});
 }

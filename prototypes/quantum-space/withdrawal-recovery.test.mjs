@@ -11,7 +11,7 @@ let n=0;const check=(name,fn)=>{fn();n++;console.log('PASS '+name)};
 try{
  api.admin.topic('t','Topic');
  const a=enroll('a'),b=enroll('b');
- const contribution={topic:'t',segments:[{type:'text',text:'example'}],consent:true};
+ const contribution={topic:'t',segments:[{text:'example'}],consent:true};
  const first=call('/v1/contributions',{contribution,proof:proof(a,contributionBinding(contribution))});
  assert.equal(first.status,202);
  const id=first.body.id,old=first.body.withdrawalToken;

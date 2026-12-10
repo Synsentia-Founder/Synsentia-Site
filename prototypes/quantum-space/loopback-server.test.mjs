@@ -1,8 +1,12 @@
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {request} from 'node:http';
 import {openOfflineApi} from './offline-api.mjs';
 import {createLoopbackServer} from './loopback-server.mjs';
-const api=openOfflineApi(':memory:',{store:{initialize:true}});
+const dir=mkdtempSync(join(tmpdir(),'qs-http-'));
+const api=openOfflineApi(join(dir,'test.sqlite'),{store:{initialize:true}});
 const server=createLoopbackServer(api);
 let n=0;
 try{
@@ -24,4 +28,4 @@ try{
  await check('unsupported method refused',async()=>assert.equal((await call('/v1/topics/t/contributions',undefined,{method:'DELETE'})).status,405));
  await check('discussion intake via HTTP',async()=>{const r=await call('/v1/discussion-intake',JSON.stringify({discussion:{title:'Question',body:'Opening inquiry',consent:true}}));assert.equal(r.status,202);assert.equal((await call('/v1/topics/'+r.body.id)).status,404);assert(api.steward.approveDiscussion(r.body.id,'steward','reviewed'));assert.equal((await call('/v1/topics/'+r.body.id)).body.item.body,'Opening inquiry')});
  console.log(n+' loopback HTTP checks passed');
-}finally{await server.close();api.close()}
+}finally{await server.close();api.close();rmSync(dir,{recursive:true,force:true})}

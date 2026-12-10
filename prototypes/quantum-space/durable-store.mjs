@@ -96,5 +96,5 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
   run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) VALUES(?,?,'retract',?,?)",id,actor,reason,t);
   run("UPDATE outbox SET state=CASE WHEN state='reserved' THEN 'uncertain' WHEN state='queued' THEN 'cancelled' ELSE state END WHERE submission_id=?",id);
  })}
- return Object.freeze({topic,admit,approve,reject,sweep,reserve,publishNative,retract,withdraw,recoverWithdrawal,publicRead:()=>all('SELECT * FROM public_contributions ORDER BY id'),inspect:()=>all('SELECT submission_id,state FROM outbox ORDER BY submission_id'),close:()=>db.close()});
+ return Object.freeze({topic,admit,approve,reject,sweep,reserve,publishNative,retract,withdraw,recoverWithdrawal,publicRead:()=>all('SELECT * FROM public_contributions ORDER BY id'),publicPage:(topic,limit,after='')=>{if(!Number.isSafeInteger(limit)||limit<1||limit>50||typeof after!=='string'||after.length>128)throw new Error('invalid-page');return all('SELECT * FROM public_contributions WHERE topic_id=? AND id>? ORDER BY id LIMIT ?',topic,after,limit)},inspect:()=>all('SELECT submission_id,state FROM outbox ORDER BY submission_id'),close:()=>db.close()});
 }

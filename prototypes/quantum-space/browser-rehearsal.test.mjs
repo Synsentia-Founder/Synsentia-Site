@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {previewIntake,previewReply,topics} from './browser-rehearsal.mjs';
+let n=0;const check=(name,fn)=>{fn();n++;console.log('PASS '+name)};
+const form={title:'Question',body:'Opening inquiry',consent:true};
+check('guest preview without account',()=>assert.deepEqual(previewIntake(form),{ok:true,name:'Guest',title:'Question',body:'Opening inquiry',state:'preview-only'}));
+check('consent required',()=>assert.equal(previewIntake({...form,consent:false}).ok,false));
+check('title bounded',()=>assert.equal(previewIntake({...form,title:'x'.repeat(161)}).ok,false));
+check('body bounded',()=>assert.equal(previewIntake({...form,body:'x'.repeat(4001)}).ok,false));
+check('control characters refused',()=>assert.equal(previewIntake({...form,body:'a\u202eb'}).ok,false));
+check('markup remains literal text',()=>assert.equal(previewIntake({...form,body:'<script>alert(1)</script>'}).body,'<script>alert(1)</script>'));
+check('reply bound to known topic',()=>assert.equal(previewReply({topic:'unknown',body:'reply',consent:true}).ok,false));
+check('valid reply preview',()=>assert.equal(previewReply({topic:topics[0].id,body:'reply',consent:true}).state,'preview-only'));
+console.log(n+' browser rehearsal validation checks passed');

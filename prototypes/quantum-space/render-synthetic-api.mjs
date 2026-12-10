@@ -2,6 +2,7 @@
 import {createServer} from 'node:http';
 import {TextDecoder} from 'node:util';
 import {pathToFileURL} from 'node:url';
+import {loadOrCreateSyntheticCredentials} from './synthetic-operator.mjs';
 import {openSyntheticApi} from './synthetic-api.mjs';
 export function createSyntheticServer(api,{maxConcurrent=8,timeoutMs=5000}={}){
  if(![maxConcurrent,timeoutMs].every(n=>Number.isSafeInteger(n)&&n>0))throw Error('invalid limits');
@@ -51,7 +52,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const port=Number(process.env.PORT||10000);
  if(!Number.isInteger(port)||port<1||port>65535)throw Error('invalid port');
  process.umask(0o077);
- const api=openSyntheticApi({accessToken:process.env.QS_STAGING_TOKEN,publicKey:process.env.QS_SYNTHETIC_PUBLIC_KEY});
+ const credentials=loadOrCreateSyntheticCredentials('/var/data');
+ const api=openSyntheticApi({accessToken:credentials.token,publicKey:credentials.publicKey});
  const server=createSyntheticServer(api);
  server.listen(port,'0.0.0.0',()=>console.log('Quantum Space synthetic API listening'));
  const stop=()=>{server.close(()=>{api.close();process.exit(0)});server.closeAllConnections()};

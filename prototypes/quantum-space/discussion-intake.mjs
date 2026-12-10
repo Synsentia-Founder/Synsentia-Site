@@ -3,6 +3,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {randomUUID,createHash} from 'node:crypto';
 export function openDiscussionIntake(path,{clock=Date.now}={}){
  const db=new DatabaseSync(path);db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS discussion_intake(id TEXT PRIMARY KEY,bucket TEXT NOT NULL,principal TEXT,name TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,created_ms INTEGER NOT NULL,state TEXT NOT NULL CHECK(state IN ('pending','approved','rejected','expired')),reason TEXT,actor TEXT); CREATE INDEX IF NOT EXISTS discussion_intake_rate ON discussion_intake(bucket,created_ms); CREATE TABLE IF NOT EXISTS discussion_tiers(principal TEXT PRIMARY KEY); CREATE TABLE IF NOT EXISTS discussion_clock(id INTEGER PRIMARY KEY CHECK(id=1),last_ms INTEGER NOT NULL); INSERT OR IGNORE INTO discussion_clock VALUES(1,0);");
+ // Opening text is projected only after approval; private intake metadata stays private.
  const run=(s,...a)=>db.prepare(s).run(...a),get=(s,...a)=>db.prepare(s).get(...a);
  const tx=fn=>{db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}};
  const fail=code=>({ok:false,code});
@@ -26,5 +27,5 @@ export function openDiscussionIntake(path,{clock=Date.now}={}){
  if(row.created_ms<=t-7*86400000){run("UPDATE discussion_intake SET state='expired',reason='review deadline elapsed',actor='system' WHERE id=?",id);return false}
  if(approve)run('INSERT INTO topics VALUES(?,?,1)',id,row.title);
  run('UPDATE discussion_intake SET state=?,reason=?,actor=? WHERE id=?',approve?'approved':'rejected',reason,actor,id);return true})}
- return Object.freeze({submit,establish(principal,enabled){if(!/^[A-Za-z0-9_-]{1,128}$/.test(principal)||typeof enabled!=='boolean')throw Error('invalid tier');if(enabled)run('INSERT OR IGNORE INTO discussion_tiers VALUES(?)',principal);else run('DELETE FROM discussion_tiers WHERE principal=?',principal)},approve:(id,actor,reason)=>decide(id,actor,reason,true),reject:(id,actor,reason)=>decide(id,actor,reason,false),close:()=>db.close()});
+ return Object.freeze({submit,publicRead:id=>get("SELECT id,title,body,name,principal FROM discussion_intake WHERE id=? AND state='approved'",id)??null,pending:()=>db.prepare("SELECT id,title,body,name,principal,created_ms FROM discussion_intake WHERE state='pending' ORDER BY created_ms,id LIMIT 100").all(),establish(principal,enabled){if(!/^[A-Za-z0-9_-]{1,128}$/.test(principal)||typeof enabled!=='boolean')throw Error('invalid tier');if(enabled)run('INSERT OR IGNORE INTO discussion_tiers VALUES(?)',principal);else run('DELETE FROM discussion_tiers WHERE principal=?',principal)},approve:(id,actor,reason)=>decide(id,actor,reason,true),reject:(id,actor,reason)=>decide(id,actor,reason,false),close:()=>db.close()});
 }

@@ -1,8 +1,8 @@
 // Offline authentication reference. No HTTP, sessions, enrollment endpoint or production key store.
 import {createPublicKey,randomBytes,verify,createHash} from 'node:crypto';
-export function createAuth({clock=Date.now,audience='synsentia-offline',ttlMs=120000,maxChallenges=1000,maxKeys=500,maxPerPrincipal=8,maxPerSource=8}={}){
+export function createAuth({clock=Date.now,audience='synsentia-offline',ttlMs=120000,maxChallenges=1000,maxKeys=500,maxPerPrincipal=8,maxPerSource=8,registry=null}={}){
  if(typeof audience!=='string'||!audience||audience.length>128||![ttlMs,maxChallenges,maxKeys,maxPerPrincipal,maxPerSource].every(n=>Number.isSafeInteger(n)&&n>0))throw new Error('invalid configuration');
- const keys=new Map(),pending=new Map();let last=-1;
+ const keys=registry??new Map(),pending=new Map();let last=-1;
  const now=()=>{const t=clock();if(!Number.isSafeInteger(t)||t<0||t<last||!Number.isSafeInteger(t+ttlMs))throw new Error('invalid clock');last=t;return t};
  const label=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,128}$/.test(s);
  const fail=code=>({ok:false,code});
@@ -13,6 +13,7 @@ export function createAuth({clock=Date.now,audience='synsentia-offline',ttlMs=12
   let key;try{key=createPublicKey(pem)}catch{return fail('invalid-key')}
   if(key.asymmetricKeyType!=='ed25519')return fail('unsupported-key');
   const kid=createHash('sha256').update(key.export({type:'spki',format:'der'})).digest('hex');
+  if(registry){const code=registry.enroll(kid,principal,key,maxKeys);return code?fail(code):{ok:true,kid}}
   if(keys.has(kid))return fail('key-already-enrolled');
   if(keys.size>=maxKeys)return fail('key-capacity');
   keys.set(kid,{principal,key});return {ok:true,kid};
@@ -37,7 +38,7 @@ export function createAuth({clock=Date.now,audience='synsentia-offline',ttlMs=12
   pending.delete(id); // one attempt, including invalid proofs
   if(c.binding!==binding||c.expires<=t||!keys.has(c.kid)||typeof signature!=='string'||!/^[A-Za-z0-9+/]{86}==$/.test(signature))return fail('invalid-proof');
   const k=keys.get(c.kid);
-  if(!verify(null,Buffer.from(c.message,'utf8'),k.key,Buffer.from(signature,'base64')))return fail('invalid-proof');
+  if(!k||!verify(null,Buffer.from(c.message,'utf8'),k.key,Buffer.from(signature,'base64')))return fail('invalid-proof');
   return {ok:true,identity:Object.freeze({kind:'public-key',principal:k.principal,role:'participant',kid:c.kid})};
  }
  return Object.freeze({public:Object.freeze({guest,challenge,authenticate}),admin:Object.freeze({enroll,revoke})});

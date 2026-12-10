@@ -11,6 +11,7 @@ export function canonicalJson(value,depth=0){
 }
 export const contributionBinding=contribution=>createHash('sha256').update(canonicalJson(['synsentia-binding-v2','POST','/v1/contributions',contribution])).digest('hex');
 export const recoveryBinding=id=>createHash('sha256').update(JSON.stringify(['POST','/v1/withdrawal-recovery',id])).digest('hex');
+import {openAttemptBudget} from './attempt-store.mjs';
 import {openIdentityRegistry} from './identity-registry.mjs';
 import {createAuth} from './auth-contract.mjs';
 import {openParticipation} from './participation.mjs';
@@ -18,24 +19,17 @@ export function openOfflineApi(path,options={}){
  const service=openParticipation(path,options.store);
  let registry,auth;
  try{registry=openIdentityRegistry(path);auth=createAuth({...options.auth,registry})}catch(e){registry?.close();service.close();throw e}
- // Bounded process-local attempt budget; production must enforce a shared ingress budget too.
- const clock=options.rateClock??Date.now,attempts=new Map();
- const windowMs=60000,sourceLimit=12,globalLimit=240,maxSources=240;
- let epoch=-1,total=0,last=-1;
- function allow(source){
-  const t=clock();if(!Number.isSafeInteger(t)||t<0||t<last)return false;last=t;
-  const bucket=Math.floor(t/windowMs);if(bucket!==epoch){epoch=bucket;total=0;attempts.clear()}
-  const n=attempts.get(source)??0;
-  if(total>=globalLimit||n>=sourceLimit||(!attempts.has(source)&&attempts.size>=maxSources))return false;
-  total++;attempts.set(source,n+1);return true;
- }
+ let budget;
+ try{budget=openAttemptBudget(path,{clock:options.rateClock??Date.now})}catch(e){registry.close();service.close();throw e}
+ const allow=budget.allow;
  const response=(status,body)=>({status,body,headers:{'cache-control':'no-store','content-type':'application/json'}});
  function handle({method,path,rawBody='',source}={}){
   // Source is a trusted transport adapter argument, not a request-body property.
   if(typeof source!=='string'||!source||source.length>100)return response(400,{code:'invalid-source'});
   if(typeof rawBody!=='string'||Buffer.byteLength(rawBody)>32768)return response(413,{code:'payload-too-large'});
-  if(method==='GET'&&typeof path==='string'&&/^\/v1\/topics\/[A-Za-z0-9_-]{1,128}\/contributions$/.test(path)){
-   return response(200,{items:service.guest.read(path.split('/')[3],{limit:50})});
+  if(method==='GET'&&typeof path==='string'){
+   const match=/^\/v1\/topics\/([A-Za-z0-9_-]{1,128})\/contributions(?:\?after=([a-zA-Z0-9_-]{1,128}))?$/.exec(path);
+   if(match){const items=service.guest.read(match[1],{limit:50,after:match[2]??''});return response(200,{items,nextCursor:items.length===50?items[49].id:null})}
   }
   if(method!=='POST'||!['/v1/challenge','/v1/contributions','/v1/withdrawals','/v1/withdrawal-recovery'].includes(path))return response(404,{code:'not-found'});
   if(['/v1/withdrawals','/v1/withdrawal-recovery','/v1/challenge'].includes(path)&&!allow(source))return response(429,{code:'attempt-budget'});
@@ -71,5 +65,5 @@ export function openOfflineApi(path,options={}){
   const r=identity.kind==='public-key'?service.trustedIdentity.submit(source,body.contribution,identity.principal):service.guest.submit(source,body.contribution);
   return response(r.ok?(r.replayed?200:202):r.code==='replay-conflict'?409:['source-full','group-full','admission-budget'].includes(r.code)?429:400,{...r,authentication:identity.kind,attribution:identity.kind==='public-key'?'enrolled key verified':'self-declared / unverified'});
  }
- return Object.freeze({public:Object.freeze({handle}),admin:Object.freeze({enroll:auth.admin.enroll,revoke:auth.admin.revoke,topic:service.steward.topic}),steward:service.steward,worker:service.worker,close:()=>{try{service.close()}finally{registry.close()}}});
+ return Object.freeze({public:Object.freeze({handle}),admin:Object.freeze({enroll:auth.admin.enroll,revoke:auth.admin.revoke,topic:service.steward.topic}),steward:service.steward,worker:service.worker,close:()=>{try{service.close()}finally{try{registry.close()}finally{budget.close()}}}});
 }

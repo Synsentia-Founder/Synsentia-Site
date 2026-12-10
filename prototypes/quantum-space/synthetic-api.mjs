@@ -5,9 +5,11 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const hash=s=>createHash('sha256').update(s).digest();
-export function openSyntheticApi({accessToken,publicKey}){
- if(typeof accessToken!=='string'||! /^[a-f0-9]{64}$/.test(accessToken))throw Error('random 256-bit staging token required');
- const expected=hash(accessToken),dir=mkdtempSync(join(tmpdir(),'qs-synthetic-'));
+export function openSyntheticApi({accessToken,gateDigest,publicKey}){
+ if((accessToken===undefined)===(gateDigest===undefined))throw Error('exactly one gate credential required');
+ if(accessToken!==undefined&&(typeof accessToken!=='string'||! /^[a-f0-9]{64}$/.test(accessToken)))throw Error('random 256-bit staging token required');
+ if(gateDigest!==undefined&&(typeof gateDigest!=='string'||! /^[a-f0-9]{64}$/.test(gateDigest)))throw Error('invalid gate digest');
+ const expected=gateDigest===undefined?hash(accessToken):Buffer.from(gateDigest,'hex'),dir=mkdtempSync(join(tmpdir(),'qs-synthetic-'));
  let api,kid;
  try{
   api=openOfflineApi(join(dir,'synthetic.sqlite'),{store:{initialize:true},auth:{audience:'synsentia-synthetic-staging'}});

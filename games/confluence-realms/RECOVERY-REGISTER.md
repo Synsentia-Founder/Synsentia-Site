@@ -16,3 +16,6 @@
 
 ## Ongoing discipline
 Add each future area to this register at creation, with source/author, exact revision, room count, implementation and publication states, and recovery pointer. Keep designs distinct from live code. Never delete historical branches merely because content is copied. No claim of complete recovery.
+
+## December 11 additive update — Quiet Observatory
+Grok's supplied `mud-area-draft-2026-12-11.md` adds Lantern Path, The Quiet Observatory and Signal Alcove, linked from Threshold north. Original descriptions and feature interactions retained; note writing is descriptive, not stored. No added quests, inventory or combat. Main engine now 65 rooms, separate Mycelial prototype 14 entries; 79 entries across engines, not a unique-world count. Existing save key retained. Static source inspection only; browser regression pending.

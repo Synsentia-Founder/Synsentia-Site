@@ -5,6 +5,7 @@ import {TextDecoder} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {loadOrCreateSyntheticCredentials} from './synthetic-operator.mjs';
 import {openSyntheticApi} from './synthetic-api.mjs';
+import {selectSyntheticRegistration} from './synthetic-registration.mjs';
 export function createSyntheticServer(api,{maxConcurrent=8,timeoutMs=5000}={}){
  if(![maxConcurrent,timeoutMs].every(n=>Number.isSafeInteger(n)&&n>0))throw Error('invalid limits');
  const assets=new Map([
@@ -25,6 +26,9 @@ export function createSyntheticServer(api,{maxConcurrent=8,timeoutMs=5000}={}){
   const release=()=>{if(!released){released=true;active--}};
   res.once('close',release);res.once('finish',release);
   if(req.method==='GET'&&req.url==='/healthz'){send(res,200,{ok:true,mode:'synthetic-api-only'});return}
+  if(req.url==='/rehearsal'&&['GET','HEAD'].includes(req.method)){
+   res.writeHead(308,{'location':'/rehearsal/','cache-control':'no-store','connection':'close'});res.end();return;
+  }
   if(assets.has(req.url)){
    if(req.method!=='GET'&&req.method!=='HEAD'){send(res,405,{code:'method-not-allowed'});return}
    const asset=assets.get(req.url);
@@ -64,8 +68,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const port=Number(process.env.PORT||10000);
  if(!Number.isInteger(port)||port<1||port>65535)throw Error('invalid port');
  process.umask(0o077);
- const credentials=loadOrCreateSyntheticCredentials('/var/data');
- const api=openSyntheticApi({accessToken:credentials.token,publicKey:credentials.publicKey});
+ const registration=selectSyntheticRegistration(process.env,()=>loadOrCreateSyntheticCredentials('/var/data'));
+ const api=openSyntheticApi(registration);
  const server=createSyntheticServer(api);
  server.listen(port,'0.0.0.0',()=>console.log('Quantum Space synthetic API listening'));
  const stop=()=>{server.close(()=>{api.close();process.exit(0)});server.closeAllConnections()};

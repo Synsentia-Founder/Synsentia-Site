@@ -4,6 +4,7 @@ const server=createSyntheticServer({public:{handle(){return {status:401,body:{co
 let n=0;const check=async(name,fn)=>{await fn();n++;console.log('PASS '+name)};
 try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
+ await check('slashless rehearsal redirects locally',async()=>{const r=await fetch(url+'/rehearsal',{redirect:'manual'});assert.equal(r.status,308);assert.equal(r.headers.get('location'),'/rehearsal/')});
  await check('rehearsal HTML served',async()=>{const r=await fetch(url+'/rehearsal/');assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/text\/html/);assert.match(await r.text(),/Synthetic interface rehearsal/)});
  await check('stylesheet served',async()=>{const r=await fetch(url+'/rehearsal/browser-rehearsal.css');assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/text\/css/)});
  await check('module served',async()=>{const r=await fetch(url+'/rehearsal/browser-rehearsal.mjs');assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/javascript/)});

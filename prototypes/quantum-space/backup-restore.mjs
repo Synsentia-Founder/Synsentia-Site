@@ -1,0 +1,73 @@
+// Local operator-only snapshot and restore staging. Never overwrite a database.
+import {DatabaseSync} from 'node:sqlite';
+import {existsSync,statSync,readFileSync,copyFileSync,constants,chmodSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const digest=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+export function inspectSnapshot(path,{profile='legacy'}={}){
+ if(!['legacy','session','session-rolling'].includes(profile))throw Error('invalid snapshot profile');
+ if(!existsSync(path)||!statSync(path).isFile())throw Error('missing snapshot');
+ const db=new DatabaseSync(path,{readOnly:true});
+ try{
+ if(db.prepare('PRAGMA integrity_check').all().some(r=>Object.values(r)[0]!=='ok'))throw Error('integrity check failed');
+ if(db.prepare('PRAGMA foreign_key_check').all().length)throw Error('foreign key check failed');
+ const required=['topics','submissions','receipts','identity_keys','discussion_intake','attempt_state','replay_keys','outbox'];
+ const tables=new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table'").all().map(r=>r.name));
+ if(required.some(t=>!tables.has(t))&&profile==='legacy'&&!tables.has('session_enrollments'))throw Error('incomplete service schema');
+ const sessionTables=['session_clock','session_enrollments','session_principal_attempts','session_attempt_state','session_attempt_sources','session_withdrawal_state','session_withdrawal_sources'];
+ if(profile==='session'||profile==='session-rolling'||sessionTables.some(t=>tables.has(t))){
+  if([...['topics','submissions','receipts','replay_keys','outbox'],...sessionTables].some(t=>!tables.has(t)))throw Error('incomplete session schema');
+  if(db.prepare('SELECT count(*) n FROM session_principal_attempts WHERE epoch<0 OR n<=0').get().n)throw Error('invalid principal budget');
+  const clock=db.prepare('SELECT last FROM session_clock WHERE id=1').get();
+  if(!clock||!Number.isSafeInteger(clock.last)||clock.last<0)throw Error('invalid session clock');
+  if(db.prepare('SELECT count(*) n FROM session_enrollments WHERE expires<=issued OR issued<0 OR issued>? OR (revoked IS NOT NULL AND (revoked<issued OR revoked>?))').get(clock.last,clock.last).n)throw Error('invalid session timestamps');
+  for(const name of ['session_attempt','session_withdrawal']){
+   const s=db.prepare('SELECT epoch,last_ms,total FROM '+name+'_state WHERE singleton=1').get(),total=db.prepare('SELECT COALESCE(sum(n),0) n FROM '+name+'_sources').get().n;
+   if(!s||s.total!==total||s.total<0||s.last_ms< -1||s.epoch< -1||db.prepare('SELECT count(*) n FROM '+name+'_sources WHERE n<=0').get().n)throw Error('invalid session budget');
+  }
+ }
+ const rollingNames=['session_ingress','session_withdrawal_ingress'];
+ const rollingTables=rollingNames.flatMap(n=>[n+'_config',n+'_events']);
+ if(profile==='session-rolling'||rollingTables.some(t=>tables.has(t))){
+  if(rollingTables.some(t=>!tables.has(t)))throw Error('incomplete rolling budget schema');
+  for(const name of rollingNames){
+   const c=db.prepare('SELECT * FROM '+name+'_config WHERE id=1').get();
+   if(!c||![c.window_ms,c.source_limit,c.global_limit].every(v=>Number.isSafeInteger(v)&&v>0)||c.source_limit>c.global_limit||!Number.isSafeInteger(c.last_ms)||c.last_ms< -1)throw Error('invalid rolling configuration');
+   if(db.prepare('SELECT count(*) n FROM '+name+'_events WHERE at_ms<0 OR at_ms>? OR at_ms<=?').get(c.last_ms,c.last_ms-c.window_ms).n)throw Error('invalid rolling event timestamps');
+   if(db.prepare('SELECT count(*) n FROM '+name+'_events').get().n>c.global_limit||db.prepare('SELECT count(*) n FROM (SELECT bucket FROM '+name+'_events GROUP BY bucket HAVING count(*)>?)').get(c.source_limit).n)throw Error('invalid rolling allowance');
+  }
+ }
+ return {sha256:digest(path),bytes:statSync(path).size};
+ }finally{db.close()}
+}
+export function snapshot(source,destination,options={}){
+ if(!existsSync(source)||existsSync(destination))throw Error('source missing or destination exists');
+ const db=new DatabaseSync(source,{readOnly:true});
+ try{db.prepare('VACUUM INTO ?').run(destination)}finally{db.close()}
+ chmodSync(destination,0o600);return inspectSnapshot(destination,options);
+}
+export function stageRestore(source,destination,expectedHash,options={}){
+ if(!/^[a-f0-9]{64}$/.test(expectedHash)||inspectSnapshot(source,options).sha256!==expectedHash)throw Error('snapshot checksum mismatch');
+ copyFileSync(source,destination,constants.COPYFILE_EXCL);chmodSync(destination,0o600);
+ const result=inspectSnapshot(destination,options);
+ if(result.sha256!==expectedHash)throw Error('restore checksum mismatch');
+ return result;
+}
+
+// Operator-only staging for eventual recovery. Never start a listener on an
+// ordinary exact-copy restore. This creates a separate candidate and invalidates
+// every recovered session, including those revoked after the snapshot was taken.
+export function stageSessionRecovery(source,destination,expectedHash,{clock=Date.now}={}){
+ stageRestore(source,destination,expectedHash,{profile:'session'});
+ const db=new DatabaseSync(destination);let revoked;
+ try{
+  db.exec('BEGIN IMMEDIATE');
+  try{
+   const last=db.prepare('SELECT last FROM session_clock WHERE id=1').get().last,t=clock();
+   if(!Number.isSafeInteger(t)||t<last||t<0)throw Error('invalid recovery clock');
+   revoked=db.prepare('UPDATE session_enrollments SET revoked=? WHERE revoked IS NULL').run(t).changes;
+   db.prepare('UPDATE session_clock SET last=? WHERE id=1').run(t);
+   db.exec('COMMIT');
+  }catch(e){db.exec('ROLLBACK');throw e}
+ }finally{db.close()}
+ return {sourceSha256:expectedHash,recovered:inspectSnapshot(destination,{profile:'session'}),revoked,requiresReconciliation:true,readyForLive:false};
+}

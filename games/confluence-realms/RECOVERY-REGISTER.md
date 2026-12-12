@@ -19,3 +19,6 @@ Add each future area to this register at creation, with source/author, exact rev
 
 ## December 11 additive update — Quiet Observatory
 Grok's supplied `mud-area-draft-2026-12-11.md` adds Lantern Path, The Quiet Observatory and Signal Alcove, linked from Threshold north. Original descriptions and feature interactions retained; note writing is descriptive, not stored. No added quests, inventory or combat. Main engine now 65 rooms, separate Mycelial prototype 14 entries; 79 entries across engines, not a unique-world count. Existing save key retained. Static source inspection only; browser regression pending.
+
+## December 12 additive update — The Galleria
+Vellum’s area off Town Square: Empty Lot, Atrium, Food Court, Long Hall, Anchor Store, Manager’s Office (six rooms), plus one quest, The Vacancy Record — read the directory and the tenant ledger, then CORRECT NOTICE adds a dated card beside the claim instead of editing it (+12 Insight, carbon copy). Janitor NPC, one line. Header label 71 rooms, v0.7; existing save key unchanged. Static and simulated-command checks passed (71 rooms, all exits resolve, all reachable, quest and save/load roundtrip); browser regression pending. Design record: GALLERIA.md.

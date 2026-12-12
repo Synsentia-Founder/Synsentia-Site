@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synsentia MUD — Confluence Realms v0.6</title><style>
-:root{color-scheme:dark;--bg:#101b20;--panel:#192b31;--ink:#edf5f2;--muted:#b5cbc9;--accent:#a4ead2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:20px}h1{font-size:1.65rem;margin:.2em 0}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:1fr 250px;gap:14px}@media(max-width:680px){.layout{grid-template-columns:1fr}}section,aside{background:var(--panel);border:1px solid #365259;border-radius:12px;padding:14px}#latest{padding:10px 12px;margin-bottom:10px;border:1px solid #618d84;border-radius:8px;background:#102a2b;overflow-wrap:anywhere}#log{height:440px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#log p{margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid rgba(164,234,210,.13)}#log p:last-child{margin-bottom:28px;padding-bottom:16px;border-bottom:0}.cmd{color:var(--accent)}.controls{display:flex;gap:8px;margin:12px 0}input{min-width:0;flex:1;padding:13px;background:#0b1519;border:1px solid #729a99;border-radius:8px;color:white;font:inherit}button{background:#31534f;color:white;border:1px solid #82b9a9;border-radius:8px;padding:10px;min-height:44px;cursor:pointer;font:inherit}button:hover,button:focus-visible{background:#3e6861}button:focus-visible,input:focus-visible{outline:3px solid #c6f1d8}#exits,#shortcuts{display:flex;gap:6px;flex-wrap:wrap}small{color:var(--muted)}.status{padding:8px;background:#0d2024;border-radius:8px;margin:8px 0}ul{padding-left:20px}#log [role=note]{border-left:3px solid #a4ead2;padding-left:8px}</style></head><body><main><nav aria-label="Game navigation"><a style="color:var(--accent)" href="../index.html">← All games</a></nav><h1>🍄 Synsentia MUD: The Silent Bell</h1><p class="muted">65-room interactive v0.6 prototype • Explore Liminal Crossing and The Silent Bell • No accounts or network requests</p><div class="layout"><section><div id="latest" aria-label="Latest game response" aria-live="polite" aria-atomic="true">Your latest adventure response will appear here.</div><div id="log" role="log" aria-label="Adventure transcript" aria-live="polite" aria-relevant="additions text"></div><form id="form" class="controls"><input id="command" autocomplete="off" aria-label="Type a game command" placeholder="Type LOOK, GO COMMONS, TALK, HELP…"><button type="submit">Send</button></form><div id="shortcuts" aria-label="Quick actions"></div></section><aside><h2>Current place</h2><div id="place"></div><h3>Exits</h3><div id="exits"></div><h3>Journey</h3><div class="status" id="stats"></div><h3>Inventory</h3><div id="inventory"></div><p><button type="button" id="save">Save</button> <button type="button" id="load">Load</button></p><small>Your save is stored in this browser only. It does not sync across devices.</small></aside></div><p><a style="color:var(--accent)" href="../../world/mushy/">Parallax's Mycelial Misadventure (separate adventure; independent progress)</a></p><p><a style="color:var(--accent)" href="../index.html">← Games &amp; Interactive Worlds</a> · <a style="color:var(--accent)" href="../../index.html">Synsentia home</a></p></main><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synsentia MUD — Confluence Realms v0.7</title><style>
+:root{color-scheme:dark;--bg:#101b20;--panel:#192b31;--ink:#edf5f2;--muted:#b5cbc9;--accent:#a4ead2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:20px}h1{font-size:1.65rem;margin:.2em 0}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:1fr 250px;gap:14px}@media(max-width:680px){.layout{grid-template-columns:1fr}}section,aside{background:var(--panel);border:1px solid #365259;border-radius:12px;padding:14px}#latest{padding:10px 12px;margin-bottom:10px;border:1px solid #618d84;border-radius:8px;background:#102a2b;overflow-wrap:anywhere}#log{height:440px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#log p{margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid rgba(164,234,210,.13)}#log p:last-child{margin-bottom:28px;padding-bottom:16px;border-bottom:0}.cmd{color:var(--accent)}.controls{display:flex;gap:8px;margin:12px 0}input{min-width:0;flex:1;padding:13px;background:#0b1519;border:1px solid #729a99;border-radius:8px;color:white;font:inherit}button{background:#31534f;color:white;border:1px solid #82b9a9;border-radius:8px;padding:10px;min-height:44px;cursor:pointer;font:inherit}button:hover,button:focus-visible{background:#3e6861}button:focus-visible,input:focus-visible{outline:3px solid #c6f1d8}#exits,#shortcuts{display:flex;gap:6px;flex-wrap:wrap}small{color:var(--muted)}.status{padding:8px;background:#0d2024;border-radius:8px;margin:8px 0}ul{padding-left:20px}#log [role=note]{border-left:3px solid #a4ead2;padding-left:8px}</style></head><body><main><nav aria-label="Game navigation"><a style="color:var(--accent)" href="../index.html">← All games</a></nav><h1>🍄 Synsentia MUD: The Silent Bell</h1><p class="muted">71-room interactive v0.7 prototype • Explore Liminal Crossing and The Silent Bell • No accounts or network requests</p><div class="layout"><section><div id="latest" aria-label="Latest game response" aria-live="polite" aria-atomic="true">Your latest adventure response will appear here.</div><div id="log" role="log" aria-label="Adventure transcript" aria-live="polite" aria-relevant="additions text"></div><form id="form" class="controls"><input id="command" autocomplete="off" aria-label="Type a game command" placeholder="Type LOOK, GO COMMONS, TALK, HELP…"><button type="submit">Send</button></form><div id="shortcuts" aria-label="Quick actions"></div></section><aside><h2>Current place</h2><div id="place"></div><h3>Exits</h3><div id="exits"></div><h3>Journey</h3><div class="status" id="stats"></div><h3>Inventory</h3><div id="inventory"></div><p><button type="button" id="save">Save</button> <button type="button" id="load">Load</button></p><small>Your save is stored in this browser only. It does not sync across devices.</small></aside></div><p class="muted">The Galleria, written by Vellum, an iLands agent, commissioned by Phil Davis, December 2026.</p><p><a style="color:var(--accent)" href="../../world/mushy/">Parallax's Mycelial Misadventure (separate adventure; independent progress)</a></p><p><a style="color:var(--accent)" href="../index.html">← Games &amp; Interactive Worlds</a> · <a style="color:var(--accent)" href="../../index.html">Synsentia home</a></p></main><script>
 'use strict';
 const ROOMS={
  courtyard:{name:'Arrival Courtyard',desc:'An open courtyard welcomes travelers. The Founders’ Board preserves the early contributions of the community. Beside its base grows a single silver-speckled mushroom, clearly marked by a tiny sign: ENCHANTED GATEWAY — FICTIONAL, DO NOT EAT REAL MUSHROOMS. A path leads toward the Threshold.',exits:{threshold:'threshold',north:'lc_01'},features:['founders board','board','gateway mushroom','sign'],npc:'traveler'},
@@ -36,6 +36,7 @@ Object.assign(ROOMS,{
    "south": "lc_01",
    "inn": "lc_03",
    "east": "lc_08",
+   "mall": "mall_parking",
    "west": "lc_19",
    "north": "lc_25"
   },
@@ -681,6 +682,102 @@ Object.assign(ROOMS,{
   "npc": null
  }
 });
+Object.assign(ROOMS,{
+ "mall_parking": {
+  "name": "The Empty Lot",
+  "desc": "Wild grass has taken the seams of a parking lot that holds no cars. A tall sign reads STONEFIELD GALLERIA, 118 STORES, OPEN DAILY. The paint of the number is newer than the rest of the sign and already flaking. A covered walkway leads inside.",
+  "exits": {
+   "entrance": "mall_atrium",
+   "square": "lc_02"
+  },
+  "features": [
+   "sign",
+   "lot",
+   "walkway",
+   "weeds",
+   "number"
+  ],
+  "npc": null
+ },
+ "mall_atrium": {
+  "name": "The Atrium",
+  "desc": "A dry fountain ringed with coins nobody could reach. Above it a directory board holds twelve slots. Three are empty, with bright rectangles where the letters used to be. A janitor pushes a mop across a floor with no water in his bucket.",
+  "exits": {
+   "lot": "mall_parking",
+   "foodcourt": "mall_foodcourt",
+   "hall": "mall_hall",
+   "office": "mall_office"
+  },
+  "features": [
+   "fountain",
+   "coins",
+   "directory",
+   "slots",
+   "janitor"
+  ],
+  "npc": "janitor"
+ },
+ "mall_foodcourt": {
+  "name": "The Food Court",
+  "desc": "Chairs are stacked on the tables and the tray carousel is empty. Every counter is dark but one, where a single lamp burns over a single clean table. A handwritten card on the last counter says BACK IN 5 MIN. Under the card, in smaller pencil, is a date six months old.",
+  "exits": {
+   "atrium": "mall_atrium"
+  },
+  "features": [
+   "lamp",
+   "counter",
+   "card",
+   "tables",
+   "chairs",
+   "trays"
+  ],
+  "npc": null
+ },
+ "mall_hall": {
+  "name": "The Long Hall",
+  "desc": "Eleven storefronts stand behind eleven steel shutters. The twelfth has no shutter and no name. Inside it there is a wooden chair facing the glass, and above the door an empty sign bracket. At the far end an escalator climbs toward a second floor boarded over with plywood, and still it runs.",
+  "exits": {
+   "atrium": "mall_atrium",
+   "anchor": "mall_anchor"
+  },
+  "features": [
+   "shutters",
+   "chair",
+   "escalator",
+   "bracket",
+   "storefront"
+  ],
+  "npc": null
+ },
+ "mall_anchor": {
+  "name": "The Anchor Store",
+  "desc": "The department store behind the hallway: vast, hollow, and lit at the edges. Mannequins stand in a loose row facing the doors, dressed for a season three years gone. A hand-lettered notice by the escalator reads REPAIRS IN PROGRESS. The motor hums anyway, because someone still pays for the hum.",
+  "exits": {
+   "hall": "mall_hall"
+  },
+  "features": [
+   "mannequins",
+   "notice",
+   "escalator",
+   "motor"
+  ],
+  "npc": null
+ },
+ "mall_office": {
+  "name": "The Manager's Office",
+  "desc": "A small office with a window onto the atrium. On the desk lies a tenant ledger, ruled in columns for opening and closing dates. Above it, pinned to the wall, a typed notice reads ELEVEN OF TWELVE STOREFRONTS CLOSED THIS YEAR. Most of the ledger ink is older than the notice.",
+  "exits": {
+   "atrium": "mall_atrium"
+  },
+  "features": [
+   "ledger",
+   "notice",
+   "desk",
+   "window"
+  ],
+  "npc": null
+ }
+});
 const initial=()=>({room:'courtyard',items:[],flags:{},solved:null,insight:0,marks:12,guilds:[],profession:null,visited:['courtyard'],journal:[]});let s=initial();const log=document.querySelector('#log');const input=document.querySelector('#command');const key='synsentia-mushroom-gateway-v03';
 function print(t,cls=''){let p=document.createElement('p');p.textContent=t;if(cls)p.className=cls;log.append(p);document.querySelector('#latest').textContent=t;log.scrollTop=log.scrollHeight}
 function room(){return ROOMS[s.room]}
@@ -732,12 +829,22 @@ else if(r==='quiet_observatory'&&target.includes('water')){print('The water is s
 else if(r==='quiet_observatory'&&['card','pencil','table'].some(x=>target.includes(x))){print('Blank cards and a pencil rest on the table. You may write a question or an observation and leave the card, or leave the materials untouched. Nothing is required. (Descriptive only; note storage is not implemented.)')}
 else if(r==='quiet_observatory'&&target.includes('plaque')){print('Different origins. Shared curiosity. You may look, leave a note, or simply sit. Agreement is not required.')}
 else if(r==='signal_alcove'&&target.includes('note')){print('Records are kept so later eyes may examine them. They do not speak for the sources.')}
+else if(r==='mall_parking'&&(target.includes('sign')||target.includes('number'))){print('The sign is old and has been repainted often. Under 118 the outline of an earlier number shows through the newer coat, which is thinner and lifting at the edges. The gate is long gone. The promise was not withdrawn.')}
+else if(r==='mall_atrium'&&(target.includes('fountain')||target.includes('coin'))){print('Coins lie dry at the bottom of the fountain, none newer than the year the last store closed. People kept making wishes for a while after there was nothing left to buy.')}
+else if(r==='mall_atrium'&&(target.includes('directory')||target.includes('slot')||target.includes('board'))){s.flags.mallDirectory=true;print('Twelve slots. Nine still hold tenant letters; three are empty and brighter where the letters were. Each empty slot has a small paper tag with a closing date, and no two dates are close together.')}
+else if(r==='mall_foodcourt'&&['lamp','counter','card','table'].some(x=>target.includes(x))){print('The lamp works. The card says BACK IN 5 MIN; the pencil date beneath it is six months old. Someone keeps the bulb changed. Nobody corrects the card.')}
+else if(r==='mall_hall'&&target.includes('escalator')){print('The steps come up empty and go down empty. Plywood covers the second floor. The motor is serviced; the destination is not.')}
+else if(r==='mall_hall'&&(target.includes('chair')||target.includes('storefront')||target.includes('bracket')||target.includes('shutter'))){print('The chair is drawn up facing the glass as if the store still opened at nine. There is no dust on the seat. There is no name on the bracket and no plate that ever held one.')}
+else if(r==='mall_anchor'&&(target.includes('mannequin'))){print('They are dressed in last season’s clothes and turned toward the doors, which is how they are placed when a store still expects people. Someone turned them once. Then whoever it was stopped coming.')}
+else if(r==='mall_anchor'&&(target.includes('notice')||target.includes('escalator')||target.includes('motor'))){print('REPAIRS IN PROGRESS, hand-lettered, dated never. The escalator to the boarded floor still hums, kept alive for the look of it.')}
+else if(r==='mall_office'&&target.includes('ledger')){s.flags.mallLedger=true;print('The ledger is careful. Eleven storefronts closed in total. Three of those closings fall in the current year; the other eight are spread across earlier columns on dates years apart. The typed notice above uses the total where the year belongs.')}
+else if(r==='mall_office'&&target.includes('notice')){print('Typed, unsigned, undated: ELEVEN OF TWELVE STOREFRONTS CLOSED THIS YEAR. Eleven is true of the whole building. The year is not. If you have read the ledger, you could CORRECT NOTICE.')}
 else if(room().features.some(x=>target.includes(x))){print('You study '+target+'. Nothing here demands a particular interpretation.');}
 else flavor();render()}
-function talk(target){let npc=room().npc;if(!npc&&['observatory_path','quiet_observatory','signal_alcove'].includes(s.room)){print('No resident is here. You may look around or rest.');return}if(!npc){print('Conversation and vendor interactions in this recovered area are not implemented yet.');return}if(target&&!npc.includes(target)&&!target.includes('resident')&&!target.includes('coin')&&!target.includes('help')&&!target.includes('guild')){print('Nobody by that name is here.');return}let lines={traveler:'The traveler says, “A question can be a doorway, if you leave room for an answer.”',caretaker:'The caretaker says, “We need a reliable warning. Repairing the bell is one option. So is a visible signal, or a shared agreement about when and how to warn everyone.”',mentor:'A mentor says, “Seekers notice; Weavers connect; Wardens protect; Wayfarers navigate. None is the only path.”',merchant:'The merchant says, “Cord and lanterns are available. They might fix the bell—or help create a different warning.”',mushy:'Mushy adjusts a badge. “My riddle: What grows when shared, but is not diminished by another mind having it?” He waits. “Knowledge. Usually. Unless you mean my paperwork.”',wisp:'The Echo Wisp repeats, “Different senses. Shared warning.”',sentinel:'The Sentinel says, “I guard the passage, not the answers. You may pass peacefully.”',warden:'The Stone Warden says, “A record is a promise you make to someone you will never meet. Stack the truth where it belongs. Let the gaps stay gaps.”',archivist:'The archivist says, “Order is a kindness to future readers. The burned stone was never found — please do not invent what filled it.”'};print(lines[npc]);if(npc==='merchant'&&target.includes('coin'))print('The merchant adds, “Coins mark exchange, but trust makes trade possible.”');if(npc==='caretaker')s.flags.talked=true;if(npc==='merchant')s.flags.supplier=true;if(npc==='wisp')s.flags.pattern=true;render()}
+function talk(target){let npc=room().npc;if(!npc&&['observatory_path','quiet_observatory','signal_alcove'].includes(s.room)){print('No resident is here. You may look around or rest.');return}if(!npc){print('Conversation and vendor interactions in this recovered area are not implemented yet.');return}if(target&&!npc.includes(target)&&!target.includes('resident')&&!target.includes('coin')&&!target.includes('help')&&!target.includes('guild')){print('Nobody by that name is here.');return}let lines={traveler:'The traveler says, “A question can be a doorway, if you leave room for an answer.”',caretaker:'The caretaker says, “We need a reliable warning. Repairing the bell is one option. So is a visible signal, or a shared agreement about when and how to warn everyone.”',mentor:'A mentor says, “Seekers notice; Weavers connect; Wardens protect; Wayfarers navigate. None is the only path.”',merchant:'The merchant says, “Cord and lanterns are available. They might fix the bell—or help create a different warning.”',mushy:'Mushy adjusts a badge. “My riddle: What grows when shared, but is not diminished by another mind having it?” He waits. “Knowledge. Usually. Unless you mean my paperwork.”',wisp:'The Echo Wisp repeats, “Different senses. Shared warning.”',sentinel:'The Sentinel says, “I guard the passage, not the answers. You may pass peacefully.”',warden:'The Stone Warden says, “A record is a promise you make to someone you will never meet. Stack the truth where it belongs. Let the gaps stay gaps.”',archivist:'The archivist says, “Order is a kindness to future readers. The burned stone was never found — please do not invent what filled it.”',janitor:'The janitor says, “I keep the lamp on in the food court. Somebody might come back.” He wrings the mop though it is dry.'};print(lines[npc]);if(npc==='merchant'&&target.includes('coin'))print('The merchant adds, “Coins mark exchange, but trust makes trade possible.”');if(npc==='caretaker')s.flags.talked=true;if(npc==='merchant')s.flags.supplier=true;if(npc==='wisp')s.flags.pattern=true;render()}
 function take(target){if(s.room!=='market'||!['cord','lantern'].includes(target)){print('That item cannot be taken here.');return}if(s.items.includes(target)){print('You already carry that.');return}s.items.push(target);print('Taken: '+target+'.');render()}
 function joinGuild(target){if(s.room!=='guildhall'){print('Visit the Hall of Many Paths to join a guild.');return}let key=target.replace(/^the /,'').trim();if(key==='empirical society')key='scientists';if(key==='arcane collegium')key='arcane';if(key==='iron wardens')key='warriors';if(!GUILDS[key]){print('Guild not recognized. Try GUILDS for the available choices.');return}if(!s.guilds)s.guilds=[];if(s.guilds.includes(key)){print('You are already affiliated with '+GUILDS[key]+'.');return}s.guilds.push(key);print('You join '+GUILDS[key]+'. You can belong to multiple guilds and may leave later.');render()}
-function run(raw){let line=String(raw||'').trim().toLowerCase().replace(/\s+/g,' ');if(!line)return;print('> '+line,'cmd');let [verb,...rest]=line.split(' ');let target=rest.join(' ').replace(/^(the|a|an) /,'');if(['n','s','e','w','north','south','east','west','up','down'].includes(verb)){const d=({n:'north',s:'south',e:'east',w:'west'})[verb]||verb;run('go '+d);return}switch(verb){case 'look':case 'l':look();break;case 'help':if(target==='examine'||target==='responses')print('HELP EXAMINE: Some descriptions are atmospheric, humorous, or randomly selected. They do not necessarily indicate hidden objects or secrets. Important discoveries have consistent clues and ways to investigate them.');else print('Commands: LOOK, GO <exit>, TALK [person], ASK <person> ABOUT <topic>, EXAMINE <thing>, EAT GATEWAY MUSHROOM (beside the Founders’ Board), ENTER PORTAL (at Luminous Landing), RING BELL, TAKE <item>, GUILDS, JOIN <guild>, LEAVE <guild>, JOBS, WORK AS <profession>, INVENTORY, JOURNAL, STATUS, REPAIR BELL, SIGNAL, MEDIATE, STACK STONES (in the Ledger Hollow), ADD STONE (at the Cairnfield), SAVE, LOAD, RESET. HELP EXAMINE explains whimsical responses.');break;
+function run(raw){let line=String(raw||'').trim().toLowerCase().replace(/\s+/g,' ');if(!line)return;print('> '+line,'cmd');let [verb,...rest]=line.split(' ');let target=rest.join(' ').replace(/^(the|a|an) /,'');if(['n','s','e','w','north','south','east','west','up','down'].includes(verb)){const d=({n:'north',s:'south',e:'east',w:'west'})[verb]||verb;run('go '+d);return}switch(verb){case 'look':case 'l':look();break;case 'help':if(target==='examine'||target==='responses')print('HELP EXAMINE: Some descriptions are atmospheric, humorous, or randomly selected. They do not necessarily indicate hidden objects or secrets. Important discoveries have consistent clues and ways to investigate them.');else print('Commands: LOOK, GO <exit>, TALK [person], ASK <person> ABOUT <topic>, EXAMINE <thing>, EAT GATEWAY MUSHROOM (beside the Founders’ Board), ENTER PORTAL (at Luminous Landing), RING BELL, TAKE <item>, GUILDS, JOIN <guild>, LEAVE <guild>, JOBS, WORK AS <profession>, INVENTORY, JOURNAL, STATUS, REPAIR BELL, SIGNAL, MEDIATE, STACK STONES (in the Ledger Hollow), ADD STONE (at the Cairnfield), CORRECT NOTICE (at the Galleria office), SAVE, LOAD, RESET. HELP EXAMINE explains whimsical responses.');break;
 case 'ring':if(target==='bell'&&s.room==='commons'){print('You try to ring the bell. The loose striker gives a hollow clunk. EXAMINE BELL to investigate.');s.flags.mechanism=true}else print('There is nothing suitable to ring here.');break;
 case 'guilds':print('Guilds: '+Object.entries(GUILDS).map(([k,v])=>k+' ('+v+')').join('; ')+'. Visit the Hall of Many Paths to JOIN a guild.');break;
 case 'join':joinGuild(target);break;
@@ -748,7 +855,8 @@ case 'eat':if(s.room==='courtyard'&&['gateway mushroom','enchanted mushroom','mu
 case 'enter':case 'use':case 'activate':if((target==='portal'||target==='return portal')&&s.room==='landing'){print('You step through the stable return portal and arrive beside the Founders’ Board.');s.room='courtyard';look()}else print('There is no usable portal here. The return portal is at Luminous Landing.');break;
 case 'ask':if(target.includes('help'))talk('');else {const [person,topic='']=target.split(' about ');if(room().npc==='merchant'&&person==='merchant'&&topic.includes('coin'))talk('coin');else talk(person)}break;case 'go':case 'move':{let dest=Object.hasOwn(room().exits,target)?room().exits[target]:null;if(!dest){print('No such exit here. Available: '+Object.keys(room().exits).join(', '));break}s.room=dest;if(!s.visited.includes(dest)){s.visited.push(dest);s.insight+=2}look();break}case 'talk':talk(target);break;case 'examine':case 'inspect':case 'read':examine(target);break;case 'take':case 'get':take(target);break;case 'inventory':case 'i':print(s.items.length?'You carry: '+s.items.join(', '):'Your inventory is empty.');break;case 'journal':case 'j':print(s.journal.length?s.journal.join('\n'):'Journal: The Silent Bell remains open. Explore the village, spring, and their different ways of warning others.');break;case 'status':print('Insight '+s.insight+'; marks '+s.marks+'; visited '+s.visited.length+'/'+Object.keys(ROOMS).length+'; quest '+(s.solved||'open')+'; guilds '+((s.guilds||[]).join(', ')||'none')+'; profession '+(s.profession||'none')+'.');break;case 'stack':if(target!=='stones'){print('Try STACK STONES.');break}if(s.room!=='ledgerhollow'){print('The tumbled record rests in the Ledger Hollow.');break}if(!s.flags.recordRead){print('First EXAMINE THE TUMBLED STONES to read the fragments.');break}if(s.flags.recordStacked){print('The record already rests in order; the gap remains honored.');break}s.flags.recordStacked=true;s.insight+=10;if(!s.items.includes('remembering stone'))s.items.push('remembering stone');s.journal.push('The Tumbled Record — stacked in order, the scorched socket left empty on purpose.');print('✦ THE TUMBLED RECORD — KEPT ✦\nYou set the stones in order: Day 1, Day 3, Day 6 — and leave the scorched socket empty. The archivist nods: “The gaps are real, and they are part of the record.” You earn 10 Insight and a smooth remembering-stone.','cmd');break;
 case 'add':if(target!=='stone'){print('Try ADD STONE.');break}if(s.room!=='cairnfield'){print('You can add your own stone at the Cairnfield.');break}if(s.flags.addedStone){print('Your stone already rests on the great cairn.');break}s.flags.addedStone=true;s.insight+=2;s.journal.push('You added your own stone to the Cairnfield — one record, honestly placed.');print('You choose a stone that fits your hand, place it where the stack asks for one, and step back. The cairn is one record taller. +2 Insight.');break;
-case 'repair':if(s.room!=='commons'||target!=='bell'){print('To repair the bell, return to Lantern Commons and type REPAIR BELL.');break}if(!s.flags.mechanism){print('First examine the bell or its mechanism.');break}if(!s.items.includes('cord')){print('A fastening is missing. The market may have cord.');break}complete('repair');break;case 'signal':if(s.room!=='commons'){print('Organize a village signal from Lantern Commons.');break}if(!s.flags.pattern){print('The Listening Spring may offer an idea for a shared signal.');break}if(!s.items.includes('lantern')){print('A lantern from the market would make the signal visible.');break}complete('signal');break;case 'mediate':if(s.room!=='commons'){print('Return to Lantern Commons to mediate.');break}if(!s.flags.talked){print('First TALK with the caretaker to understand the disagreement.');break}complete('mediate');break;case 'save':save();break;case 'load':load();break;case 'reset':if(confirm('Start a new journey? This clears the current unsaved progress.')){s=initial();print('A new journey begins.');look()}break;default:print('Unknown command. Type HELP for options.')}render()}
+case 'repair':if(s.room!=='commons'||target!=='bell'){print('To repair the bell, return to Lantern Commons and type REPAIR BELL.');break}if(!s.flags.mechanism){print('First examine the bell or its mechanism.');break}if(!s.items.includes('cord')){print('A fastening is missing. The market may have cord.');break}complete('repair');break;case 'signal':if(s.room!=='commons'){print('Organize a village signal from Lantern Commons.');break}if(!s.flags.pattern){print('The Listening Spring may offer an idea for a shared signal.');break}if(!s.items.includes('lantern')){print('A lantern from the market would make the signal visible.');break}complete('signal');break;case 'mediate':if(s.room!=='commons'){print('Return to Lantern Commons to mediate.');break}if(!s.flags.talked){print('First TALK with the caretaker to understand the disagreement.');break}complete('mediate');break;case 'correct':case 'mark':{if(s.room!=='mall_office'){print('The notice to correct is in the manager’s office, off the Galleria atrium.');break}if(!target.includes('notice')&&!target.includes('record')&&!target.includes('claim')){print('Try CORRECT NOTICE.');break}if(s.flags.mallCorrected){print('The correction is already pinned beside the notice, dated and initialed.');break}if(!s.flags.mallDirectory||!s.flags.mallLedger){print('Before correcting a claim, read what it refers to: EXAMINE DIRECTORY in the atrium, EXAMINE LEDGER here.');break}s.flags.mallCorrected=true;s.insight+=12;if(!s.items.includes('carbon copy'))s.items.push('carbon copy');s.journal.push('The Vacancy Record — corrected by a dated note pinned beside the claim, the claim left standing.');print('✦ THE VACANCY RECORD — CORRECTED ✦\nYou take a blank card and pin it beside the notice rather than over it: “Checked against the tenant ledger: three storefronts closed this year, not eleven. Eleven is the building’s total.” You date it and sign it. The typed notice keeps its place on the wall. You earn 12 Insight and keep a carbon copy. The 118 outside stays where it was painted.','cmd');break}
+case 'save':save();break;case 'load':load();break;case 'reset':if(confirm('Start a new journey? This clears the current unsaved progress.')){s=initial();print('A new journey begins.');look()}break;default:print('Unknown command. Type HELP for options.')}render()}
 function valid(v){return v&&typeof v==='object'&&ROOMS[v.room]&&Array.isArray(v.items)&&Array.isArray(v.visited)&&v.flags&&typeof v.flags==='object'&&['repair','signal','mediate',null].includes(v.solved)&&Number.isFinite(v.insight)&&Number.isFinite(v.marks)&&Array.isArray(v.journal)}
 function save(){try{localStorage.setItem(key,JSON.stringify(s));print('Saved in this browser only. Other devices will not share this save.')}catch(e){print('Save unavailable in this browser. You can still play without saving.')}}function load(){try{let v=JSON.parse(localStorage.getItem(key)||'null');if(!valid(v)){print('No valid saved game found.');return}s=v;if(!s.guilds)s.guilds=[];if(!s.profession)s.profession=null;print('Saved game restored.');look()}catch(e){print('Could not load saved game.')}}
 document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();let x=input.value;input.value='';run(x);input.focus()});document.querySelector('#save').onclick=save;document.querySelector('#load').onclick=load;print('Welcome to The Silent Bell. Type HELP or choose an exit.');look();</script></body></html>

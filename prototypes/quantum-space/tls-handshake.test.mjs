@@ -4,6 +4,7 @@ import {spawnSync} from 'node:child_process';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {request} from 'node:https';
+import {checkServerIdentity} from 'node:tls';
 import {createDirectTlsPilot} from './session-https.mjs';
 import {newSessionClient,sessionClientDrill} from './session-client.mjs';
 const dir=mkdtempSync(join(tmpdir(),'qs-tls-real-')),keyPath=join(dir,'key.pem'),certPath=join(dir,'cert.pem');
@@ -18,7 +19,7 @@ try{
  const port=await pilot.start(),origin='https://127.0.0.1:'+port;
  const call=(url,opts={},trusted=true)=>new Promise((resolve,reject)=>{
   const u=new URL(url);if(u.origin!==origin)throw Error('unexpected origin');
-  const req=request(u,{method:opts.method??'GET',headers:opts.headers,ca:trusted?cert:undefined,rejectUnauthorized:true,timeout:5000},res=>{
+  const req=request(u,{method:opts.method??'GET',headers:opts.headers,ca:trusted?cert:undefined,rejectUnauthorized:true,checkServerIdentity:(_host,peer)=>checkServerIdentity(u.hostname,peer),timeout:5000},res=>{
    let text='';res.setEncoding('utf8');res.on('data',v=>text+=v);res.on('end',()=>resolve({status:res.statusCode,json:async()=>JSON.parse(text)}));res.on('error',reject);
   });req.on('error',reject);req.on('timeout',()=>req.destroy(Error('timeout')));req.end(opts.body);
  });

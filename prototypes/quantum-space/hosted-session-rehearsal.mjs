@@ -7,8 +7,9 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {openSessionApi} from './session-api.mjs';
 import {createHeaderDispatcher,acquirePilotLock} from './session-https.mjs';
-export function createHostedRehearsal({mode,hostHeader,lockPath,clock=Date.now}={}){
+export function createHostedRehearsal({mode,hostHeader,lockPath,clock=Date.now,bind='127.0.0.1',approvedHostedBoundary=false}={}){
  if(mode!=='synthetic-hosted-rehearsal'||typeof hostHeader!=='string'||!hostHeader||!lockPath)throw Error('explicit rehearsal configuration required');
+ if(bind!=='127.0.0.1'&&(bind!=='0.0.0.0'||approvedHostedBoundary!==true))throw Error('hosted boundary approval required');
  const release=acquirePilotLock(lockPath);let dir,api,server;
  try{
   dir=mkdtempSync(join(tmpdir(),'qs-hosted-rehearsal-'));
@@ -28,5 +29,5 @@ export function createHostedRehearsal({mode,hostHeader,lockPath,clock=Date.now}=
    req.on('end',()=>{if(done)return;done=true;clearTimeout(timer);try{const rawBody=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));const r=handle({method:req.method,path:req.url,authorization:req.headers.authorization,rawBody,source:'shared-hosted-ingress'});send(res,r.status,r.body)}catch{send(res,500,{code:'request-failed'})}});
   });server.maxConnections=16;server.on('checkContinue',(req,res)=>send(res,417,{code:'expectation-failed'}));
  }catch(e){api?.close();if(dir)rmSync(dir,{recursive:true,force:true});release();throw e}
- return Object.freeze({operator:Object.freeze({enroll:api.admin.enroll,revoke:api.admin.revoke}),async start(port=0){await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve)});return 'http://127.0.0.1:'+server.address().port},async close(){try{if(server.listening)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections()})}finally{try{api.close();rmSync(dir,{recursive:true,force:true})}finally{release()}}}});
+ return Object.freeze({operator:Object.freeze({enroll:api.admin.enroll,revoke:api.admin.revoke}),async start(port=0){await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,bind,resolve)});return 'http://127.0.0.1:'+server.address().port},async close(){try{if(server.listening)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections()})}finally{try{api.close();rmSync(dir,{recursive:true,force:true})}finally{release()}}}});
 }

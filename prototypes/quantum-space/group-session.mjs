@@ -5,7 +5,7 @@ import {createHash,randomBytes,verify} from 'node:crypto';
 import {createSessionRegistry} from './session-registry.mjs';
 import {createChatGroupStore} from './chat-groups.mjs';
 const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
-const operations=Object.freeze({create:1,invite:2,invitations:0,accept:1,decline:1,remove:2,leave:1,rooms:0,post:3,read:3});
+const operations=Object.freeze({create:1,invite:2,invitations:0,accept:1,decline:1,remove:2,leave:1,rooms:0,post:3,read:3,offerTransfer:2,transferOffers:0,acceptTransfer:1,cancelTransfer:1,declineTransfer:1,withdraw:2,moderate:3});
 const valid=(op,args)=>typeof op==='string'&&Object.hasOwn(operations,op)&&Array.isArray(args)&&args.length===operations[op];
 export function groupBinding(op,args){
  if(!valid(op,args))throw Error('invalid operation');

@@ -22,8 +22,8 @@ export async function startHostedPilot(config,{clock=Date.now,lockRoot='/var/dat
  let timer,closing;
  const close=()=>closing??=(async()=>{clearTimeout(timer);await pilot.close()})();
  try{
-  const enrollment=pilot.operator.enroll({principal:'independent-synthetic-participant',pem:config.pem,digest:config.digest,audience:'synsentia-session',scope:'contribute',lifetimeMs:config.deadline-clock()});
-  if(!enrollment.ok)throw Error('enrollment denied');
+  const enrollment=pilot.operator.enroll({principal:'independent-synthetic-participant',pem:config.pem,digest:config.digest,audience:'synsentia-session',scope:'contribute',lifetimeMs:config.deadline-clock()-1000});
+  if(!enrollment.ok||enrollment.expires>config.deadline)throw Error('enrollment denied or deadline exceeded');
   const address=await pilot.start(config.port);
   // Nonsecret receipt only; never emit PEM, bearer, signature or withdrawal capability.
   emit({id:enrollment.id,kid:enrollment.kid,expires:enrollment.expires});

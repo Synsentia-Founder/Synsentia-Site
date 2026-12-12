@@ -13,9 +13,10 @@ export function inspectSnapshot(path,{profile='legacy'}={}){
  const required=['topics','submissions','receipts','identity_keys','discussion_intake','attempt_state','replay_keys','outbox'];
  const tables=new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table'").all().map(r=>r.name));
  if(required.some(t=>!tables.has(t))&&profile==='legacy'&&!tables.has('session_enrollments'))throw Error('incomplete service schema');
- const sessionTables=['session_clock','session_enrollments','session_attempt_state','session_attempt_sources','session_withdrawal_state','session_withdrawal_sources'];
+ const sessionTables=['session_clock','session_enrollments','session_principal_attempts','session_attempt_state','session_attempt_sources','session_withdrawal_state','session_withdrawal_sources'];
  if(profile==='session'||sessionTables.some(t=>tables.has(t))){
   if([...['topics','submissions','receipts','replay_keys','outbox'],...sessionTables].some(t=>!tables.has(t)))throw Error('incomplete session schema');
+  if(db.prepare('SELECT count(*) n FROM session_principal_attempts WHERE epoch<0 OR n<=0').get().n)throw Error('invalid principal budget');
   const clock=db.prepare('SELECT last FROM session_clock WHERE id=1').get();
   if(!clock||!Number.isSafeInteger(clock.last)||clock.last<0)throw Error('invalid session clock');
   if(db.prepare('SELECT count(*) n FROM session_enrollments WHERE expires<=issued OR issued<0 OR issued>? OR (revoked IS NOT NULL AND (revoked<issued OR revoked>?))').get(clock.last,clock.last).n)throw Error('invalid session timestamps');
@@ -39,4 +40,23 @@ export function stageRestore(source,destination,expectedHash,options={}){
  const result=inspectSnapshot(destination,options);
  if(result.sha256!==expectedHash)throw Error('restore checksum mismatch');
  return result;
+}
+
+// Operator-only staging for eventual recovery. Never start a listener on an
+// ordinary exact-copy restore. This creates a separate candidate and invalidates
+// every recovered session, including those revoked after the snapshot was taken.
+export function stageSessionRecovery(source,destination,expectedHash,{clock=Date.now}={}){
+ stageRestore(source,destination,expectedHash,{profile:'session'});
+ const db=new DatabaseSync(destination);let revoked;
+ try{
+  db.exec('BEGIN IMMEDIATE');
+  try{
+   const last=db.prepare('SELECT last FROM session_clock WHERE id=1').get().last,t=clock();
+   if(!Number.isSafeInteger(t)||t<last||t<0)throw Error('invalid recovery clock');
+   revoked=db.prepare('UPDATE session_enrollments SET revoked=? WHERE revoked IS NULL').run(t).changes;
+   db.prepare('UPDATE session_clock SET last=? WHERE id=1').run(t);
+   db.exec('COMMIT');
+  }catch(e){db.exec('ROLLBACK');throw e}
+ }finally{db.close()}
+ return {sourceSha256:expectedHash,recovered:inspectSnapshot(destination,{profile:'session'}),revoked,requiresReconciliation:true,readyForLive:false};
 }

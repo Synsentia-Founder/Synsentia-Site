@@ -3,8 +3,8 @@
 import {createPublicKey,createHash,timingSafeEqual,randomBytes} from 'node:crypto';
 const label=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
 const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
-export function createSessionRegistry(db,{clock=Date.now,maxLifetimeMs=3600000,maxActive=2,maxDaily=8,maxRecords=10000}={}){
- if(![maxLifetimeMs,maxActive,maxDaily,maxRecords].every(v=>Number.isSafeInteger(v)&&v>0))throw Error('invalid limits');
+export function createSessionRegistry(db,{clock=Date.now,maxLifetimeMs=3600000,maxActive=2,maxDaily=8,maxRecords=10000,principalLimit=24,principalWindowMs=60000}={}){
+ if(![maxLifetimeMs,maxActive,maxDaily,maxRecords,principalLimit,principalWindowMs].every(v=>Number.isSafeInteger(v)&&v>0))throw Error('invalid limits');
  db.exec(`CREATE TABLE IF NOT EXISTS session_clock(id INTEGER PRIMARY KEY CHECK(id=1),last INTEGER NOT NULL);
  INSERT OR IGNORE INTO session_clock VALUES(1,0);
  CREATE TABLE IF NOT EXISTS session_enrollments(
@@ -12,6 +12,7 @@ export function createSessionRegistry(db,{clock=Date.now,maxLifetimeMs=3600000,m
  pem TEXT NOT NULL, digest TEXT NOT NULL UNIQUE, audience TEXT NOT NULL,
  scope TEXT NOT NULL, issued INTEGER NOT NULL, expires INTEGER NOT NULL,
  revoked INTEGER CHECK(revoked IS NULL OR revoked>=issued));
+ CREATE TABLE IF NOT EXISTS session_principal_attempts(principal TEXT PRIMARY KEY,epoch INTEGER NOT NULL,n INTEGER NOT NULL);
  CREATE INDEX IF NOT EXISTS session_principal_time ON session_enrollments(principal,issued);`);
  const tx=fn=>{db.exec('BEGIN IMMEDIATE');try{const result=fn();if(result&&typeof result.then==='function')throw Error('synchronous callback required');db.exec('COMMIT');return result}catch(e){db.exec('ROLLBACK');throw e}};
  const now=()=>{const t=clock(),last=db.prepare('SELECT last FROM session_clock WHERE id=1').get().last;if(!Number.isSafeInteger(t)||t<last||t<0||!Number.isSafeInteger(t+maxLifetimeMs))throw Error('invalid clock');db.prepare('UPDATE session_clock SET last=? WHERE id=1').run(t);return t};
@@ -40,6 +41,11 @@ export function createSessionRegistry(db,{clock=Date.now,maxLifetimeMs=3600000,m
   if(!hex(id)||!label(audience)||!label(scope)||!hex(token)||typeof fn!=='function')return failure('unavailable');
   return tx(()=>{const t=now(),r=lookup(id,audience,scope,t);
    if(!r||!timingSafeEqual(Buffer.from(r.digest,'hex'),createHash('sha256').update(token).digest()))return failure('unavailable');
+   const epoch=Math.floor(t/principalWindowMs);
+   db.prepare('DELETE FROM session_principal_attempts WHERE epoch<?').run(epoch);
+   const prior=db.prepare('SELECT epoch,n FROM session_principal_attempts WHERE principal=?').get(r.principal);
+   if(prior&&prior.epoch===epoch&&prior.n>=principalLimit)return failure('principal-attempt-budget');
+   db.prepare('INSERT INTO session_principal_attempts VALUES(?,?,1) ON CONFLICT(principal) DO UPDATE SET epoch=excluded.epoch,n=CASE WHEN epoch=excluded.epoch THEN n+1 ELSE 1 END').run(r.principal,epoch);
    return fn(identity(r),t);
   });
  }

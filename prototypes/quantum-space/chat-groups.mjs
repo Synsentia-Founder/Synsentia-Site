@@ -7,6 +7,11 @@ const id=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
 const clean=(v,max)=>typeof v==='string'&&v.trim().length>0&&[...v].length<=max&&!/[\p{Cc}\p{Cf}]/u.test(v.replace(/\n/g,' '));
 export function openChatGroups(path,{clock=Date.now}={}){
  const db=new DatabaseSync(path);
+ const engine=createChatGroupStore(db,{clock});
+ return Object.freeze({...engine,close:()=>db.close()});
+}
+// Trusted composition only: caller owns transaction when inTransaction is true.
+export function createChatGroupStore(db,{clock=Date.now,inTransaction=false}={}){
  db.exec(`PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
  CREATE TABLE IF NOT EXISTS chat_clock(singleton INTEGER PRIMARY KEY CHECK(singleton=1),t INTEGER NOT NULL);
  INSERT OR IGNORE INTO chat_clock VALUES(1,0);
@@ -19,7 +24,7 @@ export function openChatGroups(path,{clock=Date.now}={}){
  CREATE INDEX IF NOT EXISTS chat_author_time ON chat_messages(author,created);
  `);
  const run=(q,...a)=>db.prepare(q).run(...a),get=(q,...a)=>db.prepare(q).get(...a),all=(q,...a)=>db.prepare(q).all(...a);
- const tx=f=>{db.exec('BEGIN IMMEDIATE');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}};
+ const tx=f=>{if(inTransaction)return f();db.exec('BEGIN IMMEDIATE');try{const r=f();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}};
  const deny=()=>({ok:false,code:'unavailable'});
  const now=()=>{const t=clock();if(!Number.isSafeInteger(t)||t<get('SELECT t FROM chat_clock WHERE singleton=1').t)throw Error('invalid clock');run('UPDATE chat_clock SET t=? WHERE singleton=1',t);return t};
  const member=(r,p)=>id(r)&&principal(p)?get('SELECT epoch,after_seq FROM chat_members WHERE room=? AND principal=?',r,p):null;

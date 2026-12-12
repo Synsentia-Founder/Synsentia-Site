@@ -4,7 +4,7 @@ import {existsSync,statSync,readFileSync,copyFileSync,constants,chmodSync} from 
 import {createHash} from 'node:crypto';
 const digest=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
 export function inspectSnapshot(path,{profile='legacy'}={}){
- if(!['legacy','session'].includes(profile))throw Error('invalid snapshot profile');
+ if(!['legacy','session','session-rolling'].includes(profile))throw Error('invalid snapshot profile');
  if(!existsSync(path)||!statSync(path).isFile())throw Error('missing snapshot');
  const db=new DatabaseSync(path,{readOnly:true});
  try{
@@ -14,7 +14,7 @@ export function inspectSnapshot(path,{profile='legacy'}={}){
  const tables=new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table'").all().map(r=>r.name));
  if(required.some(t=>!tables.has(t))&&profile==='legacy'&&!tables.has('session_enrollments'))throw Error('incomplete service schema');
  const sessionTables=['session_clock','session_enrollments','session_principal_attempts','session_attempt_state','session_attempt_sources','session_withdrawal_state','session_withdrawal_sources'];
- if(profile==='session'||sessionTables.some(t=>tables.has(t))){
+ if(profile==='session'||profile==='session-rolling'||sessionTables.some(t=>tables.has(t))){
   if([...['topics','submissions','receipts','replay_keys','outbox'],...sessionTables].some(t=>!tables.has(t)))throw Error('incomplete session schema');
   if(db.prepare('SELECT count(*) n FROM session_principal_attempts WHERE epoch<0 OR n<=0').get().n)throw Error('invalid principal budget');
   const clock=db.prepare('SELECT last FROM session_clock WHERE id=1').get();
@@ -23,6 +23,17 @@ export function inspectSnapshot(path,{profile='legacy'}={}){
   for(const name of ['session_attempt','session_withdrawal']){
    const s=db.prepare('SELECT epoch,last_ms,total FROM '+name+'_state WHERE singleton=1').get(),total=db.prepare('SELECT COALESCE(sum(n),0) n FROM '+name+'_sources').get().n;
    if(!s||s.total!==total||s.total<0||s.last_ms< -1||s.epoch< -1||db.prepare('SELECT count(*) n FROM '+name+'_sources WHERE n<=0').get().n)throw Error('invalid session budget');
+  }
+ }
+ const rollingNames=['session_ingress','session_withdrawal_ingress'];
+ const rollingTables=rollingNames.flatMap(n=>[n+'_config',n+'_events']);
+ if(profile==='session-rolling'||rollingTables.some(t=>tables.has(t))){
+  if(rollingTables.some(t=>!tables.has(t)))throw Error('incomplete rolling budget schema');
+  for(const name of rollingNames){
+   const c=db.prepare('SELECT * FROM '+name+'_config WHERE id=1').get();
+   if(!c||![c.window_ms,c.source_limit,c.global_limit].every(v=>Number.isSafeInteger(v)&&v>0)||c.source_limit>c.global_limit||!Number.isSafeInteger(c.last_ms)||c.last_ms< -1)throw Error('invalid rolling configuration');
+   if(db.prepare('SELECT count(*) n FROM '+name+'_events WHERE at_ms<0 OR at_ms>? OR at_ms<=?').get(c.last_ms,c.last_ms-c.window_ms).n)throw Error('invalid rolling event timestamps');
+   if(db.prepare('SELECT count(*) n FROM '+name+'_events').get().n>c.global_limit||db.prepare('SELECT count(*) n FROM (SELECT bucket FROM '+name+'_events GROUP BY bucket HAVING count(*)>?)').get(c.source_limit).n)throw Error('invalid rolling allowance');
   }
  }
  return {sha256:digest(path),bytes:statSync(path).size};

@@ -1,13 +1,15 @@
 // Offline SQLite reference adapter. Node 22.13+ (node:sqlite). Trusted callers only.
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
+import {createSessionRegistry} from './session-registry.mjs';
 import {randomUUID,createHash,timingSafeEqual} from 'node:crypto';
 const schema=readFileSync(new URL('./storage.sql',import.meta.url),'utf8');
 const hash=s=>createHash('sha256').update(s).digest('hex');
-export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs=300000,topicLimit=2,leaseMs=60000,admissionWindowMs=3600000,guestSourceLimit=5,establishedSourceLimit=30,guestCapacity=100,establishedCapacity=100,guestAdmissionLimit=100,establishedAdmissionLimit=100,pendingTtlMs=7*86400000,replayTtlMs=86400000}={}){
+export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs=300000,topicLimit=2,leaseMs=60000,admissionWindowMs=3600000,guestSourceLimit=5,establishedSourceLimit=30,guestCapacity=100,establishedCapacity=100,guestAdmissionLimit=100,establishedAdmissionLimit=100,pendingTtlMs=7*86400000,replayTtlMs=86400000,sessionOptions=null}={}){
  for(const n of [limit,windowMs,topicLimit,leaseMs,admissionWindowMs,guestSourceLimit,establishedSourceLimit,guestCapacity,establishedCapacity,guestAdmissionLimit,establishedAdmissionLimit,pendingTtlMs,replayTtlMs])if(!Number.isSafeInteger(n)||n<1)throw new Error('invalid configuration');
  const db=new DatabaseSync(path);db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
  if(initialize)db.exec(schema);
+ const sessions=sessionOptions===null?null:createSessionRegistry(db,{...sessionOptions,clock});
  const run=(s,...a)=>db.prepare(s).run(...a),get=(s,...a)=>db.prepare(s).get(...a),all=(s,...a)=>db.prepare(s).all(...a);
  function tx(fn){db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}
  function now(){const t=clock(),last=get('SELECT last_clock_ms FROM scheduler_state WHERE singleton=1').last_clock_ms;
@@ -23,11 +25,11 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
  run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) VALUES(?,?,'reject',?,?)",id,actor,reason,t);return id})}
  function topic(id,title){return tx(()=>run('INSERT INTO topics VALUES(?,?,1)',id,title))}
  // Trusted synthetic admission; accepted-volume and active queue budgets persisted. Network attempts require separate controls.
- function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null,withdrawalHash=null,correctionOf=null,correctionToken=null,replayKey=null,clientCommitment=null}){
+ function admit({id,topicId,name='Guest',source,cohort='guest',body,consent,formatJson=null,principal=null,withdrawalHash=null,correctionOf=null,correctionToken=null,replayKey=null,clientCommitment=null},sessionGuard=null){
   if(typeof source!=='string'||!source.length||source.length>256||!['guest','established'].includes(cohort)||consent!==true||typeof body!=='string'||!body.trim()||[...body].length>4000)throw new Error('invalid admission');
   if(replayKey!==null&&(typeof replayKey!=='string'||! /^[a-f0-9]{64}$/.test(replayKey)))throw new Error('invalid-replay-key');
   const payload=hash(JSON.stringify([topicId,name,principal,cohort,body,formatJson,correctionOf,correctionToken===null?null:hash(correctionToken),clientCommitment]));
-  sweep();return tx(()=>{const t=now();
+  const insert=()=>{const t=now();expirePending(t);
    run('DELETE FROM replay_keys WHERE expires_ms<=?',t);
    if(replayKey!==null){
     const prior=get('SELECT r.payload_hash,r.submission_id,s.state FROM replay_keys r JOIN submissions s ON s.id=r.submission_id WHERE r.source_bucket=? AND r.key_hash=?',source,hash(replayKey));
@@ -46,7 +48,9 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
    if(get('SELECT count(*) AS n FROM submissions s LEFT JOIN outbox o ON o.submission_id=s.id WHERE '+active+' AND s.cohort=? AND s.source_bucket=?',cohort,source).n>=sourceLimit)throw new Error('source-full');
    if(get('SELECT count(*) AS n FROM submissions s LEFT JOIN outbox o ON o.submission_id=s.id WHERE '+active+' AND s.cohort=?',cohort).n>=capacity)throw new Error('group-full');
    if(get('SELECT count(*) AS n FROM submissions WHERE cohort=? AND created_ms>?',cohort,t-admissionWindowMs).n>=admissionLimit)throw new Error('admission-budget');
-   run("INSERT INTO submissions(id,topic_id,declared_name,authenticated_principal,source_bucket,cohort,body,format_json,correction_of,consent,payload_hash,withdrawal_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,?,?,?,1,?,?,?,?,'pending')",id,topicId,name,principal,source,cohort,body,formatJson,correctionOf,hash(JSON.stringify([topicId,name,principal,body,formatJson,correctionOf])),withdrawalHash,t,t);if(replayKey!==null)run('INSERT INTO replay_keys VALUES(?,?,?,?,?)',source,hash(replayKey),payload,id,t+replayTtlMs);return replayKey===null?id:{id,state:'pending',replayed:false}})
+   run("INSERT INTO submissions(id,topic_id,declared_name,authenticated_principal,source_bucket,cohort,body,format_json,correction_of,consent,payload_hash,withdrawal_hash,created_ms,updated_ms,state) VALUES(?,?,?,?,?,?,?,?,?,1,?,?,?,?,'pending')",id,topicId,name,principal,source,cohort,body,formatJson,correctionOf,hash(JSON.stringify([topicId,name,principal,body,formatJson,correctionOf])),withdrawalHash,t,t);if(replayKey!==null)run('INSERT INTO replay_keys VALUES(?,?,?,?,?)',source,hash(replayKey),payload,id,t+replayTtlMs);return replayKey===null?id:{id,state:'pending',replayed:false}};
+  if(sessionGuard!==null){if(!sessions)throw Error('session-unavailable');return sessions.withActive(sessionGuard.credentials,(identity,t)=>{if(identity.principal!==principal||!sessionGuard.verify(identity,t))return {sessionDenied:true};return insert()});}
+  return tx(insert);
  }
  function approve(id,actor,reason,{failAfterDecision=false}={}){
   sweep();return tx(()=>{const t=now();const s=get("SELECT id FROM submissions WHERE id=? AND state='pending' AND consent=1",id);if(!s)throw new Error('not pending');
@@ -96,5 +100,5 @@ export function openStore(path,{initialize=false,clock=Date.now,limit=3,windowMs
   run("INSERT INTO decisions(submission_id,actor_id,action,reason,at_ms) VALUES(?,?,'retract',?,?)",id,actor,reason,t);
   run("UPDATE outbox SET state=CASE WHEN state='reserved' THEN 'uncertain' WHEN state='queued' THEN 'cancelled' ELSE state END WHERE submission_id=?",id);
  })}
- return Object.freeze({topic,admit,approve,reject,sweep,reserve,publishNative,retract,withdraw,recoverWithdrawal,publicRead:()=>all('SELECT * FROM public_contributions ORDER BY id'),publicPage:(topic,limit,after='')=>{if(!Number.isSafeInteger(limit)||limit<1||limit>50||typeof after!=='string'||after.length>128)throw new Error('invalid-page');return all('SELECT * FROM public_contributions WHERE topic_id=? AND id>? ORDER BY id LIMIT ?',topic,after,limit)},inspect:()=>all('SELECT submission_id,state FROM outbox ORDER BY submission_id'),close:()=>db.close()});
+ return Object.freeze({sessions,topic,admit,approve,reject,sweep,reserve,publishNative,retract,withdraw,recoverWithdrawal,publicRead:()=>all('SELECT * FROM public_contributions ORDER BY id'),publicPage:(topic,limit,after='')=>{if(!Number.isSafeInteger(limit)||limit<1||limit>50||typeof after!=='string'||after.length>128)throw new Error('invalid-page');return all('SELECT * FROM public_contributions WHERE topic_id=? AND id>? ORDER BY id LIMIT ?',topic,after,limit)},inspect:()=>all('SELECT submission_id,state FROM outbox ORDER BY submission_id'),close:()=>db.close()});
 }

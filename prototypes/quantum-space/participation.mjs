@@ -7,7 +7,7 @@ export function openParticipation(path,options={}){
  // Adapter must derive these values from trusted transport/authentication, never request JSON.
  const validSource=s=>typeof s==='string'&&s.length>0&&s.length<=128&&!/[\p{Cc}\p{Cf}]/u.test(s);
  const fail=code=>({ok:false,code});
- function submit(source,request,principal=null){
+ function submit(source,request,principal=null,sessionGuard=null){
   if(principal!==null&&!/^[A-Za-z0-9_-]{1,128}$/.test(principal))return fail('invalid-principal');
   if(!validSource(source)||!request||typeof request!=='object'||Array.isArray(request))return fail('invalid-request');
   if(Object.keys(request).some(k=>!['topic','name','segments','consent','correctionOf','correctionToken','replayKey','withdrawalCommitment'].includes(k)))return fail('unexpected-field');
@@ -24,8 +24,9 @@ export function openParticipation(path,options={}){
   const id=randomUUID(),withdrawalToken=randomBytes(32).toString('hex');
   const withdrawalHash=request.withdrawalCommitment??createHash('sha256').update(withdrawalToken).digest('hex');
   // All public participants still use guest capacity; durable admission quotas now apply. No live exposure.
-  let admission;try{admission=store.admit({id,topicId:request.topic,name:request.name?.trim()||'Guest',source:principal?'principal:'+principal:'transport:'+source,cohort:'guest',principal,body,consent:true,withdrawalHash,correctionOf:request.correctionOf??null,correctionToken:request.correctionToken??null,formatJson:JSON.stringify(fmt.segments),replayKey:request.replayKey??null,clientCommitment:request.withdrawalCommitment??null});}
+  let admission;try{admission=store.admit({id,topicId:request.topic,name:request.name?.trim()||'Guest',source:principal?'principal:'+principal:'transport:'+source,cohort:'guest',principal,body,consent:true,withdrawalHash,correctionOf:request.correctionOf??null,correctionToken:request.correctionToken??null,formatJson:JSON.stringify(fmt.segments),replayKey:request.replayKey??null,clientCommitment:request.withdrawalCommitment??null},sessionGuard);}
   catch(e){if(e.message==='closed topic')return fail('unknown-topic');if(['source-full','group-full','admission-budget','correction-unavailable','replay-conflict'].includes(e.message))return fail(e.message);throw e}
+  if(admission?.sessionDenied||admission?.ok===false)return fail('invalid-proof');
   if(admission?.replayed)return {ok:true,id:admission.id,state:admission.state,replayed:true};
   return {ok:true,id,state:'pending',...(request.withdrawalCommitment===undefined?{withdrawalToken}:{clientHeldWithdrawal:true})};
  }
@@ -35,5 +36,5 @@ export function openParticipation(path,options={}){
  }
  function read(topic,page){return (page?store.publicPage(topic,page.limit,page.after):store.publicRead().filter(r=>r.topic_id===topic)).map(r=>({id:r.id,topic:r.topic_id,name:r.declared_name,attribution:r.authenticated_principal?'enrolled key verified':'self-declared / unverified',principal:r.authenticated_principal,body:r.body,segments:JSON.parse(r.format_json||'null'),date:r.publication_date,correctionOf:r.correction_of}))}
  // Separate capability surfaces; actual authentication must live in the future server adapter.
- return Object.freeze({guest:Object.freeze({submit:(source,request)=>submit(source,request),read,withdraw:store.withdraw}),trustedIdentity:Object.freeze({recover,submit:(source,request,principal)=>submit(source,request,principal)}),steward:Object.freeze({topic:store.topic,approve:store.approve,reject:store.reject,sweep:store.sweep,retract:store.retract}),worker:Object.freeze({reserve:store.reserve,publishNative:store.publishNative}),close:store.close});
+ return Object.freeze({sessions:store.sessions,sessionSubmit:(source,request,principal,guard)=>submit(source,request,principal,guard),guest:Object.freeze({submit:(source,request)=>submit(source,request),read,withdraw:store.withdraw}),trustedIdentity:Object.freeze({recover,submit:(source,request,principal)=>submit(source,request,principal)}),steward:Object.freeze({topic:store.topic,approve:store.approve,reject:store.reject,sweep:store.sweep,retract:store.retract}),worker:Object.freeze({reserve:store.reserve,publishNative:store.publishNative}),close:store.close});
 }

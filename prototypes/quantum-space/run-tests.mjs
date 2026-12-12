@@ -1,7 +1,7 @@
 // Run all offline suites independently; no network or live data.
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-const suites=['guest-queue','fair-spooler','safe-format','durable-store','participation','auth-contract','offline-api','durable-admission','withdrawal','correction','review-hardening','durable-replay','withdrawal-recovery','attempt-budget','launch-contract','identity-registry','shared-budget-page','discussion-intake','loopback-server','backup-restore','render-staging','synthetic-api','render-synthetic-api','synthetic-operator','independent-synthetic-client','browser-rehearsal','rehearsal-hosting','synthetic-registration','session-registry'];
+const suites=['guest-queue','fair-spooler','safe-format','durable-store','participation','auth-contract','offline-api','durable-admission','withdrawal','correction','review-hardening','durable-replay','withdrawal-recovery','attempt-budget','launch-contract','identity-registry','shared-budget-page','discussion-intake','loopback-server','backup-restore','render-staging','synthetic-api','render-synthetic-api','synthetic-operator','independent-synthetic-client','browser-rehearsal','rehearsal-hosting','synthetic-registration','session-registry','session-api'];
 let failures=0;
 console.log('Node '+process.version);
 for(const suite of suites){

@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {generateKeyPairSync,createHash,randomBytes} from 'node:crypto';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createSessionRegistry} from './session-registry.mjs';
+const dir=mkdtempSync(join(tmpdir(),'qs-session-')),path=join(dir,'db.sqlite');
+let db,t=100000000,n=0;
+const open=()=>{db=new DatabaseSync(path);return createSessionRegistry(db,{clock:()=>t,maxLifetimeMs:1000,maxActive:1,maxDaily:2})};
+const credential=()=>{const token=randomBytes(32).toString('hex');return {token,digest:createHash('sha256').update(token).digest('hex'),pem:generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'pem'})}};
+const check=(name,fn)=>{fn();n++;console.log('PASS '+name)};
+let r=open(),a=credential(),b=credential(),c=credential();
+const enroll=(x,principal='reviewed')=>r.enroll({principal,pem:x.pem,digest:x.digest,audience:'synthetic',scope:'contribute',lifetimeMs:1000});
+const access=(x,e,overrides={},fn=i=>({ok:true,principal:i.principal,expires:i.expires}))=>r.withActive({id:e.id,token:x.token,audience:'synthetic',scope:'contribute',...overrides},fn);
+try{
+ let first,second;
+ check('enroll reviewed participant',()=>{first=enroll(a);assert(first.ok)});
+ check('correct token and stable attribution',()=>assert.equal(access(a,first).principal,'reviewed'));
+ check('wrong token denied',()=>assert.equal(access(b,first).ok,false));
+ check('scope mismatch denied',()=>assert.equal(access(a,first,{scope:'recover'}).ok,false));
+ check('audience mismatch denied',()=>assert.equal(access(a,first,{audience:'other'}).ok,false));
+ check('key reassignment denied',()=>assert.equal(enroll(a,'other').code,'duplicate-credential'));
+ check('active cap applies across keys',()=>assert.equal(enroll(b).code,'active-capacity'));
+ check('restart retains enrollment',()=>{db.close();r=open();assert(access(a,first).ok)});
+ check('expiry exact boundary',()=>{t+=1000;assert.equal(access(a,first).ok,false)});
+ check('rotation preserves principal',()=>{second=enroll(b);assert(second.ok);assert.equal(access(b,second).principal,'reviewed')});
+ check('revocation denies further access',()=>{assert(r.revoke(second.id));assert.equal(access(b,second).ok,false)});
+ check('daily churn cap survives revocation',()=>assert.equal(enroll(c).code,'enrollment-budget'));
+ check('clock regression fails closed',()=>{t--;assert.throws(()=>access(b,second),/invalid clock/);t++});
+ check('revocation survives restart',()=>{db.close();r=open();assert.equal(access(b,second).ok,false)});
+ check('callback writes roll back on throw',()=>{t+=86400000;const e=enroll(c);assert(e.ok);db.exec('CREATE TABLE test_admission(id TEXT)');assert.throws(()=>access(c,e,{},()=>{db.prepare('INSERT INTO test_admission VALUES(?)').run('test');throw Error('abort')}),/abort/);assert.equal(db.prepare('SELECT count(*) n FROM test_admission').get().n,0)});
+ check('successful callback commits',()=>{const e=db.prepare('SELECT id FROM session_enrollments WHERE digest=?').get(c.digest);assert(access(c,e,{},()=>{db.prepare('INSERT INTO test_admission VALUES(?)').run('test');return {ok:true}}).ok);assert.equal(db.prepare('SELECT count(*) n FROM test_admission').get().n,1)});
+ console.log(n+' session enrollment checks passed');
+}finally{db.close();rmSync(dir,{recursive:true,force:true})}

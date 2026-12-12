@@ -53,7 +53,7 @@ export function createDirectTlsPilot({tls,hostHeader,lockPath,mode,clock=Date.no
   server=createServer({key:tls.key,cert:tls.cert,minVersion:'TLSv1.2',maxHeaderSize:8192,headersTimeout:5000,requestTimeout:5000,keepAliveTimeout:1000},(req,res)=>{
    if(active>=8){send(res,503,{code:'busy'});return}active++;let freed=false;const free=()=>{if(!freed){freed=true;active--}};res.once('finish',free);res.once('close',free);
    const source=directSource(req.socket,req.headers);
-   if(!source||req.headers.host!==hostHeader||req.headers.origin!==undefined||req.headers['sec-fetch-site']==='cross-site'){send(res,403,{code:'ingress-denied'});return}
+   if(!source||req.headers.host!==(hostHeader==='loopback-dynamic'?'127.0.0.1:'+server.address().port:hostHeader)||req.headers.origin!==undefined||req.headers['sec-fetch-site']==='cross-site'){send(res,403,{code:'ingress-denied'});return}
    if(req.method==='GET'&&req.url==='/healthz'){send(res,200,{ok:true,mode:'synthetic-direct-tls'});return}
    if(req.method!=='POST'||!/^application\/json(?:;\s*charset=utf-8)?$/i.test(req.headers['content-type']??'')||req.headers['content-encoding']!==undefined){send(res,415,{code:'request-denied'});return}
    let n=0,done=false;const chunks=[];const timer=setTimeout(()=>{done=true;req.destroy()},5000);res.once('close',()=>clearTimeout(timer));

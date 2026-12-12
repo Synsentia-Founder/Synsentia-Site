@@ -3,7 +3,8 @@ import {DatabaseSync} from 'node:sqlite';
 import {existsSync,statSync,readFileSync,copyFileSync,constants,chmodSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const digest=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
-export function inspectSnapshot(path){
+export function inspectSnapshot(path,{profile='legacy'}={}){
+ if(!['legacy','session'].includes(profile))throw Error('invalid snapshot profile');
  if(!existsSync(path)||!statSync(path).isFile())throw Error('missing snapshot');
  const db=new DatabaseSync(path,{readOnly:true});
  try{
@@ -11,20 +12,31 @@ export function inspectSnapshot(path){
  if(db.prepare('PRAGMA foreign_key_check').all().length)throw Error('foreign key check failed');
  const required=['topics','submissions','receipts','identity_keys','discussion_intake','attempt_state','replay_keys','outbox'];
  const tables=new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table'").all().map(r=>r.name));
- if(required.some(t=>!tables.has(t)))throw Error('incomplete service schema');
+ if(required.some(t=>!tables.has(t))&&profile==='legacy'&&!tables.has('session_enrollments'))throw Error('incomplete service schema');
+ const sessionTables=['session_clock','session_enrollments','session_attempt_state','session_attempt_sources','session_withdrawal_state','session_withdrawal_sources'];
+ if(profile==='session'||sessionTables.some(t=>tables.has(t))){
+  if([...['topics','submissions','receipts','replay_keys','outbox'],...sessionTables].some(t=>!tables.has(t)))throw Error('incomplete session schema');
+  const clock=db.prepare('SELECT last FROM session_clock WHERE id=1').get();
+  if(!clock||!Number.isSafeInteger(clock.last)||clock.last<0)throw Error('invalid session clock');
+  if(db.prepare('SELECT count(*) n FROM session_enrollments WHERE expires<=issued OR issued<0 OR issued>? OR (revoked IS NOT NULL AND (revoked<issued OR revoked>?))').get(clock.last,clock.last).n)throw Error('invalid session timestamps');
+  for(const name of ['session_attempt','session_withdrawal']){
+   const s=db.prepare('SELECT epoch,last_ms,total FROM '+name+'_state WHERE singleton=1').get(),total=db.prepare('SELECT COALESCE(sum(n),0) n FROM '+name+'_sources').get().n;
+   if(!s||s.total!==total||s.total<0||s.last_ms< -1||s.epoch< -1||db.prepare('SELECT count(*) n FROM '+name+'_sources WHERE n<=0').get().n)throw Error('invalid session budget');
+  }
+ }
  return {sha256:digest(path),bytes:statSync(path).size};
  }finally{db.close()}
 }
-export function snapshot(source,destination){
+export function snapshot(source,destination,options={}){
  if(!existsSync(source)||existsSync(destination))throw Error('source missing or destination exists');
  const db=new DatabaseSync(source,{readOnly:true});
  try{db.prepare('VACUUM INTO ?').run(destination)}finally{db.close()}
- chmodSync(destination,0o600);return inspectSnapshot(destination);
+ chmodSync(destination,0o600);return inspectSnapshot(destination,options);
 }
-export function stageRestore(source,destination,expectedHash){
- if(!/^[a-f0-9]{64}$/.test(expectedHash)||inspectSnapshot(source).sha256!==expectedHash)throw Error('snapshot checksum mismatch');
+export function stageRestore(source,destination,expectedHash,options={}){
+ if(!/^[a-f0-9]{64}$/.test(expectedHash)||inspectSnapshot(source,options).sha256!==expectedHash)throw Error('snapshot checksum mismatch');
  copyFileSync(source,destination,constants.COPYFILE_EXCL);chmodSync(destination,0o600);
- const result=inspectSnapshot(destination);
+ const result=inspectSnapshot(destination,options);
  if(result.sha256!==expectedHash)throw Error('restore checksum mismatch');
  return result;
 }

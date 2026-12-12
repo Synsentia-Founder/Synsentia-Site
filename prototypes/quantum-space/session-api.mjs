@@ -1,15 +1,21 @@
 // Synthetic offline session-signed contribution adapter. No network listener.
 import {randomBytes,verify} from 'node:crypto';
+import {openAttemptBudget} from './attempt-store.mjs';
 import {openParticipation} from './participation.mjs';
 import {contributionBinding} from './offline-api.mjs';
 const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
-export function openSessionApi(path,{store={},audience='synsentia-session',ttlMs=120000,maxPending=1000}={}){
+export function openSessionApi(path,{store={},audience='synsentia-session',ttlMs=120000,maxPending=1000,rate={},withdrawalRate={}}={}){
  if(!Number.isSafeInteger(ttlMs)||ttlMs<1||!Number.isSafeInteger(maxPending)||maxPending<1||typeof audience!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(audience))throw Error('invalid configuration');
  const service=openParticipation(path,{...store,sessionOptions:store.sessionOptions??{}});
+ let budget,withdrawalBudget;
+ try{budget=openAttemptBudget(path,{...rate,clock:store.clock??Date.now,namespace:'session_attempt'});withdrawalBudget=openAttemptBudget(path,{...withdrawalRate,clock:store.clock??Date.now,namespace:'session_withdrawal'})}catch(e){budget?.close();service.close();throw e}
  const pending=new Map(),registry=service.sessions;
+ const limited=()=>({ok:false,code:'attempt-budget'});
  const fail=()=>({ok:false,code:'invalid-proof'});
  const credentials=(id,token)=>({id,token,audience,scope:'contribute'});
- function challenge({id,token,binding}={}){
+ // source MUST be supplied by a trusted ingress adapter, never client JSON.
+ function challenge({id,token,binding,source}={}){
+  if(!budget.allow(source))return limited();
   if(!hex(binding))return fail();
   return registry.withActive(credentials(id,token),(identity,t)=>{
    for(const [k,v] of pending)if(v.expires<=t)pending.delete(k);
@@ -21,11 +27,12 @@ export function openSessionApi(path,{store={},audience='synsentia-session',ttlMs
   });
  }
  function submit({id,token,nonce,signature,contribution,source}={}){
+  if(!budget.allow(source))return limited();
   const c=pending.get(nonce);if(!c)return fail();pending.delete(nonce);
   if(c.id!==id||typeof signature!=='string'||!/^[A-Za-z0-9+/]{86}==$/.test(signature))return fail();
   let binding;try{binding=contributionBinding(contribution)}catch{return fail()}
   if(binding!==c.binding)return fail();
   return service.sessionSubmit(source,contribution,c.principal,{credentials:credentials(id,token),verify:(identity,t)=>identity.kid===c.kid&&t<c.expires&&verify(null,Buffer.from(c.message),identity.key,Buffer.from(signature,'base64'))});
  }
- return Object.freeze({public:Object.freeze({challenge,submit,withdraw:service.guest.withdraw,read:service.guest.read}),admin:Object.freeze({enroll:registry.enroll,revoke:registry.revoke,topic:service.steward.topic}),close:service.close});
+ return Object.freeze({public:Object.freeze({challenge,submit,withdraw:(id,token,source)=>withdrawalBudget.allow(source)&&service.guest.withdraw(id,token),read:service.guest.read}),admin:Object.freeze({enroll:registry.enroll,revoke:registry.revoke,topic:service.steward.topic}),close:()=>{try{budget.close()}finally{try{withdrawalBudget.close()}finally{service.close()}}}});
 }

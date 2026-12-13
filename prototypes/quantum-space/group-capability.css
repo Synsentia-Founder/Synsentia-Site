@@ -1,0 +1,1 @@
+.kitty-stage{min-height:3rem;overflow:hidden}#kitty{display:inline-block;font-size:2rem}#kitty[hidden]{display:none}#kitty.walk{animation:kitty-walk 1s ease-out both}@keyframes kitty-walk{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}@media(prefers-reduced-motion:reduce){#kitty.walk{animation:none}}

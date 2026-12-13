@@ -11,7 +11,10 @@ export function createSyntheticServer(api,{maxConcurrent=8,timeoutMs=5000}={}){
  const assets=new Map([
   ['/rehearsal/', ['browser-rehearsal.html','text/html; charset=utf-8']],
   ['/rehearsal/browser-rehearsal.css',['browser-rehearsal.css','text/css; charset=utf-8']],
-  ['/rehearsal/browser-rehearsal.mjs',['browser-rehearsal.mjs','text/javascript; charset=utf-8']]
+  ['/rehearsal/browser-rehearsal.mjs',['browser-rehearsal.mjs','text/javascript; charset=utf-8']],
+  ['/rehearsal/groups/',['group-browser.html','text/html; charset=utf-8']],
+  ['/rehearsal/groups/browser-rehearsal.css',['browser-rehearsal.css','text/css; charset=utf-8']],
+  ['/rehearsal/groups/group-browser.mjs',['group-browser.mjs','text/javascript; charset=utf-8']]
  ].map(([route,[file,type]])=>[route,{type,body:readFileSync(new URL('./'+file,import.meta.url))}]));
  let active=0,epoch=-1,attempts=0;
  const send=(res,status,body)=>{
@@ -26,6 +29,9 @@ export function createSyntheticServer(api,{maxConcurrent=8,timeoutMs=5000}={}){
   const release=()=>{if(!released){released=true;active--}};
   res.once('close',release);res.once('finish',release);
   if(req.method==='GET'&&req.url==='/healthz'){send(res,200,{ok:true,mode:'synthetic-api-only'});return}
+  if(req.url==='/rehearsal/groups'&&['GET','HEAD'].includes(req.method)){
+   res.writeHead(308,{'location':'/rehearsal/groups/','cache-control':'no-store','connection':'close'});res.end();return;
+  }
   if(req.url==='/rehearsal'&&['GET','HEAD'].includes(req.method)){
    res.writeHead(308,{'location':'/rehearsal/','cache-control':'no-store','connection':'close'});res.end();return;
   }

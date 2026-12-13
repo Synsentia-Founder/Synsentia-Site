@@ -4,7 +4,7 @@ import {existsSync,statSync,readFileSync,copyFileSync,constants,chmodSync} from 
 import {createHash} from 'node:crypto';
 const digest=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
 export function inspectSnapshot(path,{profile='legacy'}={}){
- if(!['legacy','session','session-rolling'].includes(profile))throw Error('invalid snapshot profile');
+ if(!['legacy','session','session-rolling','group'].includes(profile))throw Error('invalid snapshot profile');
  if(!existsSync(path)||!statSync(path).isFile())throw Error('missing snapshot');
  const db=new DatabaseSync(path,{readOnly:true});
  try{
@@ -14,7 +14,7 @@ export function inspectSnapshot(path,{profile='legacy'}={}){
  const tables=new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table'").all().map(r=>r.name));
  if(required.some(t=>!tables.has(t))&&profile==='legacy'&&!tables.has('session_enrollments'))throw Error('incomplete service schema');
  const sessionTables=['session_clock','session_enrollments','session_principal_attempts','session_attempt_state','session_attempt_sources','session_withdrawal_state','session_withdrawal_sources'];
- if(profile==='session'||profile==='session-rolling'||sessionTables.some(t=>tables.has(t))){
+ if(profile!=='group'&&(profile==='session'||profile==='session-rolling'||sessionTables.some(t=>tables.has(t)))){
   if([...['topics','submissions','receipts','replay_keys','outbox'],...sessionTables].some(t=>!tables.has(t)))throw Error('incomplete session schema');
   if(db.prepare('SELECT count(*) n FROM session_principal_attempts WHERE epoch<0 OR n<=0').get().n)throw Error('invalid principal budget');
   const clock=db.prepare('SELECT last FROM session_clock WHERE id=1').get();
@@ -24,6 +24,16 @@ export function inspectSnapshot(path,{profile='legacy'}={}){
    const s=db.prepare('SELECT epoch,last_ms,total FROM '+name+'_state WHERE singleton=1').get(),total=db.prepare('SELECT COALESCE(sum(n),0) n FROM '+name+'_sources').get().n;
    if(!s||s.total!==total||s.total<0||s.last_ms< -1||s.epoch< -1||db.prepare('SELECT count(*) n FROM '+name+'_sources WHERE n<=0').get().n)throw Error('invalid session budget');
   }
+ }
+ if(profile==='group'){
+ const needed=['chat_clock','chat_rooms','chat_members','chat_invites','chat_messages','chat_transfer','chat_redactions','chat_closed','chat_appeals','chat_expired','session_clock','session_enrollments','session_principal_attempts'];
+ if(needed.some(t=>!tables.has(t)))throw Error('incomplete group schema');
+ const c=db.prepare('SELECT t FROM chat_clock WHERE singleton=1').get(),s=db.prepare('SELECT last FROM session_clock WHERE id=1').get();
+ if(!c||!s||![c.t,s.last].every(v=>Number.isSafeInteger(v)&&v>=0))throw Error('invalid group clock');
+ if(db.prepare('SELECT count(*) n FROM chat_rooms r WHERE NOT EXISTS(SELECT 1 FROM chat_closed c WHERE c.room=r.id) AND NOT EXISTS(SELECT 1 FROM chat_members m WHERE m.room=r.id AND m.principal=r.owner)').get().n)throw Error('owner missing');
+ for(const table of ['chat_members','chat_invites','chat_transfer'])if(db.prepare('SELECT count(*) n FROM '+table+' x JOIN chat_closed c ON c.room=x.room').get().n)throw Error('closed room access');
+ if(db.prepare("SELECT count(*) n FROM chat_messages m WHERE m.body<>'' AND (EXISTS(SELECT 1 FROM chat_redactions x WHERE x.message=m.id) OR EXISTS(SELECT 1 FROM chat_expired x WHERE x.message=m.id))").get().n)throw Error('redacted body present');
+ if(db.prepare('SELECT count(*) n FROM session_enrollments WHERE expires<=issued OR issued<0 OR issued>? OR (revoked IS NOT NULL AND (revoked<issued OR revoked>?))').get(s.last,s.last).n)throw Error('invalid session timestamps');
  }
  const rollingNames=['session_ingress','session_withdrawal_ingress'];
  const rollingTables=rollingNames.flatMap(n=>[n+'_config',n+'_events']);
@@ -56,18 +66,19 @@ export function stageRestore(source,destination,expectedHash,options={}){
 // Operator-only staging for eventual recovery. Never start a listener on an
 // ordinary exact-copy restore. This creates a separate candidate and invalidates
 // every recovered session, including those revoked after the snapshot was taken.
-export function stageSessionRecovery(source,destination,expectedHash,{clock=Date.now}={}){
- stageRestore(source,destination,expectedHash,{profile:'session'});
+export function stageSessionRecovery(source,destination,expectedHash,{clock=Date.now,profile='session'}={}){
+ if(!['session','group'].includes(profile))throw Error('invalid recovery profile');
+ stageRestore(source,destination,expectedHash,{profile});
  const db=new DatabaseSync(destination);let revoked;
  try{
   db.exec('BEGIN IMMEDIATE');
   try{
    const last=db.prepare('SELECT last FROM session_clock WHERE id=1').get().last,t=clock();
-   if(!Number.isSafeInteger(t)||t<last||t<0)throw Error('invalid recovery clock');
+   if(!Number.isSafeInteger(t)||t<last||t<0||(profile==='group'&&t<db.prepare('SELECT t FROM chat_clock WHERE singleton=1').get().t))throw Error('invalid recovery clock');
    revoked=db.prepare('UPDATE session_enrollments SET revoked=? WHERE revoked IS NULL').run(t).changes;
    db.prepare('UPDATE session_clock SET last=? WHERE id=1').run(t);
    db.exec('COMMIT');
   }catch(e){db.exec('ROLLBACK');throw e}
  }finally{db.close()}
- return {sourceSha256:expectedHash,recovered:inspectSnapshot(destination,{profile:'session'}),revoked,requiresReconciliation:true,readyForLive:false};
+ return {sourceSha256:expectedHash,recovered:inspectSnapshot(destination,{profile}),revoked,requiresReconciliation:true,readyForLive:false};
 }

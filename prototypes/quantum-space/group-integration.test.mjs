@@ -2,12 +2,16 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {generateKeyPairSync,createHash} from 'node:crypto';
 import {openGroupMessagingRehearsal} from './group-messaging-rehearsal.mjs';
+import {openGroupSession} from './group-session.mjs';
 import {openChatGroups} from './chat-groups.mjs';
 import {appendEvidence} from './group-evidence.mjs';
 import {preserveWitnessReceipt,readWitnessReceipt} from './group-witness.mjs';
 const dir=mkdtempSync(join(tmpdir(),'qs-next-'));let n=0;
 const check=(name,fn)=>{fn();n++;console.log('PASS '+name)};
 try{
+ const fencePath=join(dir,'fence'),old=openGroupSession(fencePath,{clock:()=>100000}),journalOptions={stream:'fence-test',writerKey:generateKeyPairSync('ed25519').privateKey};
+ const upgraded=openGroupSession(fencePath,{clock:()=>100000,journalOptions});
+ try{check('preexisting unjournaled connection fenced before registry writes',()=>{assert.throws(()=>old.admin.revoke('0'.repeat(64)),/journal configuration required/);assert.throws(()=>old.admin.expireContent(),/journal configuration required/);assert.equal(upgraded.admin.journalEvents().length,0)})}finally{old.close();upgraded.close()}
  const a=openGroupMessagingRehearsal(join(dir,'synthetic'),{clock:()=>100000});
  try{
  const alice='fictional-alice',bob='fictional-bob',eve='fictional-eve',r=a.act(alice,'create',['Example']).room;

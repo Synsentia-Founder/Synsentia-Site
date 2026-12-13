@@ -10,6 +10,8 @@ if(typeof document!=='undefined'){
  const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
  const btn=(parent,text,action)=>{const b=add(parent,'button',text);b.type='button';b.addEventListener('click',action)};
  function render(){const s=model.state();$('invites').replaceChildren();$('groups').replaceChildren();$('messages').replaceChildren();$('preview').replaceChildren();$('composer').reset();
+ if(!s.invites.length)add($('invites'),'p','No remaining invitations.');
+ if(!s.groups.length)add($('groups'),'p','No joined groups.');
  for(const i of s.invites){const p=add($('invites'),'article',i.title);btn(p,'Accept',()=>{model.accept(i.id);render()});btn(p,'Decline',()=>{model.decline(i.id);render()})}
  for(const g of s.groups)btn($('groups'),g.title,()=>{model.select(g.id);render()});
  $('room-title').textContent=s.title??'Choose a group';$('composer').hidden=!s.selected;$('leave').hidden=!s.selected;

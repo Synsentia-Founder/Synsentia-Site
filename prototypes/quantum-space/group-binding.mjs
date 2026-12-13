@@ -1,5 +1,5 @@
 // Shared browser/server canonical operation encoding; no credentials or environment dependencies.
-const operations=Object.freeze({create:1,invite:2,invitations:0,accept:1,decline:1,remove:2,leave:1,rooms:0,post:3,read:3,offerTransfer:2,transferOffers:0,acceptTransfer:1,cancelTransfer:1,declineTransfer:1,withdraw:2,moderate:3,closeRoom:2,appeal:3,ownAppeals:0});
+const operations=Object.freeze({create:1,invite:2,invitations:0,accept:1,decline:1,remove:2,leave:1,rooms:0,post:3,read:3,offerTransfer:2,transferOffers:0,acceptTransfer:1,cancelTransfer:1,declineTransfer:1,withdraw:2,moderate:3,closeRoom:2,appeal:3,ownAppeals:0,activity:0});
 export function encodeGroupOperation(op,args){
  if(typeof op!=='string'||!Object.hasOwn(operations,op)||!Array.isArray(args)||args.length!==operations[op])throw Error('invalid operation');
  const normalized=args.map((v,i)=>{

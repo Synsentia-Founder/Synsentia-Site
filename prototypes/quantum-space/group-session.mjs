@@ -23,7 +23,8 @@ export function groupBinding(op,args){
 export function openGroupSession(path,{clock=Date.now,sessionOptions={},ttlMs=60000,journalOptions=null}={}){
  if(!Number.isSafeInteger(ttlMs)||ttlMs<1||ttlMs>120000)throw Error('invalid ttl');
  const db=new DatabaseSync(path);let store,registry,journal;
- try{if(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name='group_recovery_gate'").get())throw Error('group recovery quarantined');store=createChatGroupStore(db,{clock,inTransaction:true});registry=createSessionRegistry(db,{...sessionOptions,clock});if(journalOptions)journal=createGroupJournal(db,journalOptions);else if(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name='group_journal_config'").get())throw Error('journal configuration required')}catch(e){db.close();throw e}
+ try{if(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name='group_recovery_gate'").get())throw Error('group recovery quarantined');store=createChatGroupStore(db,{clock,inTransaction:true});if(journalOptions)journal=createGroupJournal(db,journalOptions);else fence();registry=createSessionRegistry(db,{...sessionOptions,clock,beforeTransaction:fence,onTransaction:()=>{if(journal)journal.capture('session',db.prepare('SELECT last FROM session_clock WHERE id=1').get().last)}})}catch(e){db.close();throw e}
+ function fence(){if(!journal&&db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name='group_journal_config'").get())throw Error('journal configuration required');if(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name='group_recovery_gate'").get())throw Error('group recovery quarantined')}
  const audience='synsentia-group',scope='chat',pending=new Map(),deny=()=>({ok:false,code:'unavailable'});
  const credentials=(id,token)=>({id,token,audience,scope});
  function challenge({id,token,binding}={}){
@@ -49,5 +50,5 @@ export function openGroupSession(path,{clock=Date.now,sessionOptions={},ttlMs=60
    return result;
   });
  }
- return Object.freeze({public:Object.freeze({challenge,execute}),admin:Object.freeze({journalEvents:()=>journal?.events()??[],enroll:options=>registry.enroll({...options,audience,scope}),revoke:registry.revoke,expireContent:()=>{db.exec('BEGIN IMMEDIATE');try{const r=store.expireContent();if(journal)journal.capture('expiry',db.prepare('SELECT t FROM chat_clock WHERE singleton=1').get().t);db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}),close:()=>{pending.clear();db.close()}});
+ return Object.freeze({public:Object.freeze({challenge,execute}),admin:Object.freeze({journalEvents:()=>journal?.events()??[],enroll:options=>registry.enroll({...options,audience,scope}),revoke:registry.revoke,expireContent:()=>{db.exec('BEGIN IMMEDIATE');try{fence();const r=store.expireContent();if(journal)journal.capture('expiry',db.prepare('SELECT t FROM chat_clock WHERE singleton=1').get().t);db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}),close:()=>{pending.clear();db.close()}});
 }

@@ -17,8 +17,6 @@ try{
  check('group snapshot and encryption',()=>{snapshot(src,snap,{profile:'group'});receipt=encryptSessionSnapshot(snap,enc,key,{profile:'group'});assert.equal(receipt.algorithm,'AES-256-GCM')});
  check('wrong key rejected',()=>assert.throws(()=>recoverEncryptedSession(enc,rest,randomBytes(32),receipt.ciphertextSha256,{scratchParent:dir,clock:()=>t,profile:'group'})));
  check('recovery stages and invalidates sessions',()=>{const r=recoverEncryptedSession(enc,rest,key,receipt.ciphertextSha256,{scratchParent:dir,clock:()=>t,profile:'group'});assert.equal(r.revoked,2);assert.equal(r.readyForLive,false);assert.equal(r.requiresReconciliation,true)});
- b=openGroupSession(rest,opts);
- check('old credentials rejected',()=>assert(!b.public.challenge({id:alice.id,token:alice.token,binding:groupBinding('rooms',[])}).ok));
- check('synthetic reconciliation rehearsal preserves access restrictions',()=>{const fresh=credential(b,'alice'),outsider=credential(b,'eve');assert.equal(call(b,fresh,'read',[room,null,50]).items[0].body,'synthetic secret');assert(!call(b,outsider,'read',[room,null,50]).ok)});
+ check('recovered database refuses session startup',()=>assert.throws(()=>openGroupSession(rest,opts),/quarantined/));
  console.log(n+' group backup checks passed');
 }finally{a?.close();b?.close();key.fill(0);rmSync(dir,{recursive:true,force:true})}

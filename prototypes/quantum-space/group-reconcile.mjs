@@ -3,9 +3,12 @@
 // Compare exact source digests; a hash alone does not establish freshness or provenance.
 import {DatabaseSync} from 'node:sqlite';
 import {inspectSnapshot} from './backup-restore.mjs';
-import {realpathSync} from 'node:fs';
+import {realpathSync,statSync,unlinkSync} from 'node:fs';
+import {verifyEvidence} from './group-evidence.mjs';
+import {stageEvidenceCopy} from './group-evidence-copy.mjs';
 export function reconcileGroupRecovery(candidate,reference,{expectedCandidateHash,expectedReferenceHash}={}){
- if(realpathSync(candidate)===realpathSync(reference))throw Error('independent reference required');
+ const a=statSync(candidate),b=statSync(reference);
+ if(realpathSync(candidate)===realpathSync(reference)||(a.dev===b.dev&&a.ino===b.ino))throw Error('independent reference required');
  if(inspectSnapshot(candidate,{profile:'group'}).sha256!==expectedCandidateHash||inspectSnapshot(reference,{profile:'group'}).sha256!==expectedReferenceHash)throw Error('snapshot mismatch');
  const db=new DatabaseSync(candidate);let attached=false;
  try{
@@ -42,7 +45,18 @@ export function reconcileGroupRecovery(candidate,reference,{expectedCandidateHas
    db.exec("UPDATE main.chat_appeals SET statement=''; UPDATE main.chat_redactions SET reason=NULL;");
    db.prepare('UPDATE main.chat_clock SET t=? WHERE singleton=1').run(current);
    db.exec('COMMIT');
-   return {affectedRooms:affected.length,suppressedMessages:suppressed.length,quarantined:true,readyForLive:false,requiresIndependentReview:true};
+   return {affectedRooms:affected.length,suppressedMessages:suppressed.length,quarantined:true,readyForLive:false,requiresIndependentReview:true,evidenceAuthenticated:false};
   }catch(e){db.exec('ROLLBACK');throw e}
  }finally{if(attached)db.exec('DETACH DATABASE evidence');db.close()}
+}
+
+// Separate stricter research entry point; never a release mechanism.
+export function reconcileWitnessedGroupRecovery(candidate,reference,{privateDir,evidence,expectedCandidateHash,expectedReferenceHash}={}){
+ const attestation=verifyEvidence({...evidence,referenceHash:expectedReferenceHash});
+ const staged=stageEvidenceCopy(reference,privateDir,expectedReferenceHash,{differentFrom:candidate});
+ try{
+  const result=reconcileGroupRecovery(candidate,staged.path,{expectedCandidateHash,expectedReferenceHash});
+  if(inspectSnapshot(staged.path,{profile:'group'}).sha256!==expectedReferenceHash)throw Error('staged evidence changed');
+  return {...result,evidenceAuthenticated:true,requiresCaptureAudit:attestation.requiresCaptureAudit};
+ }finally{unlinkSync(staged.path)}
 }

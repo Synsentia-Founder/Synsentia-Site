@@ -3,7 +3,8 @@ import {generateKeyPairSync,randomBytes,createHash,sign} from 'node:crypto';
 import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {openGroupSession,groupBinding} from './group-session.mjs';
 const dir=mkdtempSync(join(tmpdir(),'qs-group-auth-')),path=join(dir,'db.sqlite');let t=1000000,n=0;
-const open=()=>openGroupSession(path,{clock:()=>t,sessionOptions:{principalLimit:1000,maxLifetimeMs:10000}});
+const journalOptions={stream:'synthetic-test',writerKey:generateKeyPairSync('ed25519').privateKey};
+const open=()=>openGroupSession(path,{clock:()=>t,journalOptions,sessionOptions:{principalLimit:1000,maxLifetimeMs:10000}});
 let a=open(),b=open();
 const create=p=>{const k=generateKeyPairSync('ed25519'),token=randomBytes(32).toString('hex');const e=a.admin.enroll({principal:p,pem:k.publicKey.export({type:'spki',format:'pem'}),digest:createHash('sha256').update(token).digest('hex'),lifetimeMs:10000});assert(e.ok);return {...e,token,key:k.privateKey}};
 const request=(api,e,op,args)=>{const c=api.public.challenge({id:e.id,token:e.token,binding:groupBinding(op,args)});assert(c.ok);return {id:e.id,token:e.token,nonce:c.nonce,signature:sign(null,Buffer.from(c.message),e.key).toString('base64'),op,args}};
@@ -23,5 +24,6 @@ try{
  check('session revoked after challenge across connections',()=>{const q=request(b,bob,'rooms',[]);assert(a.admin.revoke(bob.id));assert(!b.public.execute(q).ok)});
  check('restart invalidates outstanding nonce',()=>{const q=request(a,alice,'rooms',[]);a.close();a=open();assert(!a.public.execute(q).ok);assert.deepEqual(call(a,alice,'rooms',[]).map(v=>v.id),[r])});
  check('expiry at execution denied',()=>{const q=request(a,alice,'rooms',[]);t+=10000;assert(!a.public.execute(q).ok)});
+ check('journal persists across connections and restart; no private text',()=>{const events=a.admin.journalEvents();assert.deepEqual(events,b.admin.journalEvents());assert.deepEqual(events.map(e=>e.kind),['membership','membership','invitation','membership','policy','membership']);assert(!JSON.stringify(events).includes('hello'));assert.throws(()=>openGroupSession(path,{clock:()=>t}),/journal configuration required/)});
  console.log(n+' signed group checks passed');
 }finally{a.close();b.close();rmSync(dir,{recursive:true,force:true})}

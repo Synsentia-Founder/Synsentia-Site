@@ -16,11 +16,11 @@ export function createGroupNoticePoller(act){
     for(const room of rooms){
      const previous=knownMessages.get(room.id),seen=new Set(previous??[]);let cursor=null,pages=0;
      do{
-      const result=await act('read',[room.id,cursor,100]);if(!result?.ok||!Array.isArray(result.items))break;
+      const result=await act('read',[room.id,cursor,100]);if(!result?.ok||!Array.isArray(result.items))throw Error();
       for(const m of result.items){if(previous&&!seen.has(m.id)&&typeof m.body==='string')newMessages=true;seen.add(m.id)}
       cursor=result.next;pages++;
      }while(cursor&&pages<10);
-     if(!cursor)nextMessages.set(room.id,seen);
+     if(cursor)throw Error('poll budget exceeded');nextMessages.set(room.id,seen);
     }
     if(!enabled||g!==generation)return {ok:false,code:'unavailable'};
     const newInvitations=[...nextInvites].some(i=>!knownInvites.has(i));

@@ -3,7 +3,7 @@
 import {createPublicKey,createHash,timingSafeEqual,randomBytes} from 'node:crypto';
 const label=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
 const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
-export function createSessionRegistry(db,{clock=Date.now,maxLifetimeMs=3600000,maxActive=2,maxDaily=8,maxRecords=10000,principalLimit=24,principalWindowMs=60000}={}){
+export function createSessionRegistry(db,{clock=Date.now,maxLifetimeMs=3600000,maxActive=2,maxDaily=8,maxRecords=10000,principalLimit=24,principalWindowMs=60000,beforeTransaction=null,onTransaction=null}={}){
  if(![maxLifetimeMs,maxActive,maxDaily,maxRecords,principalLimit,principalWindowMs].every(v=>Number.isSafeInteger(v)&&v>0))throw Error('invalid limits');
  db.exec(`CREATE TABLE IF NOT EXISTS session_clock(id INTEGER PRIMARY KEY CHECK(id=1),last INTEGER NOT NULL);
  INSERT OR IGNORE INTO session_clock VALUES(1,0);
@@ -14,7 +14,7 @@ export function createSessionRegistry(db,{clock=Date.now,maxLifetimeMs=3600000,m
  revoked INTEGER CHECK(revoked IS NULL OR revoked>=issued));
  CREATE TABLE IF NOT EXISTS session_principal_attempts(principal TEXT PRIMARY KEY,epoch INTEGER NOT NULL,n INTEGER NOT NULL);
  CREATE INDEX IF NOT EXISTS session_principal_time ON session_enrollments(principal,issued);`);
- const tx=fn=>{db.exec('BEGIN IMMEDIATE');try{const result=fn();if(result&&typeof result.then==='function')throw Error('synchronous callback required');db.exec('COMMIT');return result}catch(e){db.exec('ROLLBACK');throw e}};
+ const tx=fn=>{db.exec('BEGIN IMMEDIATE');try{beforeTransaction?.();const result=fn();onTransaction?.(result);if(result&&typeof result.then==='function')throw Error('synchronous callback required');db.exec('COMMIT');return result}catch(e){db.exec('ROLLBACK');throw e}};
  const now=()=>{const t=clock(),last=db.prepare('SELECT last FROM session_clock WHERE id=1').get().last;if(!Number.isSafeInteger(t)||t<last||t<0||!Number.isSafeInteger(t+maxLifetimeMs))throw Error('invalid clock');db.prepare('UPDATE session_clock SET last=? WHERE id=1').run(t);return t};
  const failure=code=>({ok:false,code});
  const lookup=(id,audience,scope,t)=>db.prepare('SELECT * FROM session_enrollments WHERE id=? AND audience=? AND scope=? AND revoked IS NULL AND expires>?').get(id,audience,scope,t);

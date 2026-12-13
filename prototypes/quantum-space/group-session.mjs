@@ -5,7 +5,7 @@ import {createHash,randomBytes,verify} from 'node:crypto';
 import {createSessionRegistry} from './session-registry.mjs';
 import {createChatGroupStore} from './chat-groups.mjs';
 const hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
-const operations=Object.freeze({create:1,invite:2,invitations:0,accept:1,decline:1,remove:2,leave:1,rooms:0,post:3,read:3,offerTransfer:2,transferOffers:0,acceptTransfer:1,cancelTransfer:1,declineTransfer:1,withdraw:2,moderate:3});
+const operations=Object.freeze({create:1,invite:2,invitations:0,accept:1,decline:1,remove:2,leave:1,rooms:0,post:3,read:3,offerTransfer:2,transferOffers:0,acceptTransfer:1,cancelTransfer:1,declineTransfer:1,withdraw:2,moderate:3,closeRoom:2,appeal:3,ownAppeals:0});
 const valid=(op,args)=>typeof op==='string'&&Object.hasOwn(operations,op)&&Array.isArray(args)&&args.length===operations[op];
 export function groupBinding(op,args){
  if(!valid(op,args))throw Error('invalid operation');
@@ -45,5 +45,5 @@ export function openGroupSession(path,{clock=Date.now,sessionOptions={},ttlMs=60
    return store[op](identity.principal,...args);
   });
  }
- return Object.freeze({public:Object.freeze({challenge,execute}),admin:Object.freeze({enroll:options=>registry.enroll({...options,audience,scope}),revoke:registry.revoke}),close:()=>{pending.clear();db.close()}});
+ return Object.freeze({public:Object.freeze({challenge,execute}),admin:Object.freeze({enroll:options=>registry.enroll({...options,audience,scope}),revoke:registry.revoke,expireContent:()=>{db.exec('BEGIN IMMEDIATE');try{const r=store.expireContent();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}),close:()=>{pending.clear();db.close()}});
 }

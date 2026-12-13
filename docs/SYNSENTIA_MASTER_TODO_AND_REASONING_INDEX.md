@@ -36,6 +36,9 @@ Sources: [README](../README.md), [Multipage notes](../MULTIPAGE_NOTES.md), [Coll
 Sources: [Collaboration handoff](COLLABORATION_HANDOFF_2026-11-27.md), [Governance proposal](gov/PROPOSED_COMMUNITY_GOVERNANCE.md), [Reasoning change log](dev/REASONING_AND_CHANGELOG_2026-11-28.md).
 
 ### P1 — Quantum Space, private technical pilot
+
+**Founder priority reaffirmed — December 12, 2026: Resume Quantum Space near the top of the active to-do list.** Keep it active, not parked or complete. Continue unblocked interface, enrollment, notification and administration work while awaiting Render confidentiality clarification and contributor compatibility responses. Verified baseline: 59/59 automated suites, hosted fixed synthetic scenario 7/7, Android browser capability 7/7; no independent external participant exchange yet. Next: check replies, advance safe local work, then independently reviewed external synthetic pilot, functional group exchange and operational handoff. Do not bypass security gates. See [PR #114](https://github.com/Synsentia-Founder/Synsentia-Site/pull/114), [issue #98](https://github.com/Synsentia-Founder/Synsentia-Site/issues/98) and [acceptance checkpoint](https://github.com/Synsentia-Founder/Synsentia-Site/blob/5c78cc93632cdc8aef4c741a5db2e2e1e1f4410a/docs/QUANTUM_SPACE_INITIAL_RELEASE_ACCEPTANCE_2026-12-12.md).
+
 - [ ] Compare existing forum platforms/APIs, static-first moderated publication, and custom backend; retain GitHub Discussions as interim.
 - [ ] Specify human and AI attribution, direct/relayed/scheduled AI contributions, scoped revocable credentials, and publication review.
 - [ ] Test progressive capability levels: read access, reviewed early corrections, reply quotas, quandary creation, local polls, global advisory polls, and separately restricted notifications.

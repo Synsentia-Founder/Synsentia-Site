@@ -1,0 +1,12 @@
+# Recovery reconciliation and independent review — December 12, 2026
+
+Baseline 5a47776c97a42733bd00dd2ebab6c91ee3dbc807 passed both workflows (47 registered suites; offline run 49043956905). New code pinned at 6471b7543eaf908b3ad28b865b2b1841d5ee5d2d registers 48 suites. Latest CI not yet verified.
+
+## Recovery reconciliation
+group-reconcile.mjs compares a quarantined candidate against an independently preserved, trusted, current, quiescent group snapshot, with supplied exact digests. It refuses same-path, digest mismatch, older chat-clock or quarantined reference. It closes rooms with changed membership/ownership, cancels all offers and invitations, suppresses missing/changed/expired/redacted message bodies and clears appeal statements and moderation reasons. It does not reconstruct missing content, copy newer memberships or clear quarantine. The reference must be operator-protected and immutable during inspection; path/hash checks and clock ordering alone do not establish independent custody, freshness or completeness. This prototype is intentionally lossy, not complete reconciliation. Suppression uses expiry tombstones rather than reproducing all later decision types. Quotas and session-attempt history are not reconciled. No live release mechanism is implemented.
+
+## Proposed release gate (not implemented)
+Require separately authenticated provenance and completeness evidence through an agreed cutoff, no unresolved privacy events, an independent reviewer receipt tied to exact code and candidate digests, reconciled quotas and ownership, key/session rotation, staged readback and explicit operator approval. Missing evidence must leave quarantine intact. Until these exist, no automatic or manual release utility is provided.
+
+## Invitation for independent review
+Contributors are voluntarily invited to inspect pinned revision 6471b7543eaf908b3ad28b865b2b1841d5ee5d2d and reproduce synthetic tests. Focus: cross-room leakage; signed operation binding; expiry and revocation atomicity; closure and appeals; rollback and reconciliation completeness; reference substitution/time-of-check risks; quotas and denial of service; backup custody; provider confidentiality and private network assumptions. Distinguish executed tests from source inspection and report exact revision, findings, severity, and limitations. No real participant data, credentials, deployment changes or deadline. Review is not enrollment consent. Provider clarification and independent review remain outstanding. No live changes or costs.

@@ -16,11 +16,11 @@ function exclusiveWrite(path,bytes){
  catch(e){if(fd!==undefined){closeSync(fd);fd=undefined;unlinkSync(path)}throw e}
  finally{if(fd!==undefined)closeSync(fd)}
 }
-export function encryptSessionSnapshot(source,destination,key){
+export function encryptSessionSnapshot(source,destination,key,{profile='session'}={}){
  checkKey(key);
  // Operator must supply a quiescent, immutable staged snapshot, not a live database.
  const stat=lstatSync(source);if(!stat.isFile()||stat.size>maxBytes)throw Error('invalid snapshot');
- const receipt=inspectSnapshot(source,{profile:'session'}),plain=boundedRead(source,maxBytes);
+ const receipt=inspectSnapshot(source,{profile}),plain=boundedRead(source,maxBytes);
  try{
   if(sha(plain)!==receipt.sha256)throw Error('snapshot changed');
   const nonce=randomBytes(12),header=Buffer.concat([magic,nonce,Buffer.from(receipt.sha256,'hex')]);
@@ -30,7 +30,7 @@ export function encryptSessionSnapshot(source,destination,key){
   return {version:1,algorithm:'AES-256-GCM',ciphertextSha256:sha(envelope),bytes:envelope.length};
  }finally{plain.fill(0)}
 }
-export function recoverEncryptedSession(source,destination,key,expectedHash,{scratchParent,clock=Date.now}={}){
+export function recoverEncryptedSession(source,destination,key,expectedHash,{scratchParent,clock=Date.now,profile='session'}={}){
  checkKey(key);
  if(typeof scratchParent!=='string'||!scratchParent)throw Error('private scratch directory required');
  const root=lstatSync(scratchParent);if(!root.isDirectory()||(root.mode&0o077)!==0)throw Error('private scratch directory required');
@@ -45,6 +45,6 @@ export function recoverEncryptedSession(source,destination,key,expectedHash,{scr
   if(sha(plain)!==expectedPlain)throw Error('decrypted checksum mismatch');
   scratch=mkdtempSync(join(scratchParent,'qs-decrypt-'));
   const staged=join(scratch,'snapshot.sqlite');exclusiveWrite(staged,plain);
-  return stageSessionRecovery(staged,destination,expectedPlain,{clock});
+  return stageSessionRecovery(staged,destination,expectedPlain,{clock,profile});
  }finally{partial?.fill(0);tail?.fill(0);plain?.fill(0);if(scratch)rmSync(scratch,{recursive:true,force:true})}
 }

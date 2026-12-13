@@ -10,6 +10,7 @@ import {selectSyntheticRegistration} from './synthetic-registration.mjs';
 export function createSyntheticServer(api,{maxConcurrent=8,timeoutMs=5000,demoClock=Date.now}={}){
  if(![maxConcurrent,timeoutMs].every(n=>Number.isSafeInteger(n)&&n>0))throw Error('invalid limits');
  const assets=new Map([
+  ...[['','group-capability.html','text/html'],['group-capability.css','group-capability.css','text/css'],['group-capability.mjs','group-capability.mjs','text/javascript'],['group-kitty-doorbell.mjs','group-kitty-doorbell.mjs','text/javascript'],['browser-rehearsal.css','browser-rehearsal.css','text/css']].map(([route,file,type])=>['/rehearsal/capability/'+route,[file,type+'; charset=utf-8']]),
   ['/rehearsal/', ['browser-rehearsal.html','text/html; charset=utf-8']],
   ['/rehearsal/browser-rehearsal.css',['browser-rehearsal.css','text/css; charset=utf-8']],
   ['/rehearsal/browser-rehearsal.mjs',['browser-rehearsal.mjs','text/javascript; charset=utf-8']],

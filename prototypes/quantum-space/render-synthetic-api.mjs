@@ -1,4 +1,5 @@
 // Hosted synthetic-only transport. TLS termination must be provided by the hosting platform.
+import {runFixedGroupDemo} from './group-fixed-demo.mjs';
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {TextDecoder} from 'node:util';
@@ -16,7 +17,7 @@ export function createSyntheticServer(api,{maxConcurrent=8,timeoutMs=5000}={}){
   ['/rehearsal/groups/browser-rehearsal.css',['browser-rehearsal.css','text/css; charset=utf-8']],
   ['/rehearsal/groups/group-browser.mjs',['group-browser.mjs','text/javascript; charset=utf-8']]
  ].map(([route,[file,type]])=>[route,{type,body:readFileSync(new URL('./'+file,import.meta.url))}]));
- let active=0,epoch=-1,attempts=0;
+ let active=0,epoch=-1,attempts=0,demoEpoch=-1,demoAttempts=0;
  const send=(res,status,body)=>{
   if(res.destroyed||res.writableEnded)return;
   const payload=JSON.stringify(body);
@@ -28,6 +29,11 @@ export function createSyntheticServer(api,{maxConcurrent=8,timeoutMs=5000}={}){
   active++;let released=false;
   const release=()=>{if(!released){released=true;active--}};
   res.once('close',release);res.once('finish',release);
+  if(req.url==='/rehearsal/group-demo'){
+   if(req.method!=='GET'||req.headers['content-length']!==undefined||req.headers['transfer-encoding']!==undefined||req.headers.authorization!==undefined){send(res,400,{code:'fixed-demo-only'});return}
+   const minute=Math.floor(Date.now()/60000);if(minute<demoEpoch){send(res,503,{code:'clock-unavailable'});return}if(minute!==demoEpoch){demoEpoch=minute;demoAttempts=0}if(demoAttempts>=6){send(res,429,{code:'demo-budget'});return}demoAttempts++;
+   try{const result=runFixedGroupDemo();send(res,result.ok?200:500,result)}catch{send(res,500,{code:'demo-unavailable'})}return;
+  }
   if(req.method==='GET'&&req.url==='/healthz'){send(res,200,{ok:true,mode:'synthetic-api-only'});return}
   if(req.url==='/rehearsal/groups'&&['GET','HEAD'].includes(req.method)){
    res.writeHead(308,{'location':'/rehearsal/groups/','cache-control':'no-store','connection':'close'});res.end();return;

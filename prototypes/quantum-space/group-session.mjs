@@ -21,7 +21,7 @@ export function groupBinding(op,args){
 export function openGroupSession(path,{clock=Date.now,sessionOptions={},ttlMs=60000}={}){
  if(!Number.isSafeInteger(ttlMs)||ttlMs<1||ttlMs>120000)throw Error('invalid ttl');
  const db=new DatabaseSync(path);let store,registry;
- try{store=createChatGroupStore(db,{clock,inTransaction:true});registry=createSessionRegistry(db,{...sessionOptions,clock})}catch(e){db.close();throw e}
+ try{if(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name='group_recovery_gate'").get())throw Error('group recovery quarantined');store=createChatGroupStore(db,{clock,inTransaction:true});registry=createSessionRegistry(db,{...sessionOptions,clock})}catch(e){db.close();throw e}
  const audience='synsentia-group',scope='chat',pending=new Map(),deny=()=>({ok:false,code:'unavailable'});
  const credentials=(id,token)=>({id,token,audience,scope});
  function challenge({id,token,binding}={}){

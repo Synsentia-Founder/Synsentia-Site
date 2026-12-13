@@ -76,6 +76,9 @@ export function stageSessionRecovery(source,destination,expectedHash,{clock=Date
    const last=db.prepare('SELECT last FROM session_clock WHERE id=1').get().last,t=clock();
    if(!Number.isSafeInteger(t)||t<last||t<0||(profile==='group'&&t<db.prepare('SELECT t FROM chat_clock WHERE singleton=1').get().t))throw Error('invalid recovery clock');
    revoked=db.prepare('UPDATE session_enrollments SET revoked=? WHERE revoked IS NULL').run(t).changes;
+   if(profile==='group'){
+    db.exec('CREATE TABLE IF NOT EXISTS group_recovery_gate(id INTEGER PRIMARY KEY CHECK(id=1),blocked INTEGER NOT NULL CHECK(blocked=1)); INSERT OR IGNORE INTO group_recovery_gate VALUES(1,1);');
+   }
    db.prepare('UPDATE session_clock SET last=? WHERE id=1').run(t);
    db.exec('COMMIT');
   }catch(e){db.exec('ROLLBACK');throw e}

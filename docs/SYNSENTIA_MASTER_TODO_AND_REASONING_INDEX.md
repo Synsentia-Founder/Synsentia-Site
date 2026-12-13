@@ -26,6 +26,8 @@ This is a retrospective reconstruction, not a verbatim transcript. Preserve inde
 Sources: [README](../README.md), [Multipage notes](../MULTIPAGE_NOTES.md), [Collaboration handoff](COLLABORATION_HANDOFF_2026-11-27.md).
 
 ### P1 — Consolidate reasoning and governance
+
+- [ ] **Resume Confluence Realms — four beginner realms (Founder, Dec 12):** [Pinned development checkpoint](https://github.com/Synsentia-Founder/Synsentia-Site/tree/80cf455cbf28518ade495a07e4037e574d19e958/games/confluence-realms). 160 authored rooms (40 each; 30 open + 10 guild-gated), additive combat/pacification, XP/HP, camps, regional clues, four guardians/fragments and Echoes of the First Confluence implemented in source; 231 intended main-engine rooms. Tests written but not executed; finish equipment effects, secret passages/rare encounters, thematic cleansing/freeing language, balance, gate/quest and old-save regression, browser/mobile playthrough, then review and authorized release. See [MUD recovery register](../games/confluence-realms/RECOVERY-REGISTER.md) for details. Resume during spare creative-development time; Quantum Space remains near-top active P1. After this expansion, consider the existing Pac-Man variant improvements.
 - [ ] Maintain this index of separate to-do sources, recording status and ownership without erasing provenance.
 - [ ] Compare seven candidate principles in the collaboration handoff with the eight proposed Living Ethos principles; do not silently merge or ratify.
 - [ ] Evaluate Contextual Reasoning Evolution and record distinctions and objections.

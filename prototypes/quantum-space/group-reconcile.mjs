@@ -6,7 +6,7 @@ import {inspectSnapshot} from './backup-restore.mjs';
 import {realpathSync,statSync,unlinkSync} from 'node:fs';
 import {verifyEvidence} from './group-evidence.mjs';
 import {stageEvidenceCopy} from './group-evidence-copy.mjs';
-export function reconcileGroupRecovery(candidate,reference,{expectedCandidateHash,expectedReferenceHash}={}){
+export function reconcileGroupRecovery(candidate,reference,{expectedCandidateHash,expectedReferenceHash,checkReferenceBeforeCommit=false}={}){
  const a=statSync(candidate),b=statSync(reference);
  if(realpathSync(candidate)===realpathSync(reference)||(a.dev===b.dev&&a.ino===b.ino))throw Error('independent reference required');
  if(inspectSnapshot(candidate,{profile:'group'}).sha256!==expectedCandidateHash||inspectSnapshot(reference,{profile:'group'}).sha256!==expectedReferenceHash)throw Error('snapshot mismatch');
@@ -44,6 +44,7 @@ export function reconcileGroupRecovery(candidate,reference,{expectedCandidateHas
    // Private appeal and moderation text is never restored to a participant-facing service automatically.
    db.exec("UPDATE main.chat_appeals SET statement=''; UPDATE main.chat_redactions SET reason=NULL;");
    db.prepare('UPDATE main.chat_clock SET t=? WHERE singleton=1').run(current);
+   if(checkReferenceBeforeCommit&&inspectSnapshot(reference,{profile:'group'}).sha256!==expectedReferenceHash)throw Error('staged evidence changed before commit');
    db.exec('COMMIT');
    return {affectedRooms:affected.length,suppressedMessages:suppressed.length,quarantined:true,readyForLive:false,requiresIndependentReview:true,evidenceAuthenticated:false};
   }catch(e){db.exec('ROLLBACK');throw e}
@@ -55,7 +56,7 @@ export function reconcileWitnessedGroupRecovery(candidate,reference,{privateDir,
  const attestation=verifyEvidence({...evidence,referenceHash:expectedReferenceHash});
  const staged=stageEvidenceCopy(reference,privateDir,expectedReferenceHash,{differentFrom:candidate});
  try{
-  const result=reconcileGroupRecovery(candidate,staged.path,{expectedCandidateHash,expectedReferenceHash});
+  const result=reconcileGroupRecovery(candidate,staged.path,{expectedCandidateHash,expectedReferenceHash,checkReferenceBeforeCommit:true});
   if(inspectSnapshot(staged.path,{profile:'group'}).sha256!==expectedReferenceHash)throw Error('staged evidence changed');
   return {...result,evidenceAuthenticated:true,requiresCaptureAudit:attestation.requiresCaptureAudit};
  }finally{unlinkSync(staged.path)}

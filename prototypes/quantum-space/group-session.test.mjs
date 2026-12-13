@@ -24,6 +24,6 @@ try{
  check('session revoked after challenge across connections',()=>{const q=request(b,bob,'rooms',[]);assert(a.admin.revoke(bob.id));assert(!b.public.execute(q).ok)});
  check('restart invalidates outstanding nonce',()=>{const q=request(a,alice,'rooms',[]);a.close();a=open();assert(!a.public.execute(q).ok);assert.deepEqual(call(a,alice,'rooms',[]).map(v=>v.id),[r])});
  check('expiry at execution denied',()=>{const q=request(a,alice,'rooms',[]);t+=10000;assert(!a.public.execute(q).ok)});
- check('journal persists across connections and restart; no private text',()=>{const events=a.admin.journalEvents();assert.deepEqual(events,b.admin.journalEvents());assert.deepEqual(events.map(e=>e.kind),['membership','membership','invitation','membership','policy','membership']);assert(!JSON.stringify(events).includes('hello'));assert.throws(()=>openGroupSession(path,{clock:()=>t}),/journal configuration required/)});
+ check('journal persists across connections and restart; no private text',()=>{const events=a.admin.journalEvents();assert.deepEqual(events,b.admin.journalEvents());assert.deepEqual(events.filter(e=>e.kind!=='session').map(e=>e.kind),['membership','membership','invitation','membership','policy','membership']);assert(events.some(e=>e.kind==='session'));assert(!JSON.stringify(events).includes('hello'));assert.throws(()=>openGroupSession(path,{clock:()=>t}),/journal configuration required/)});
  console.log(n+' signed group checks passed');
 }finally{a.close();b.close();rmSync(dir,{recursive:true,force:true})}

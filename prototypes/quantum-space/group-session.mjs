@@ -40,6 +40,8 @@ export function openGroupSession(
   let store, registry, journal;
   let observe = (kind, apply) => apply();
   try {
+    // Serialize startup with writers. Roll back schema initialization on invalid history.
+    db.exec('PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON; BEGIN IMMEDIATE');
     if (
       db
         .prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name='group_recovery_gate'")
@@ -63,7 +65,9 @@ export function openGroupSession(
           );
       },
     });
+    db.exec('COMMIT');
   } catch (e) {
+    // SQLite rolls back an open transaction when closing this handle.
     db.close();
     throw e;
   }

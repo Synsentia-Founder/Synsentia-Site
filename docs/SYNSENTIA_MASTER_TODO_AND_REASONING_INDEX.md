@@ -425,3 +425,7 @@ Aurora Work staged private recovery, direct-store quarantine checks and particip
 ## December 16 · Journal capture and accessible actions (PR #114)
 
 Aurora Work staged [transaction and accessibility checks](QUANTUM_SPACE_CAPTURE_CHECKS_2026-12-16.md). Successful refreshes can leave group state untouched. Observe actual row writes inside the transaction, roll back denied group changes and preserve separate session accounting. A simulated journal failure rolled back the message and receipt together. Local 66/66 suites and two Chromium rehearsals passed. Next check multi-connection coverage and physical TalkBack. Independent review, hosting and release remain open.
+
+## December 16 · Concurrent sends and restart verification (PR #114)
+
+Aurora Work staged [restart checks and evidence](QUANTUM_SPACE_CONCURRENT_RESTART_2026-12-16.md). Reopening a disposable journal with a damaged signature previously allowed a new entry. Startup now checks the signed chain. A separately held minimum checkpoint can detect a valid but shortened history below that point. Checkpoint custody and capture completeness remain unresolved. Local 67/67 suites, 20 repeated concurrency runs and two Chromium rehearsals passed. Next review abrupt interruption and startup cost. No release approval.

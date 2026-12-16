@@ -28,12 +28,20 @@ export function verifyEvidence({events,checkpoint,stream,writerKey,witnessKey,ex
  // Expected count/head/cutoff and witness key MUST be obtained independently, not from the candidate.
  if(!label(stream)||!safe(expectedCount)||expectedCount>100000||!hex(expectedHead)||!safe(requiredCutoff)||!hex(referenceHash)||keyId(writerKey)===keyId(witnessKey))throw Error('invalid trust anchors');
  if(!Array.isArray(events)||events.length!==expectedCount||!checkpoint||checkpoint.stream!==stream||checkpoint.count!==expectedCount||checkpoint.head!==expectedHead||checkpoint.cutoff!==requiredCutoff||checkpoint.referenceHash!==referenceHash||!proof(witnessKey,checkpointBytes(checkpoint),checkpoint.signature))throw Error('checkpoint mismatch');
+ const previous=verifyWriterChain(events,stream,writerKey,requiredCutoff);
+ if(previous!==expectedHead)throw Error('head mismatch');
+ return Object.freeze({verified:true,count:expectedCount,head:previous,cutoff:requiredCutoff,referenceHash,readyForLive:false,requiresCaptureAudit:true});
+}
+
+// Internal consistency only. A valid prefix may be older than the last committed state.
+export function verifyWriterChain(events,stream,writerKey,requiredCutoff=Number.MAX_SAFE_INTEGER){
+ if(!Array.isArray(events)||events.length>100000||!label(stream)||!safe(requiredCutoff))throw Error('invalid event history');
+ const key=publicKey(writerKey);
  let previous=zero,last=0;
  for(let i=0;i<events.length;i++){
   const e=events[i];
-  if(!e||e.stream!==stream||e.seq!==i+1||e.previous!==previous||!kinds.has(e.kind)||!hex(e.commitment)||!safe(e.at)||e.at<last||e.at>requiredCutoff||e.hash!==sha(eventBytes(e))||!proof(writerKey,eventBytes(e),e.signature))throw Error('event chain mismatch');
+  if(!e||e.stream!==stream||e.seq!==i+1||e.previous!==previous||!kinds.has(e.kind)||!hex(e.commitment)||!safe(e.at)||e.at<last||e.at>requiredCutoff||e.hash!==sha(eventBytes(e))||!proof(key,eventBytes(e),e.signature))throw Error('event chain mismatch');
   previous=e.hash;last=e.at;
  }
- if(previous!==expectedHead)throw Error('head mismatch');
- return Object.freeze({verified:true,count:expectedCount,head:previous,cutoff:requiredCutoff,referenceHash,readyForLive:false,requiresCaptureAudit:true});
+ return previous;
 }

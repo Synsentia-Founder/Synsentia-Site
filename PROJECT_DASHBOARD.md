@@ -339,3 +339,7 @@ Aurora Work staged private recovery, direct-store quarantine checks and particip
 ## December 16 · Journal capture and accessible actions (PR #114)
 
 Aurora Work staged [transaction and accessibility checks](docs/QUANTUM_SPACE_CAPTURE_CHECKS_2026-12-16.md). Local 66/66 suites and two Chromium rehearsals passed. Next check multi-connection coverage and physical TalkBack. Independent review, hosting and release remain open.
+
+## December 16 · Concurrent sends and restart verification (PR #114)
+
+Aurora Work staged [restart checks and evidence](docs/QUANTUM_SPACE_CONCURRENT_RESTART_2026-12-16.md). Local 67/67 suites, 20 repeated concurrency runs and two Chromium rehearsals passed. Next review abrupt interruption and startup cost. No release approval.

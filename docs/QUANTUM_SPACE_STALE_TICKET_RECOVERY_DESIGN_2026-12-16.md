@@ -25,3 +25,8 @@ Identify the exact server-side `postOnce` rejection site and existing ticket err
 
 ## Verification and approvals
 This is a design-only review artifact. No runtime tests run; no code, security settings, credentials, permissions, protected contributor areas or production data modified. Implementation should be a separate narrow branch/PR, followed by independent fictional tests and Founder approval before public merge.
+
+## Verified server rejection path (Ax-B source inspection)
+At pinned `f3c3c25`, `prototypes/quantum-space/chat-groups.mjs:399–409` implements `postOnce(p,r,body,consent,ticket)`. It first rejects malformed principal/ticket through `deny()`; within a transaction it compares the principal's current `chat_send_ticket` value against the supplied ticket (lines 402–403) and also returns the same generic `deny()` on mismatch. The normal insert and receipt creation occur only after that check. `overview()` rotates the principal ticket (lines 422–437), and `resolvePost()` also rotates it (410–419). Client `signed()` currently maps generic denials to `unavailable` and `fail()` clears room and notice state.
+
+**Security implication:** changing only the client would be incorrect: it cannot safely distinguish a stale ticket from revocation. Before introducing `ticket-stale`, review how the signed session authenticates principal `p` and whether that explicit result could disclose ticket state to unauthorized callers. Keep malformed principal/ticket and failed authentication generic. No code change made in this checkpoint.

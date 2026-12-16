@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const ctx=vm.createContext({window:null,console,Math:Object.create(Math)});ctx.window=ctx;ctx.Math.random=()=>0;
+for(const name of ['beginner-realms.js','abilities.js','beginner-engine.js','briarveil.js','briarveil-engine.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,name),'utf8'),ctx);
+const A=ctx.RealmAbilities,E=ctx.BeginnerRealms,B=ctx.Briarveil,rooms={courtyard:{exits:{}},guildhall:{exits:{}}};E.install(rooms);B.install(rooms);
+assert.equal(Object.keys(rooms).length,222);
+const seen=new Set(),queue=['briar_01'];while(queue.length){const k=queue.pop();if(k==='courtyard'||seen.has(k))continue;seen.add(k);for(const dest of Object.values(rooms[k].exits)){assert(rooms[dest]);queue.push(dest)}}assert.equal(seen.size,60);
+assert.equal(Object.keys(rooms.briar_25.exits).includes('tower'),false);assert.equal(rooms.briar_27.exits.down,'briar_45');assert.equal(rooms.briar_45.exits.up,'briar_27');assert(!rooms.briar_56.exits.secret);
+const s={room:'courtyard',guilds:['scientists','healers'],items:[],journal:[],marks:100,insight:0};const c=E.state(s);assert(!B.allowed(s,'briar_01',rooms));c.xp=240;assert(B.allowed(s,'briar_01',rooms));
+const out=[];const run=(v,t='')=>B.command(s,rooms,v,t,x=>out.push(x),()=>{});
+const at=n=>{s.room='briar_'+String(n).padStart(2,'0');E.move(s)};
+at(31);run('buy','moonwoven cloak');assert.equal(s.items.length,0);
+for(const [n,t] of [[15,'ribbon'],[19,'troll dolls'],[20,'ledger'],[37,'field notes']]){at(n);run('examine',t);run('examine',t)}
+assert.equal(s.items.filter(x=>x==='forgotten troll vessel').length,1);at(17);run('talk','maevryn');assert(B.state(s).introduced);
+at(31);run('buy','moonwoven cloak');assert(s.items.includes('moonwoven cloak'));assert.equal(s.marks,76);run('buy','moonwoven cloak');assert.equal(s.marks,76);
+at(21);run('examine','altar');run('take','lash of the triple moon');assert(s.items.includes('lash of the triple moon'));assert.deepEqual([1,2,3,4,5,6].map(A.whip),[1,1,2,1,1,2]);
+const battle=A.battle();battle.round=1;assert(A.act(battle,'player','energy shield',20,30).ok);assert.equal(A.mitigate(battle,'player',10),4);battle.round=2;assert.equal(A.mitigate(battle,'player',10),4);battle.round=3;assert.equal(A.mitigate(battle,'player',10),10);assert(!A.act(battle,'player','energy shield',20,30).ok);battle.round=6;assert(A.act(battle,'player','energy shield',20,30).ok);
+assert(A.known(['scientists']).includes('phaser'));assert(!A.known(['scientists']).includes('faith healing'));assert(A.enemyAction(A.battle(),'nature',3,30)?.kind==='heal');
+at(42);run('search');assert(B.state(s).rare);assert(!B.state(s).rareResolved);
+const copy=JSON.parse(JSON.stringify(s));assert(B.state(copy).introduced);assert(B.state(copy).companion.status==='dormant vessel');
+console.log('PASS: 60-room graph, level gate, tower/well seals, Lisa clues, one-time vessel, shop, whip cycle, shared abilities, rare encounter and serialization');

@@ -8,11 +8,16 @@ const dir=mkdtempSync(join(tmpdir(),'qs-group-tls-'));let server;const clients=[
 try{
  const keyPath=join(dir,'key'),certPath=join(dir,'cert');
  const gen=spawnSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',keyPath,'-out',certPath,'-days','1','-subj','/CN=127.0.0.1','-addext','subjectAltName=IP:127.0.0.1'],{stdio:'ignore',timeout:15000});assert.equal(gen.status,0);
- const cert=readFileSync(certPath);server=createIndependentGroupTls({mode:'synthetic-group-local-tls',tls:{key:readFileSync(keyPath),cert}});
+ const cert=readFileSync(certPath);server=createIndependentGroupTls({mode:'synthetic-group-local-tls',browser:true,tls:{key:readFileSync(keyPath),cert}});
  const origin=await server.start();
  const fetcher=(url,opts,trust=true)=>new Promise((resolve,reject)=>{const req=request(url,{method:opts.method,headers:opts.headers,ca:trust?cert:undefined,rejectUnauthorized:true,timeout:5000},res=>{let data='';res.setEncoding('utf8');res.on('data',b=>data+=b);res.on('end',()=>resolve({status:res.statusCode,json:async()=>JSON.parse(data)}));res.on('error',reject)});req.on('error',reject);req.on('timeout',()=>req.destroy(Error('timeout')));req.end(opts.body)});
  assert.throws(()=>createGroupTlsTransport('http://127.0.0.1:1234'));assert.throws(()=>createGroupTlsTransport('https://example.com'));
  const transport=createGroupTlsTransport(origin,fetcher);
+ const asset=await new Promise((resolve,reject)=>{const q=request(origin+'/',{ca:cert},r=>{let body='';r.on('data',x=>body+=x);r.on('end',()=>resolve({status:r.statusCode,headers:r.headers,body}))});q.on('error',reject);q.end()});
+ assert.equal(asset.status,200);assert.match(asset.body,/Independent participant/);assert.match(asset.headers['content-security-policy'],/frame-ancestors 'none'/);
+ const foreign=await fetcher(origin+'/challenge',{method:'POST',headers:{origin:'https://example.invalid','content-type':'application/json'},body:'{}'});assert.equal(foreign.status,403);
+ const sameOrigin=await fetcher(origin+'/challenge',{method:'POST',headers:{origin,'content-type':'application/json'},body:'{}'});assert.equal(sameOrigin.status,400);
+
  async function enroll(principal){const c=await createIndependentGroupClient();clients.push(c);const r=server.operator.enroll({principal,...c.enrollmentMaterial,lifetimeMs:1800000});assert(r.ok);c.bind(r);return {c,r}}
  const a=await enroll('fictional-alice'),b=await enroll('fictional-bob');
  await assert.rejects(()=>a.c.act(createGroupTlsTransport(origin,(u,o)=>fetcher(u,o,false)),'rooms',[]));

@@ -74,7 +74,7 @@ window.CONFLUENCE_BRIARVEIL = [
   },
   {
     "name": "Cabinet of Charms",
-    "desc": "Wooden charms are labeled with their makers' names."
+    "desc": "Wooden charms are labeled with their makers' names. A glass-fronted cabinet displays a collection of unboxed troll dolls, their colorful hair arranged in wonderfully unruly tufts. A handwritten label identifies them as Lisa the Fair's collection. EXAMINE TROLL DOLLS is an intended investigation clue."
   },
   {
     "name": "Quiet Herbarium",
@@ -82,7 +82,7 @@ window.CONFLUENCE_BRIARVEIL = [
   },
   {
     "name": "Circle of Standing Stones",
-    "desc": "Weathered stones surround a clearing beneath the open sky."
+    "desc": "Weathered stones surround a clearing beneath the open sky. On a moonstone altar rests a powerful enchanted whip, its braided length shimmering with three silver knots. Its inscription describes a three-round rhythm: every third combat round, the wielder may unleash a sweeping multi-strike."
   },
   {
     "name": "Offering Grove",

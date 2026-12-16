@@ -69,3 +69,27 @@ export function readWitnessReceipt(path, anchors) {
 export function readRestartCheckpoint(path, anchors) {
   return verifyCheckpoint({ ...anchors, checkpoint: loadReceipt(path) });
 }
+
+// Advance a single operator-controlled receipt directory. The previous receipt
+// stays intact. Each predecessor permits a single successor in this directory.
+export function rotateWitnessReceipt(previous, input, witnessPrivateKey) {
+  if (!previous?.path || !previous.anchors || !Array.isArray(input.events))
+    throw Error('previous receipt and history required');
+  const prior = readRestartCheckpoint(previous.path, {
+    ...previous.anchors,
+    stream: input.stream,
+    writerKey: input.writerKey,
+    witnessKey: input.witnessKey,
+  });
+  if (prior.count < 1 || input.expectedCount <= prior.count || input.requiredCutoff < prior.cutoff)
+    throw Error('checkpoint must advance');
+  const prefix = input.events[prior.count - 1];
+  if (prefix?.hash !== prior.head || prefix.at > prior.cutoff)
+    throw Error('checkpoint history diverged');
+  // The prospective history (including the prefix) must pass full signature
+  // verification before publication. Never infer the latest record by mtime.
+  const path = join(dirname(previous.path), 'after-' + prior.head + '.json');
+  const checkpoint = preserveWitnessReceipt(path, input, witnessPrivateKey);
+  readWitnessReceipt(path, input);
+  return Object.freeze({ path, checkpoint });
+}

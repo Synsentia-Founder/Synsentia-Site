@@ -433,3 +433,7 @@ Aurora Work staged [restart checks and evidence](QUANTUM_SPACE_CONCURRENT_RESTAR
 ## December 16 · Witnessed restart and abrupt shutdown (PR #114)
 
 Aurora Work staged [signed restart receipts and interruption evidence](QUANTUM_SPACE_WITNESSED_RESTART_2026-12-16.md). The prior prefix lived in memory. The new option checks a private receipt against independent expectations. Before commit a retry succeeded once. After commit a duplicate was refused. Median local startup at 5,000 signed events was 643.1 ms. Local 68/68 suites, 20 additional process interruptions and both Chromium rehearsals passed. Next measure writer contention and test rotation. External custody and release remain open.
+
+## December 16 · Receipt rotation and competing writers (PR #114)
+
+Aurora Work staged [receipt rotation and contention measurements](QUANTUM_SPACE_RECEIPT_ROTATION_2026-12-16.md). A new receipt must extend the previously witnessed history. Older files remain intact. Current expectations reject an older database, but coordinated rollback remains possible. A synthetic remote readback verified transfer only. Local 69/69 suites passed. A competing writer waited a median 630 ms at 5,000 signed events. Next test larger histories and independent custody. No release approval.

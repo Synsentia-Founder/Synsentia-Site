@@ -343,3 +343,7 @@ Aurora Work staged [transaction and accessibility checks](docs/QUANTUM_SPACE_CAP
 ## December 16 · Concurrent sends and restart verification (PR #114)
 
 Aurora Work staged [restart checks and evidence](docs/QUANTUM_SPACE_CONCURRENT_RESTART_2026-12-16.md). Local 67/67 suites, 20 repeated concurrency runs and two Chromium rehearsals passed. Next review abrupt interruption and startup cost. No release approval.
+
+## December 16 · Witnessed restart and abrupt shutdown (PR #114)
+
+Aurora Work staged [signed restart receipts and interruption evidence](docs/QUANTUM_SPACE_WITNESSED_RESTART_2026-12-16.md). Local 68/68 suites, 20 additional process interruptions and both Chromium rehearsals passed. Next measure writer contention and test rotation. External custody and release remain open.

@@ -429,3 +429,7 @@ Aurora Work staged [transaction and accessibility checks](QUANTUM_SPACE_CAPTURE_
 ## December 16 · Concurrent sends and restart verification (PR #114)
 
 Aurora Work staged [restart checks and evidence](QUANTUM_SPACE_CONCURRENT_RESTART_2026-12-16.md). Reopening a disposable journal with a damaged signature previously allowed a new entry. Startup now checks the signed chain. A separately held minimum checkpoint can detect a valid but shortened history below that point. Checkpoint custody and capture completeness remain unresolved. Local 67/67 suites, 20 repeated concurrency runs and two Chromium rehearsals passed. Next review abrupt interruption and startup cost. No release approval.
+
+## December 16 · Witnessed restart and abrupt shutdown (PR #114)
+
+Aurora Work staged [signed restart receipts and interruption evidence](QUANTUM_SPACE_WITNESSED_RESTART_2026-12-16.md). The prior prefix lived in memory. The new option checks a private receipt against independent expectations. Before commit a retry succeeded once. After commit a duplicate was refused. Median local startup at 5,000 signed events was 643.1 ms. Local 68/68 suites, 20 additional process interruptions and both Chromium rehearsals passed. Next measure writer contention and test rotation. External custody and release remain open.

@@ -1,14 +1,24 @@
 // Transaction-coupled synthetic group event journal. No message text or identity stored here.
 // A private writer key and explicit stream are operator inputs, not participant credentials.
 import { createHash, randomBytes, createPublicKey } from 'node:crypto';
+import { readRestartCheckpoint } from './group-witness.mjs';
 import { appendEvidence, verifyWriterChain } from './group-evidence.mjs';
-export function createGroupJournal(db, { stream, writerKey, minimumCheckpoint }) {
+export function createGroupJournal(db, { stream, writerKey, minimumCheckpoint, witnessReceipt }) {
   if (
     !/^[A-Za-z0-9_-]{1,128}$/.test(stream ?? '') ||
     writerKey?.type !== 'private' ||
     writerKey.asymmetricKeyType !== 'ed25519'
   )
     throw Error('invalid journal configuration');
+  if (witnessReceipt !== undefined) {
+    if (minimumCheckpoint !== undefined || !witnessReceipt?.path)
+      throw Error('ambiguous journal checkpoint');
+    minimumCheckpoint = readRestartCheckpoint(witnessReceipt.path, {
+      ...witnessReceipt.anchors,
+      stream,
+      writerKey: createPublicKey(writerKey),
+    });
+  }
   // The caller supplies an independently retained prefix, never a value from the file being checked.
   if (
     minimumCheckpoint !== undefined &&
@@ -52,6 +62,11 @@ export function createGroupJournal(db, { stream, writerKey, minimumCheckpoint })
   verifyWriterChain(history, stream, createPublicKey(writerKey));
   if (minimumCheckpoint && history[minimumCheckpoint.count - 1]?.hash !== minimumCheckpoint.head)
     throw Error('journal checkpoint mismatch');
+  if (
+    witnessReceipt !== undefined &&
+    history[minimumCheckpoint.count - 1].at > minimumCheckpoint.cutoff
+  )
+    throw Error('journal beyond witnessed cutoff');
   function capture(kind, at) {
     // The random commitment deliberately does not contain private content. It proves a recorded
     // operation category, not the semantics of a mutation or completeness of capture.

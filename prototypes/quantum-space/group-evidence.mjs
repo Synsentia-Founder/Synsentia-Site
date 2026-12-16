@@ -24,10 +24,16 @@ export function attestEvidence({stream,count,head,cutoff,referenceHash},witness)
  if(!label(stream)||!safe(count)||count>100000||!safe(cutoff)||!hex(head)||!hex(referenceHash))throw Error('invalid checkpoint');
  return Object.freeze({...c,signature:sign(null,checkpointBytes(c),witness).toString('base64')});
 }
-export function verifyEvidence({events,checkpoint,stream,writerKey,witnessKey,expectedCount,expectedHead,requiredCutoff,referenceHash}){
+export function verifyCheckpoint({checkpoint,stream,writerKey,witnessKey,expectedCount,expectedHead,requiredCutoff,referenceHash}){
  // Expected count/head/cutoff and witness key MUST be obtained independently, not from the candidate.
  if(!label(stream)||!safe(expectedCount)||expectedCount>100000||!hex(expectedHead)||!safe(requiredCutoff)||!hex(referenceHash)||keyId(writerKey)===keyId(witnessKey))throw Error('invalid trust anchors');
- if(!Array.isArray(events)||events.length!==expectedCount||!checkpoint||checkpoint.stream!==stream||checkpoint.count!==expectedCount||checkpoint.head!==expectedHead||checkpoint.cutoff!==requiredCutoff||checkpoint.referenceHash!==referenceHash||!proof(witnessKey,checkpointBytes(checkpoint),checkpoint.signature))throw Error('checkpoint mismatch');
+ if(!checkpoint||checkpoint.stream!==stream||checkpoint.count!==expectedCount||checkpoint.head!==expectedHead||checkpoint.cutoff!==requiredCutoff||checkpoint.referenceHash!==referenceHash||!proof(witnessKey,checkpointBytes(checkpoint),checkpoint.signature))throw Error('checkpoint mismatch');
+ return Object.freeze({count:expectedCount,head:expectedHead,cutoff:requiredCutoff});
+}
+export function verifyEvidence(input){
+ const {events,stream,writerKey,expectedCount,expectedHead,requiredCutoff,referenceHash}=input;
+ verifyCheckpoint(input);
+ if(!Array.isArray(events)||events.length!==expectedCount)throw Error('checkpoint mismatch');
  const previous=verifyWriterChain(events,stream,writerKey,requiredCutoff);
  if(previous!==expectedHead)throw Error('head mismatch');
  return Object.freeze({verified:true,count:expectedCount,head:previous,cutoff:requiredCutoff,referenceHash,readyForLive:false,requiresCaptureAudit:true});

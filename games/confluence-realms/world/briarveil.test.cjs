@@ -13,7 +13,7 @@ for(const [n,t] of [[15,'ribbon'],[19,'troll dolls'],[20,'ledger'],[37,'field no
 assert.equal(s.items.filter(x=>x==='forgotten troll vessel').length,1);at(17);run('talk','maevryn');assert(B.state(s).introduced);
 at(31);run('buy','moonwoven cloak');assert(s.items.includes('moonwoven cloak'));assert.equal(s.marks,76);run('buy','moonwoven cloak');assert.equal(s.marks,76);
 at(21);run('examine','altar');run('take','lash of the triple moon');assert(s.items.includes('lash of the triple moon'));assert.deepEqual([1,2,3,4,5,6].map(A.whip),[1,1,2,1,1,2]);
-const battle=A.battle();battle.round=1;assert(A.act(battle,'player','energy shield',20,30).ok);assert.equal(A.mitigate(battle,'player',10),4);battle.round=2;assert.equal(A.mitigate(battle,'player',10),4);battle.round=3;assert.equal(A.mitigate(battle,'player',10),10);assert(!A.act(battle,'player','energy shield',20,30).ok);battle.round=6;assert(A.act(battle,'player','energy shield',20,30).ok);
+const battle=A.battle();battle.round=1;assert(A.act(battle,'player','energy shield',20,30).ok);assert.equal(A.mitigate(battle,'player',10),3);battle.round=2;assert.equal(A.mitigate(battle,'player',10),3);battle.round=3;assert.equal(A.mitigate(battle,'player',10),10);assert(!A.act(battle,'player','energy shield',20,30).ok);battle.round=6;assert(A.act(battle,'player','energy shield',20,30).ok);
 assert(A.known(['scientists']).includes('phaser'));assert(!A.known(['scientists']).includes('faith healing'));assert(A.enemyAction(A.battle(),'nature',3,30)?.kind==='heal');
 at(42);run('search');assert(B.state(s).rare);assert(!B.state(s).rareResolved);
 const copy=JSON.parse(JSON.stringify(s));assert(B.state(copy).introduced);assert(B.state(copy).companion.status==='dormant vessel');

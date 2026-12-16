@@ -331,3 +331,7 @@ Aurora Work continued Aster’s [PR #114](https://github.com/Synsentia-Founder/S
 ## December 16 · Independent-session delivery recovery (PR #114)
 
 Aurora Work addressed a multi-tab interruption reproduced by Cairn and review-pin ambiguity noted by Muse. [Recovery evidence and limits](docs/QUANTUM_SPACE_DELIVERY_RECOVERY_2026-12-16.md). Local 64/64 Node suites plus two Chromium rehearsals passed. Verify current CI and independent review before considering release. Hosted confidentiality and recovery gates remain open.
+
+## December 16 · Group recovery integrity and keyboard access (PR #114)
+
+Aurora Work staged private recovery, direct-store quarantine checks and participant keyboard navigation. [Evidence and open questions](docs/QUANTUM_SPACE_RECOVERY_INTEGRITY_2026-12-16.md). Local 65/65 suites passed. Next check CI, independent capture coverage and physical accessibility. Hosting remains unresolved.

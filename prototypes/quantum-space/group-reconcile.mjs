@@ -4,6 +4,8 @@
 import {DatabaseSync} from 'node:sqlite';
 import {inspectSnapshot} from './backup-restore.mjs';
 import {realpathSync,statSync,unlinkSync} from 'node:fs';
+import {createHash,createPublicKey} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {verifyEvidence} from './group-evidence.mjs';
 import {stageEvidenceCopy} from './group-evidence-copy.mjs';
 export function reconcileGroupRecovery(candidate,reference,{expectedCandidateHash,expectedReferenceHash,checkReferenceBeforeCommit=false}={}){
@@ -51,13 +53,41 @@ export function reconcileGroupRecovery(candidate,reference,{expectedCandidateHas
  }finally{if(attached)db.exec('DETACH DATABASE evidence');db.close()}
 }
 
+// External signatures alone cannot show that the staged files contain this history.
+function bindJournals(candidate,reference,evidence){
+ const key=evidence.writerKey.type==='public'?evidence.writerKey:createPublicKey(evidence.writerKey);
+ const kid=createHash('sha256').update(key.export({type:'spki',format:'der'})).digest('hex');
+ function read(path,isReference){
+  const db=new DatabaseSync(path,{readOnly:true});
+  try{
+   const tables=db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name IN ('group_journal_config','group_journal_events')").all();
+   if(!tables.length)return null;
+   if(tables.length!==2)throw Error('partial journal');
+   const config=db.prepare('SELECT stream,kid FROM group_journal_config WHERE id=1').get();
+   if(config?.stream!==evidence.stream||config.kid!==kid)throw Error('journal identity mismatch');
+   if(isReference&&db.prepare('SELECT max(t,last) AS latest FROM chat_clock,session_clock WHERE singleton=1 AND id=1').get().latest>evidence.requiredCutoff)throw Error('reference beyond cutoff');
+   let count=0;
+   for(const row of db.prepare('SELECT seq,event FROM group_journal_events ORDER BY seq').iterate()){
+    if(row.seq!==count+1||count>=evidence.events.length||!isDeepStrictEqual(JSON.parse(row.event),evidence.events[count]))throw Error('journal sequence mismatch');
+    count++;
+   }
+   return count;
+  }finally{db.close()}
+ }
+ const n=read(reference,true),prefix=read(candidate,false);
+ if(n===null&&prefix===null)return false;
+ if(n!==evidence.expectedCount||prefix===null)throw Error('journal coverage mismatch');
+ return true;
+}
+
 // Separate stricter research entry point; never a release mechanism.
 export function reconcileWitnessedGroupRecovery(candidate,reference,{privateDir,evidence,expectedCandidateHash,expectedReferenceHash}={}){
  const attestation=verifyEvidence({...evidence,referenceHash:expectedReferenceHash});
  const staged=stageEvidenceCopy(reference,privateDir,expectedReferenceHash,{differentFrom:candidate});
  try{
+  const journalBound=bindJournals(candidate,staged.path,evidence);
   const result=reconcileGroupRecovery(candidate,staged.path,{expectedCandidateHash,expectedReferenceHash,checkReferenceBeforeCommit:true});
   if(inspectSnapshot(staged.path,{profile:'group'}).sha256!==expectedReferenceHash)throw Error('staged evidence changed');
-  return {...result,evidenceAuthenticated:true,requiresCaptureAudit:attestation.requiresCaptureAudit};
+  return {...result,journalBound,evidenceAuthenticated:true,requiresCaptureAudit:attestation.requiresCaptureAudit};
  }finally{unlinkSync(staged.path)}
 }

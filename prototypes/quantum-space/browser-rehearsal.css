@@ -7,3 +7,8 @@
 .independent :is(summary,select):focus-visible{outline:2px solid #f4d79c}
 .independent button{max-width:100%;margin:.4rem .4rem .4rem 0;overflow-wrap:anywhere}
 .independent button:disabled{opacity:.65;cursor:default}
+.independent a{color:var(--accent);display:inline-block;padding:.65rem .5rem}
+.independent .skip{position:absolute;top:0;left:1rem;background:var(--bg);transform:translateY(-110%)}
+.independent .skip:focus{transform:none}
+.independent :is(a,h2,h3,#status):focus{outline:3px solid #f4d79c;outline-offset:3px}
+.independent [tabindex="-1"]{scroll-margin-block:1rem;overflow-wrap:anywhere}

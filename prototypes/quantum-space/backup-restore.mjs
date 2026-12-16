@@ -1,6 +1,7 @@
 // Local operator-only snapshot and restore staging. Never overwrite a database.
 import {DatabaseSync} from 'node:sqlite';
-import {existsSync,statSync,readFileSync,copyFileSync,constants,chmodSync} from 'node:fs';
+import {dirname,join} from "node:path";
+import {linkSync,mkdtempSync,rmSync,existsSync,statSync,readFileSync,copyFileSync,constants,chmodSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const digest=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
 export function inspectSnapshot(path,{profile='legacy'}={}){
@@ -28,6 +29,11 @@ export function inspectSnapshot(path,{profile='legacy'}={}){
  if(profile==='group'){
  const needed=['chat_clock','chat_rooms','chat_members','chat_invites','chat_messages','chat_transfer','chat_redactions','chat_closed','chat_appeals','chat_expired','session_clock','session_enrollments','session_principal_attempts'];
  if(needed.some(t=>!tables.has(t)))throw Error('incomplete group schema');
+ const delivery=['chat_send_slots','chat_cancelled_sends','chat_receipts'];
+ if(tables.has('chat_send_slots')||tables.has('chat_cancelled_sends')){
+  if(!delivery.every(name=>tables.has(name)))throw Error('incomplete delivery schema');
+  if(db.prepare('SELECT ticket FROM ('+delivery.map(name=>'SELECT ticket FROM '+name).join(' UNION ALL ')+') GROUP BY ticket HAVING count(*)>1 LIMIT 1').get())throw Error('contradictory delivery state');
+ }
  const c=db.prepare('SELECT t FROM chat_clock WHERE singleton=1').get(),s=db.prepare('SELECT last FROM session_clock WHERE id=1').get();
  if(!c||!s||![c.t,s.last].every(v=>Number.isSafeInteger(v)&&v>=0))throw Error('invalid group clock');
  if(db.prepare('SELECT count(*) n FROM chat_rooms r WHERE NOT EXISTS(SELECT 1 FROM chat_closed c WHERE c.room=r.id) AND NOT EXISTS(SELECT 1 FROM chat_members m WHERE m.room=r.id AND m.principal=r.owner)').get().n)throw Error('owner missing');
@@ -68,8 +74,12 @@ export function stageRestore(source,destination,expectedHash,options={}){
 // every recovered session, including those revoked after the snapshot was taken.
 export function stageSessionRecovery(source,destination,expectedHash,{clock=Date.now,profile='session'}={}){
  if(!['session','group'].includes(profile))throw Error('invalid recovery profile');
- stageRestore(source,destination,expectedHash,{profile});
- const db=new DatabaseSync(destination);let revoked;
+ // Keep all intermediate files private until both revocation and inspection succeed.
+ const work=mkdtempSync(join(dirname(destination),'.qs-recovery-'));
+ try{
+ const temp=join(work,'candidate');
+ stageRestore(source,temp,expectedHash,{profile});
+ const db=new DatabaseSync(temp);let revoked,discardedDeliveryRows=0;
  try{
   db.exec('BEGIN IMMEDIATE');
   try{
@@ -77,11 +87,21 @@ export function stageSessionRecovery(source,destination,expectedHash,{clock=Date
    if(!Number.isSafeInteger(t)||t<last||t<0||(profile==='group'&&t<db.prepare('SELECT t FROM chat_clock WHERE singleton=1').get().t))throw Error('invalid recovery clock');
    revoked=db.prepare('UPDATE session_enrollments SET revoked=? WHERE revoked IS NULL').run(t).changes;
    if(profile==='group'){
+    // A stale copy cannot settle delivery. Preserve the source for separate audit.
+    for(const table of ['chat_send_slots','chat_send_ticket','chat_cancelled_sends','chat_receipts']){
+     if(db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?").get(table))
+      discardedDeliveryRows+=db.prepare('DELETE FROM '+table).run().changes;
+    }
     db.exec('CREATE TABLE IF NOT EXISTS group_recovery_gate(id INTEGER PRIMARY KEY CHECK(id=1),blocked INTEGER NOT NULL CHECK(blocked=1)); INSERT OR IGNORE INTO group_recovery_gate VALUES(1,1);');
    }
    db.prepare('UPDATE session_clock SET last=? WHERE id=1').run(t);
    db.exec('COMMIT');
   }catch(e){db.exec('ROLLBACK');throw e}
  }finally{db.close()}
- return {sourceSha256:expectedHash,recovered:inspectSnapshot(destination,{profile}),revoked,requiresReconciliation:true,readyForLive:false};
+ const recovered=inspectSnapshot(temp,{profile});
+ // link fails if the destination already exists. Never fall back to overwriting.
+ if(['-wal','-shm','-journal'].some(suffix=>existsSync(destination+suffix)))throw Error('destination sidecar exists');
+ linkSync(temp,destination);
+ return {sourceSha256:expectedHash,recovered,revoked,discardedDeliveryRows,requiresReconciliation:true,readyForLive:false};
+ }finally{rmSync(work,{recursive:true,force:true})}
 }

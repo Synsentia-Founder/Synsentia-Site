@@ -11,11 +11,30 @@ const clean = (v, max) =>
   !/[\p{Cc}\p{Cf}]/u.test(v.replace(/\n/g, ' '));
 export function openChatGroups(path, { clock = Date.now } = {}) {
   const db = new DatabaseSync(path);
-  const engine = createChatGroupStore(db, { clock });
-  return Object.freeze({ ...engine, close: () => db.close() });
+  try {
+    const engine = createChatGroupStore(db, { clock });
+    return Object.freeze({ ...engine, close: () => db.close() });
+  } catch (error) {
+    db.close();
+    throw error;
+  }
 }
 // Trusted composition only: caller owns transaction when inTransaction is true.
 export function createChatGroupStore(db, { clock = Date.now, inTransaction = false } = {}) {
+  function requireActive() {
+    if (db.prepare("SELECT 1 FROM main.sqlite_schema WHERE name='group_recovery_gate'").get())
+      throw Error('group recovery quarantined');
+    if (
+      !inTransaction &&
+      db
+        .prepare(
+          "SELECT 1 FROM main.sqlite_schema WHERE name IN ('group_journal_config','group_journal_events')",
+        )
+        .get()
+    )
+      throw Error('journal-aware session required');
+  }
+  requireActive();
   db.exec(`PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
  CREATE TABLE IF NOT EXISTS chat_clock(singleton INTEGER PRIMARY KEY CHECK(singleton=1),t INTEGER NOT NULL);
  INSERT OR IGNORE INTO chat_clock VALUES(1,0);
@@ -42,9 +61,14 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
     all = (q, ...a) => db.prepare(q).all(...a);
   let nested = false;
   const tx = (f) => {
-    if (inTransaction || nested) return f();
+    if (nested) return f();
+    if (inTransaction) {
+      requireActive();
+      return f();
+    }
     db.exec('BEGIN IMMEDIATE');
     try {
+      requireActive();
       nested = true;
       const r = f();
       db.exec('COMMIT');
@@ -72,8 +96,10 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
           p,
         )
       : null;
-  const owner = (r, p) => member(r, p) && get('SELECT owner FROM chat_rooms WHERE id=?', r)?.owner === p;
-  const latest = (r) => get('SELECT coalesce(max(seq),0) AS n FROM chat_messages WHERE room=?', r).n;
+  const owner = (r, p) =>
+    member(r, p) && get('SELECT owner FROM chat_rooms WHERE id=?', r)?.owner === p;
+  const latest = (r) =>
+    get('SELECT coalesce(max(seq),0) AS n FROM chat_messages WHERE room=?', r).n;
   function create(p, title) {
     if (!principal(p) || !clean(title, 120)) return deny();
     return tx(() => {
@@ -188,7 +214,12 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
     if (!principal(p) || !id(offer)) return deny();
     return tx(() => {
       const t = now(),
-        x = get('SELECT * FROM chat_transfer WHERE offer=? AND recipient=? AND expires>?', offer, p, t);
+        x = get(
+          'SELECT * FROM chat_transfer WHERE offer=? AND recipient=? AND expires>?',
+          offer,
+          p,
+          t,
+        );
       if (
         !x ||
         !owner(x.room, x.issuer) ||
@@ -221,7 +252,12 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
   function withdraw(p, r, message) {
     if (!principal(p) || !id(r) || !id(message)) return deny();
     return tx(() => {
-      const row = get('SELECT id FROM chat_messages WHERE room=? AND id=? AND author=?', r, message, p);
+      const row = get(
+        'SELECT id FROM chat_messages WHERE room=? AND id=? AND author=?',
+        r,
+        message,
+        p,
+      );
       if (!row) return deny();
       const prior = get('SELECT kind FROM chat_redactions WHERE message=?', message);
       if (prior?.kind === 'withdrawn') return { ok: true };
@@ -284,8 +320,13 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
       );
       if (!row || get('SELECT room FROM chat_closed WHERE room=?', r)) return deny();
       const t = now();
-      return run('INSERT OR IGNORE INTO chat_appeals VALUES(?,?,?,?)', message, p, statement.trim(), t)
-        .changes === 1
+      return run(
+        'INSERT OR IGNORE INTO chat_appeals VALUES(?,?,?,?)',
+        message,
+        p,
+        statement.trim(),
+        t,
+      ).changes === 1
         ? { ok: true }
         : deny();
     });
@@ -308,7 +349,8 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
         'SELECT a.author,x.actor,x.kind FROM chat_appeals a JOIN chat_redactions x ON x.message=a.message WHERE a.message=?',
         message,
       );
-      if (!a || a.kind !== 'moderated' || reviewer === a.author || reviewer === a.actor) return deny();
+      if (!a || a.kind !== 'moderated' || reviewer === a.author || reviewer === a.actor)
+        return deny();
       const t = now();
       return run(
         'INSERT OR IGNORE INTO chat_appeal_decisions VALUES(?,?,?,?)',
@@ -328,7 +370,10 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
         cutoff = t - 30 * 86400000;
       run('DELETE FROM chat_cancelled_sends WHERE created<=?', cutoff);
       run('DELETE FROM chat_send_slots WHERE expires<=?', t);
-      const rows = all("SELECT id FROM chat_messages WHERE created<=? AND body<>'' LIMIT 1000", cutoff);
+      const rows = all(
+        "SELECT id FROM chat_messages WHERE created<=? AND body<>'' LIMIT 1000",
+        cutoff,
+      );
       for (const x of rows) {
         run('INSERT OR IGNORE INTO chat_expired VALUES(?)', x.id);
         run("UPDATE chat_messages SET body='' WHERE id=?", x.id);
@@ -373,8 +418,8 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
     if (!member(r, p)) return deny();
     const t = now();
     if (
-      get('SELECT count(*) AS n FROM chat_messages WHERE author=? AND created>?', p, t - 86400000).n >=
-        100 ||
+      get('SELECT count(*) AS n FROM chat_messages WHERE author=? AND created>?', p, t - 86400000)
+        .n >= 100 ||
       get('SELECT count(*) AS n FROM chat_messages WHERE room=?', r).n >= 10000
     )
       return deny();
@@ -481,13 +526,15 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
   // Operator-only, never part of the participant operation allowlist.
   function pendingAppeals(reviewer) {
     if (!principal(reviewer)) return [];
-    return all(
-      `SELECT a.message,a.created,a.statement,x.reason FROM chat_appeals a
+    return tx(() =>
+      all(
+        `SELECT a.message,a.created,a.statement,x.reason FROM chat_appeals a
     JOIN chat_redactions x ON a.message=x.message LEFT JOIN chat_appeal_decisions d ON d.message=a.message
     WHERE d.message IS NULL AND x.kind='moderated' AND a.author<>? AND x.actor<>?
     AND a.statement<>'' ORDER BY a.created,a.message LIMIT 100`,
-      reviewer,
-      reviewer,
+        reviewer,
+        reviewer,
+      ),
     );
   }
   function read(p, r, cursor = null, limit = 50) {

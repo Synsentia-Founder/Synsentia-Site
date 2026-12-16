@@ -8,6 +8,7 @@
     <script type="module" src="group-participant-browser.mjs"></script>
   </head>
   <body class="independent">
+    <a class="skip" href="#main">Skip to enrollment</a>
     <header>
       <p class="eyebrow">Quantum Space / local synthetic pilot</p>
       <h1>Independent participant</h1>
@@ -16,9 +17,9 @@
         public enrollment or background delivery.
       </p>
     </header>
-    <main>
-      <section>
-        <h2>Enrollment</h2>
+    <main id="main" tabindex="-1">
+      <section aria-labelledby="enrollment">
+        <h2 id="enrollment">Enrollment</h2>
         <button id="generate" type="button">Generate disposable identity</button
         ><label for="material">Public enrollment material</label
         ><textarea id="material" readonly></textarea
@@ -28,6 +29,11 @@
         ><button id="close" type="button">Close session</button>
         <p id="status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
         <div id="participant" hidden>
+          <nav aria-label="Participant shortcuts">
+            <a href="#deliveryHeading">Delivery</a>
+            <a href="#groupsHeading">Groups</a>
+            <a href="#title">Conversation</a>
+          </nav>
           <button id="refresh" type="button">Refresh groups</button
           ><button id="create" type="button">Create fictional group</button>
           <h3>Invitations</h3>
@@ -36,7 +42,7 @@
           <div id="offers"></div>
           <h3>My appeals</h3>
           <div id="appeals"></div>
-          <h3>Delivery</h3>
+          <h3 id="deliveryHeading" tabindex="-1">Delivery</h3>
           <p id="record" role="status"></p>
           <details>
             <summary>Recent accepted sends</summary>
@@ -64,7 +70,7 @@
           <button id="recover" type="button">Check prior reference</button>
           <button id="resolve" type="button" hidden>Check delivery</button>
           <button id="cancelPending" type="button" hidden>Cancel this pending send</button>
-          <h3>Groups</h3>
+          <h3 id="groupsHeading" tabindex="-1">Groups</h3>
           <div id="groups"></div>
           <label><input id="notices" type="checkbox" /> Enable activity notices</label
           ><label><input id="mascot" type="checkbox" /> Quantum Kitty</label
@@ -73,7 +79,7 @@
           <p id="kitty" hidden aria-hidden="true">🐈</p>
         </div>
       </section>
-      <section>
+      <section aria-labelledby="title">
         <h2 id="title" tabindex="-1">Choose a group</h2>
         <div id="conversation" hidden>
           <div id="messages"></div>

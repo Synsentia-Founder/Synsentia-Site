@@ -22,9 +22,16 @@ export function createBrowserTransport(origin, fetcher = globalThis.fetch) {
     if (r.status === 429) return { ok: false, code: 'principal-attempt-budget' };
     throw Error('transport outcome unknown');
   }
-  return Object.freeze({ challenge: (q) => call('challenge', q), execute: (q) => call('execute', q) });
+  return Object.freeze({
+    challenge: (q) => call('challenge', q),
+    execute: (q) => call('execute', q),
+  });
 }
-export function mountIndependentBrowser({ document, transport, open = openIndependentParticipant }) {
+export function mountIndependentBrowser({
+  document,
+  transport,
+  open = openIndependentParticipant,
+}) {
   let displayedRoom = null;
   const $ = (id) => document.getElementById(id),
     bell = createKittyDoorbell();
@@ -37,10 +44,10 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
     parent.append(e);
     return e;
   }
-  function button(parent, label, fn) {
+  function button(parent, label, fn, target = 'status') {
     const e = add(parent, 'button', label);
     e.type = 'button';
-    e.onclick = () => run(fn);
+    e.onclick = () => run(fn, target);
     return e;
   }
   function notice() {
@@ -50,7 +57,9 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
   }
   function reference(show = false) {
     const key = client?.snapshot().receiptCode;
-    $('reference').textContent = key ? 'Send reference · ' + (show ? key : '…' + key.slice(-8)) : '';
+    $('reference').textContent = key
+      ? 'Send reference · ' + (show ? key : '…' + key.slice(-8))
+      : '';
     $('reveal').hidden = !key;
     $('reveal').textContent = show ? 'Hide send reference' : 'Show send reference';
     $('reveal').setAttribute?.('aria-expanded', String(show));
@@ -111,13 +120,15 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
     for (const a of s?.appeals ?? [])
       add($('appeals'), 'p', a.message.slice(0, 8) + ' · ' + (a.outcome ?? 'Pending review'));
     for (const g of s?.groups ?? [])
-      button($('groups'), g.title, (c) => {
-        $('compose').reset();
-        return c.select(g.id).then((ok) => {
-          if (ok) $('title').focus?.();
-          return ok;
-        });
-      });
+      button(
+        $('groups'),
+        g.title,
+        (c) => {
+          $('compose').reset();
+          return c.select(g.id);
+        },
+        'title',
+      );
     for (const i of s?.invitations ?? []) {
       const p = add($('invites'), 'article', i.title);
       button(p, 'Accept', (c) => c.accept(i.id));
@@ -169,7 +180,8 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
     render();
     $('status').textContent = 'Session closed.';
   }
-  async function run(fn) {
+  async function run(fn, target) {
+    const origin = document.activeElement;
     if (!client || busy) return false;
     const g = generation,
       c = client;
@@ -184,12 +196,17 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
         c.disableNotices();
         bell.configure({ enabled: false, mascot: false });
       }
+      // Dynamic buttons are replaced during render. Move focus only for an
+      // action still in focus, after the new heading and content are available.
+      const restoreFocus = target && origin && origin === document.activeElement;
       render();
+      if (restoreFocus) $(ok ? target : 'status').focus?.();
       if (s.resolution) {
         const messages = {
           accepted: 'Delivery confirmed. Do not resend. Refresh groups to continue.',
           cancelled: 'This send was cancelled before delivery. Refresh groups to continue.',
-          pending: 'This reference is still open. Do not resend. Check again or explicitly cancel it.',
+          pending:
+            'This reference is still open. Do not resend. Check again or explicitly cancel it.',
           unknown:
             'Delivery unknown. No matching record here. Check the original participant and database before retrying.',
         };
@@ -274,7 +291,10 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
       $('material').value = '';
       return c.refresh();
     });
-  $('close').onclick = close;
+  $('close').onclick = () => {
+    close();
+    $('status').focus?.();
+  };
   $('refresh').onclick = () => run((c) => c.refresh());
   $('create').onclick = () => run((c) => c.create('Fictional group'));
   $('invite').onclick = () => run((c) => c.invite($('recipient').value));
@@ -337,7 +357,10 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
   return Object.freeze({ close, checkExpiry });
 }
 if (typeof document !== 'undefined') {
-  const ui = mountIndependentBrowser({ document, transport: createBrowserTransport(location.origin) });
+  const ui = mountIndependentBrowser({
+    document,
+    transport: createBrowserTransport(location.origin),
+  });
   const timer = setInterval(ui.checkExpiry, 1000);
   document.addEventListener('visibilitychange', ui.checkExpiry);
   addEventListener(

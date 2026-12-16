@@ -46,3 +46,7 @@ December 16 — Briarveil and shared combat (PR #128): 60 new mid-level rooms, 2
 ## MUD stabilization and handoff — December 16
 
 December 16 — final MUD stabilization milestone: unique guild/help/cast prefixes, newline rendering repair, optional health and resonance display, five shared charges with one per five minutes of visible-page heartbeat, major guild powers, free third-round whip rhythm and charged frenzy/burst. Existing save key retained. Test coverage added; verify CI before merge and public availability separately. Ordinary energy, monster charge pools, further companion progression and remaining MUD refinements deferred. Founder requests return to non-MUD priorities after release; Quantum Space next, faith remains P2.
+
+
+## December 16 — mobile interface repair
+Founder screenshot showed missing shortcuts and health text despite visible progress bar and corrected newlines. Source defect: no-combat comparison dereferenced null battle while updating effects. Guard corrected, vitals isolated from action rendering, local suggestions generated from visible room features and eligibility; script version query added to mitigate stale assets. Actual inline startup and command-flow test added using mock DOM (not a real browser). CI and mobile verification required; preserve save key and avoid revealing hidden routes. Bug-fix only; return to Quantum Space after release.

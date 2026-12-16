@@ -19,3 +19,5 @@ jobs:
       - run: node games/confluence-realms/world/briarveil.test.cjs
 
       - run: node games/confluence-realms/world/resonance.test.cjs
+
+      - run: node games/confluence-realms/world/interface.test.cjs

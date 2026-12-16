@@ -29,7 +29,7 @@ export async function openIndependentParticipant({transport,crypto=globalThis.cr
   leave:()=>exclusive(async()=>{if(!room)throw Error();await signed('leave',[room]);clearRoom();await refresh()}),
   enableNotices:consent=>!closed&&enrollment.state()==='enrolled'&&poller.enable(consent),
   disableNotices:()=>poller.disable(),
-  async activity(){if(closed||busy)return {ok:false,code:'unavailable'};busy=true;const g=generation;try{const r=await poller.poll();if(closed||g!==generation)return {ok:false,code:'unavailable'};if(!r.ok){clear();poller.disable()}else await refresh();return r}catch{clear();poller.disable();return {ok:false,code:'unavailable'}}finally{busy=false}},
+  async activity(){if(closed||busy)return {ok:false,code:'unavailable'};busy=true;const g=generation;try{const r=await poller.poll();if(closed||g!==generation)return {ok:false,code:'unavailable'};if(!r.ok){clear();poller.disable()}return r}catch{clear();poller.disable();return {ok:false,code:'unavailable'}}finally{busy=false}},
   close(){closed=true;generation++;poller.disable();clear();enrollment.close()}
  });
 }

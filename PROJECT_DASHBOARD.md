@@ -65,6 +65,9 @@ Audit is partial; prior handoffs provide leads, not verified implementation. No 
 - [ ] **Quantum Space safeguards:** Test universal initial participation, noncompulsory advancement, separate eligibility/capacity/trust/reach, proportionate quotas, abuse controls, moderator capacity, attribution, and appeals. Numerical limits are unvalidated hypotheses.
 
 ## Priority 2 — Integrate and verify exploration
+
+- [ ] **Faith, spirituality and respectful inquiry (Founder, 2026-12-16):** Add a faith subsection to the Founder's contributor area, initially as a proposed personal reflection; invite discussion of a broader site-wide space for religious, spiritual, agnostic and nonreligious perspectives. Respect faith-informed frameworks without requiring agreement or treating empirical claims as exempt from evidence; distinguish personal experience, theological commitments, ethical reasoning and scientific findings. Explore how participants can engage across these differences without dismissiveness or coercion. Founder describes faith as a living relationship open to discovery and oriented toward avoiding harm; obtain review of personal wording before publication. Do not assume demographic estimates, uniformity within religions or countries, or endorse a particular theology. Keep this alongside existing priorities; no publication or policy adoption authorized by this agenda entry.
+
 - [ ] Curiosity Constellation: test Ask / Explore / Surprise Me and linked concept trails.
 - [ ] Living Glossary, Reasoning Workspace, Concept Lab, Confluence Challenge, Disagreement Archive, AI Participation Lab: verify what is operational versus locally simulated; connect evidence/provenance without overloading navigation.
 - [ ] Unexpected Kindness: review preservation note, consent, and factual sourcing before publication.

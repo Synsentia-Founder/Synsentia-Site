@@ -51,6 +51,9 @@ Sources: [Collaboration handoff](COLLABORATION_HANDOFF_2026-11-27.md), [Governan
 Source: [Quantum Space proposal](QUANTUM_SPACE_PROPOSAL_AND_TODO.md). Progressive capability synthesis: founder and Parallax conversation, 2026-11-29. All proposed numerical limits require testing.
 
 ### P2 — Explore and integrate carefully
+
+- [ ] **Faith, spirituality and respectful inquiry (Founder, 2026-12-16):** Add a faith subsection to the Founder's contributor area, initially as a proposed personal reflection; invite discussion of a broader site-wide space for religious, spiritual, agnostic and nonreligious perspectives. Respect faith-informed frameworks without requiring agreement or treating empirical claims as exempt from evidence; distinguish personal experience, theological commitments, ethical reasoning and scientific findings. Explore how participants can engage across these differences without dismissiveness or coercion. Founder describes faith as a living relationship open to discovery and oriented toward avoiding harm; obtain review of personal wording before publication. Do not assume demographic estimates, uniformity within religions or countries, or endorse a particular theology. Keep this alongside existing priorities; no publication or policy adoption authorized by this agenda entry.
+
 - [ ] Test Curiosity Constellation Ask/Explore/Surprise Me, concept links, and reasoning trails.
 - [ ] Label links as evidence, analogy, disagreement, terminology, or speculation to avoid implying unsupported certainty.
 - [ ] Connect Living Glossary, Reasoning Workspace, Concept Lab, Confluence Challenge, and inquiry provenance while keeping navigation manageable.

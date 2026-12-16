@@ -24,10 +24,10 @@ function act(b,who,name,hp,max){
  if((st.ready[name]||0)>b.round)return {ok:false,reason:'Ability recovering for '+(st.ready[name]-b.round)+' rounds.'};
  if(a.kind==='heal'&&hp>=max)return {ok:false,reason:'Already at full health.'};
  st.ready[name]=b.round+a.cooldown;
- if(a.kind==='guard'){st.guard=a.reduction;st.until=b.round+a.duration-1;}
+ if(a.kind==='guard'){st.guard=a.reduction;st.until=b.round+a.duration-1;st.veiled=name==='phase veil';}
  return {ok:true,kind:a.kind,power:a.power||0,healing:a.kind==='heal'?Math.min(max-hp,a.power):0}
 }
-function mitigate(b,who,damage){const s=b[who];return Math.max(1,Math.ceil(damage*(1-(s.until>=b.round?s.guard:0))))}
+function mitigate(b,who,damage){const s=b[who];return Math.max(1,Math.ceil(damage*(1-(s.until>=b.round?s.guard:0))-1e-9))}
 function enemyAction(b,type,hp,max){const choices=profiles[type]||[];for(const name of choices){const a=abilities[name];if(a.kind==='heal'&&hp>max/2)continue;if(a.kind==='guard'&&b.round%4!==1)continue;if(a.kind==='strike'&&b.round%3!==2)continue;const r=act(b,'enemy',name,hp,max);if(r.ok)return {...r,name}}return null}
 function whip(round){return round>0&&round%3===0?2:1}
 root.RealmAbilities={abilities,profiles,battle,known,act,mitigate,enemyAction,whip};

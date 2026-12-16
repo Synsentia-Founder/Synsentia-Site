@@ -9,8 +9,8 @@ export function createGroupLoopback(path,{clock=Date.now}={}){
  const engine=openGroupMessagingRehearsal(path,{clock});
  const ticket=randomBytes(32).toString('hex');
  const actors=new Set(['fictional-alice','fictional-bob','fictional-eve']);
- const operations=new Set(['create','invite','invitations','accept','decline','rooms','post','read','leave','withdraw']);
- const assets=new Map([['/',['group-loopback.html','text/html; charset=utf-8']],['/group-loopback-browser.mjs',['group-loopback-browser.mjs','text/javascript; charset=utf-8']],['/browser-rehearsal.css',['browser-rehearsal.css','text/css; charset=utf-8']]]);
+ const operations=new Set(['create','invite','invitations','accept','decline','rooms','post','read','leave','withdraw','activity','moderate']);
+ const assets=new Map([['/group-metadata-notices.mjs',['group-metadata-notices.mjs','text/javascript; charset=utf-8']],['/group-kitty-doorbell.mjs',['group-kitty-doorbell.mjs','text/javascript; charset=utf-8']],['/',['group-loopback.html','text/html; charset=utf-8']],['/group-loopback-browser.mjs',['group-loopback-browser.mjs','text/javascript; charset=utf-8']],['/browser-rehearsal.css',['browser-rehearsal.css','text/css; charset=utf-8']]]);
  let count=0,active=0,closed=false;
  const headers={'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",'connection':'close'};
  const server=createServer({maxHeaderSize:8192,requestTimeout:5000,headersTimeout:5000},(req,res)=>{

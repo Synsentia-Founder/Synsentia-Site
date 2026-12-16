@@ -42,14 +42,14 @@ function command(s,rooms,verb,target,print,look){
  if(['attack','pacify','cast'].includes(verb)){ 
   if(!a)return say('There is no hostile encounter here.');
   const f=foe(r,c);if(!f)return say('No unresolved creature here.');
-  if(verb==='cast'&&(!A||!A.known(s.guilds||[]).includes(target)))return say('That ability is not available through your guilds.');
+  if(verb==='cast'&&(!A||!A.known(s.guilds||[],s.items).includes(target)))return say('That ability is not available through your guilds.');
   if(verb!=='cast'&&target&&target!==f.name.toLowerCase()&&target!=='monster')return say('Try '+verb.toUpperCase()+' '+f.name+'.');
   if(!c.fight||c.fight.room!==s.room)c.fight={room:s.room,hp:f.hp,battle:A?A.battle():null};
   if(A&&!c.fight.battle)c.fight.battle=A.battle();
   const B=c.fight.battle;if(B)B.round++;
   const g=gear(s);let damage=5+Math.min(8,level(c)-1)+Math.floor(Math.random()*3)+(verb==='attack'?g.attack:g.cleanse);
-  if(verb==='cast'){const x=A.act(B,'player',target,c.hp,maxHp(c));if(!x.ok){B.round--;return say(x.reason)}if(x.kind==='heal'){c.hp+=x.healing;damage=0;print('Restored '+x.healing+' HP.')}else if(x.kind==='guard'){damage=0;print(target+' protects you for two rounds.')}else damage+=x.power;}
-  if(B&&verb==='attack'&&s.items.includes('lash of the triple moon')){damage*=A.whip(B.round);if(A.whip(B.round)===2)print('Triple Moon: two strikes!');}
+  if(verb==='cast'){const x=A.act(B,'player',target,c.hp,maxHp(c),A.resource(c));if(!x.ok){B.round--;return say(x.reason)}if(x.kind==='heal'){c.hp+=x.healing;damage=0;print('Restored '+x.healing+' HP.')}else if(x.kind==='guard'){damage=0;print(target+' protects you for two rounds.')}else if(x.kind==='frenzy'){damage=0;print('Triple Moon Frenzy: your next three rounds are empowered.')}else damage+=x.power;}
+  if(B&&verb==='attack'&&s.items.includes('lash of the triple moon')){damage*=A.whip(B.round,B);if(A.whip(B.round,B)===2)print('Triple Moon: two strikes!');}
   if(damage)c.fight.hp-=B?A.mitigate(B,'enemy',damage):damage;
   if(c.fight.hp<=0){c.defeated[s.room]=true;c.fight=null;gain(f.boss?35:10);s.marks+=f.boss?15:3;s.journal.push((verb==='pacify'?'Calmed ':'Defeated ')+f.name+' at '+r.name);return say((verb==='pacify'?({wild:'You cleanse ',circuit:'You restore autonomy to ',arcane:'You free ',dream:'You transform '}[a.key]):'You defeat ')+f.name+'! '+(f.boss?'+35 XP, +15 marks. CLAIM FRAGMENT.':'+10 XP, +3 marks.'))}
   let retaliation=f.power;if(B){const action=A.enemyAction(B,f.type,c.fight.hp,f.hp);if(action){print(f.name+' uses '+action.name+'.');if(action.kind==='guard')retaliation=0;else if(action.kind==='heal'){c.fight.hp+=action.healing;retaliation=0}else retaliation+=action.power;}}

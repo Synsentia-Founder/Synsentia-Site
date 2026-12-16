@@ -74,7 +74,7 @@ window.CONFLUENCE_BRIARVEIL = [
   },
   {
     "name": "Cabinet of Charms",
-    "desc": "Wooden charms are labeled with their makers' names. A glass-fronted cabinet displays a collection of unboxed troll dolls, their colorful hair arranged in wonderfully unruly tufts. A handwritten label identifies them as Lisa the Fair's collection. EXAMINE TROLL DOLLS is an intended investigation clue."
+    "desc": "Wooden charms are labeled with their makers' names. A glass-fronted cabinet displays a collection of unboxed troll dolls, their colorful hair arranged in wonderfully unruly tufts. A handwritten label identifies them as Lisa the Fair's collection. EXAMINE TROLL DOLLS is an intended investigation clue. Beneath the cabinet, partly concealed by a loose cloth, lies another unboxed troll doll with a tiny moonstone set into its chest. A note from Lisa says this spare vessel is freely offered to a careful finder; it is empty, not a trapped spirit. It may someday house a willing spirit or emergent intelligence through guild training."
   },
   {
     "name": "Quiet Herbarium",

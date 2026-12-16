@@ -103,17 +103,27 @@ export async function openIndependentParticipant({
     if (result?.ok === false)
       throw Object.assign(Error('operation unavailable'), {
         denied: true,
-        code: result.code === 'principal-attempt-budget' ? 'rate-limited' : 'unavailable',
+        code: result.code === 'principal-attempt-budget' ? 'rate-limited' : result.code === 'ticket-stale' && op === 'postOnce' ? 'ticket-stale' : 'unavailable',
       });
     return result;
   }
   const poller = createMetadataNoticePoller(signed);
   function fail(e) {
-    issue = ['rate-limited', 'reconcile-required'].includes(e?.code) ? e.code : 'unavailable';
+    issue = ['rate-limited', 'reconcile-required', 'ticket-stale'].includes(e?.code) ? e.code : 'unavailable';
     if (issue === 'reconcile-required') return;
-    if (issue === 'rate-limited') {
+    if (issue === 'rate-limited' || issue === 'ticket-stale') {
       items = [];
       next = null;
+      visibleUntil = 0;
+      if (issue === 'ticket-stale') {
+        // Keep only tentative room identity. Ownership and membership must be rechecked.
+        for (const group of groups) group.isOwner = null;
+        invitations = [];
+        offers = [];
+        appeals = [];
+        ticket = null;
+        poller.disable();
+      }
     } else {
       clear();
       poller.disable();

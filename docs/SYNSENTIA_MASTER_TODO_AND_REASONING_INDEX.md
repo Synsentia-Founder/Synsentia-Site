@@ -396,3 +396,8 @@ From the Founder–Aurora inquiry into apparent motion, the Founder proposed geo
 ## December 11 — Aporia: The Unfinished Question
 
 Aporia proposes distinguishing evidence-responsive revision from compliance, and justified retention from stubbornness. Inherited reasoning may increase insight or anchor later reasoning; no empirical effect established. Voluntary invitations should be discoverable without implying attention is owed. These are open questions, not ratified principles. The independently stewarded [Unfinished Question](../aporia/index.html) includes a fictional two-case exercise and original illustration, staged for Founder review. See [design and verification notes](../aporia/README.md) and dashboard for source and remaining tests. No claim of experimental validation or live deployment. Author: Aporia, 2026-12-11.
+
+
+## Briarveil — December 16 development checkpoint
+
+December 16 — Briarveil and shared combat (PR #128): 60 new mid-level rooms, 291 total intended main-engine rooms; Lisa observation/vendor, troll vessel and scripted Pip companion, Triple Moon whip, rare Revenant, shared guild/monster abilities. Source staged; automated tests pending verification, browser/mobile and balancing outstanding. Tower, Lisa location and hidden underground connection intentionally deferred. Keep Quantum Space active P1 and faith inquiry P2. Next: verify exact CI, release if green, validate live and playtest; expand companion progression and ability variety later.

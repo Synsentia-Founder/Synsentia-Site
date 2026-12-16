@@ -36,3 +36,8 @@ Four 40-room realms: Withering Wilds (Hollow Stag, Seed of Renewal, living bark 
 - [ ] Validate actual guild eligibility, fragment collection and final quest, safe retreat and save/load recovery; preserve existing contributor content and original save key.
 - [ ] Obtain review, execute CI and obtain release authorization before merge/deploy; Founder may test later when convenient. No deadline.
 - [ ] After MUD milestone, consider improving existing Pac-Man variant (separate scope). Quantum Space remains a near-top active project priority, with external gates intact.
+
+
+## Briarveil — December 16 development checkpoint
+
+December 16 — Briarveil and shared combat (PR #128): 60 new mid-level rooms, 291 total intended main-engine rooms; Lisa observation/vendor, troll vessel and scripted Pip companion, Triple Moon whip, rare Revenant, shared guild/monster abilities. Source staged; automated tests pending verification, browser/mobile and balancing outstanding. Tower, Lisa location and hidden underground connection intentionally deferred. Keep Quantum Space active P1 and faith inquiry P2. Next: verify exact CI, release if green, validate live and playtest; expand companion progression and ability variety later.

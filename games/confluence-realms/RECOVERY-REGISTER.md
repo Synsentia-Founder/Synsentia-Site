@@ -41,3 +41,8 @@ Four 40-room realms: Withering Wilds (Hollow Stag, Seed of Renewal, living bark 
 ## Briarveil — December 16 development checkpoint
 
 December 16 — Briarveil and shared combat (PR #128): 60 new mid-level rooms, 291 total intended main-engine rooms; Lisa observation/vendor, troll vessel and scripted Pip companion, Triple Moon whip, rare Revenant, shared guild/monster abilities. Source staged; automated tests pending verification, browser/mobile and balancing outstanding. Tower, Lisa location and hidden underground connection intentionally deferred. Keep Quantum Space active P1 and faith inquiry P2. Next: verify exact CI, release if green, validate live and playtest; expand companion progression and ability variety later.
+
+
+## MUD stabilization and handoff — December 16
+
+December 16 — final MUD stabilization milestone: unique guild/help/cast prefixes, newline rendering repair, optional health and resonance display, five shared charges with one per five minutes of visible-page heartbeat, major guild powers, free third-round whip rhythm and charged frenzy/burst. Existing save key retained. Test coverage added; verify CI before merge and public availability separately. Ordinary energy, monster charge pools, further companion progression and remaining MUD refinements deferred. Founder requests return to non-MUD priorities after release; Quantum Space next, faith remains P2.

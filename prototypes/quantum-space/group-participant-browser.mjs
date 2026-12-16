@@ -1,30 +1,303 @@
-import {openIndependentParticipant} from './group-independent-participant.mjs';
-import {createKittyDoorbell} from './group-kitty-doorbell.mjs';
-export function createBrowserTransport(origin,fetcher=globalThis.fetch){
- const u=new URL(origin);if(u.protocol!=='https:'||u.hostname!=='127.0.0.1'||u.origin!==origin)throw Error('local TLS only');
- async function call(route,{token,...body}){const r=await fetcher(origin+'/'+route,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body),redirect:'error',credentials:'omit',cache:'no-store'});if(r.status===200)return r.json();if(r.status===429)return {ok:false,code:'principal-attempt-budget'};throw Error('transport outcome unknown')}
- return Object.freeze({challenge:q=>call('challenge',q),execute:q=>call('execute',q)});
+import { openIndependentParticipant } from './group-independent-participant.mjs';
+import { createKittyDoorbell } from './group-kitty-doorbell.mjs';
+export function createBrowserTransport(origin, fetcher = globalThis.fetch) {
+  const u = new URL(origin);
+  if (u.protocol !== 'https:' || u.hostname !== '127.0.0.1' || u.origin !== origin)
+    throw Error('local TLS only');
+  async function call(route, { token, ...body }) {
+    const r = await fetcher(origin + '/' + route, {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      redirect: 'error',
+      credentials: 'omit',
+      cache: 'no-store',
+    });
+    if (r.status === 200) return r.json();
+    if (r.status === 429) return { ok: false, code: 'principal-attempt-budget' };
+    throw Error('transport outcome unknown');
+  }
+  return Object.freeze({ challenge: (q) => call('challenge', q), execute: (q) => call('execute', q) });
 }
-export function mountIndependentBrowser({document,transport,open=openIndependentParticipant}){
- const $=id=>document.getElementById(id),bell=createKittyDoorbell();let client=null,generation=0,busy=false;
- function add(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
- function button(parent,label,fn){const e=add(parent,'button',label);e.type='button';e.onclick=()=>run(fn)}
- function notice(){const b=bell.state();$('notice').textContent=b.label;$('kitty').hidden=!b.catVisible}
- function render(){const s=client?.snapshot();$('participant').hidden=s?.state!=='enrolled';$('conversation').hidden=!s?.room;$('groups').replaceChildren();$('invites').replaceChildren();$('messages').replaceChildren();$('title').textContent=s?.groups.find(g=>g.id===s.room)?.title??'Choose a group';$('more').hidden=!s?.next;$('send').disabled=!!s?.uncertainPost;
- for(const g of s?.groups??[])button($('groups'),g.title,c=>{ $('compose').reset();return c.select(g.id)});
- for(const i of s?.invitations??[]){const p=add($('invites'),'article',i.title);button(p,'Accept',c=>c.accept(i.id));button(p,'Decline',c=>c.decline(i.id))}
- for(const m of s?.items??[]){const p=add($('messages'),'article','');if(typeof m.body==='string'){add(p,'strong',m.author);add(p,'p',m.body);button(p,'Withdraw (author only)',c=>c.withdraw(m.id));button(p,'Moderate (owner only)',c=>c.moderate(m.id,'Synthetic evaluation'))}else add(p,'p','Message '+m.state)}
- if(!s?.room)$('compose').reset();notice();
- }
- function close(){generation++;client?.close();client=null;busy=false;$('material').value='';$('receipt').value='';$('compose').reset();$('notices').checked=false;$('mascot').checked=false;bell.configure({enabled:false,mascot:false});render();$('status').textContent='Session closed.'}
- async function run(fn){if(!client||busy)return false;const g=generation,c=client;busy=true;try{const ok=await fn(c);if(g!==generation)return false;const s=c.snapshot();if(s.issue==='unavailable'||s.state==='closed'){$('compose').reset();$('notices').checked=false;c.disableNotices();bell.configure({enabled:false,mascot:false})}render();$('status').textContent=s.delivery==='committed'?(s.issue?'Accepted by server; view refresh unavailable. Do not resend.':'Accepted by server.'):s.delivery==='unknown'||s.uncertainPost?'Delivery uncertain. Do not resend; reconcile with operator.':s.issue==='rate-limited'?'Request limit reached. Message view cleared; wait before refreshing.':ok?'Completed locally.':'Unavailable; refresh or close session.';return !!ok}catch{if(g===generation)close();return false}finally{if(g===generation)busy=false}}
- $('generate').onclick=async()=>{close();const g=generation;try{const c=await open({transport});if(g!==generation){c.close();return}client=c;$('material').value=c.publicMaterial();$('status').textContent='Public material ready for local operator.'}catch{if(g===generation)$('status').textContent='Secure enrollment unavailable.'}};
- $('bind').onclick=()=>run(async c=>{c.acceptReceipt($('receipt').value);$('receipt').value='';$('material').value='';return c.refresh()});
- $('close').onclick=close;$('refresh').onclick=()=>run(c=>c.refresh());$('create').onclick=()=>run(c=>c.create('Fictional group'));$('invite').onclick=()=>run(c=>c.invite($('recipient').value));$('read').onclick=()=>run(c=>c.read());$('more').onclick=()=>run(c=>c.more());$('leave').onclick=()=>run(c=>c.leave());
- $('compose').onsubmit=e=>{e.preventDefault();if(!$('consent').checked)return;return run(async c=>{const g=generation,ok=await c.post($('body').value,true);if(g===generation&&c.snapshot().delivery==='committed')$('compose').reset();return ok})};
- function settings(){client?.disableNotices();if($('notices').checked)client?.enableNotices(true);bell.configure({enabled:$('notices').checked,mascot:$('mascot').checked});notice()}
- $('notices').onchange=settings;$('mascot').onchange=()=>{bell.configure({enabled:$('notices').checked,mascot:$('mascot').checked});notice()};$('poll').onclick=()=>run(async c=>{if(!$('notices').checked||document.hidden)return true;const g=generation,r=await c.activity();if(g===generation&&$('notices').checked)bell.signal(r);return r.ok});
- function checkExpiry(){if(client?.snapshot().state==='closed')close()}
- render();return Object.freeze({close,checkExpiry});
+export function mountIndependentBrowser({ document, transport, open = openIndependentParticipant }) {
+  let displayedRoom = null;
+  const $ = (id) => document.getElementById(id),
+    bell = createKittyDoorbell();
+  let client = null,
+    generation = 0,
+    busy = false;
+  function add(parent, tag, text) {
+    const e = document.createElement(tag);
+    e.textContent = text;
+    parent.append(e);
+    return e;
+  }
+  function button(parent, label, fn) {
+    const e = add(parent, 'button', label);
+    e.type = 'button';
+    e.onclick = () => run(fn);
+    return e;
+  }
+  function notice() {
+    const b = bell.state();
+    $('notice').textContent = b.label;
+    $('kitty').hidden = !b.catVisible;
+  }
+  function render() {
+    const s = client?.snapshot();
+    $('participant').hidden = s?.state !== 'enrolled';
+    $('conversation').hidden = !s?.room;
+    $('groups').replaceChildren();
+    $('invites').replaceChildren();
+    $('messages').replaceChildren();
+    $('title').textContent = s?.groups.find((g) => g.id === s.room)?.title ?? 'Choose a group';
+    $('more').hidden = !s?.next;
+    $('send').disabled = !!s?.uncertainPost;
+    const role = s?.groups.find((g) => g.id === s.room)?.isOwner;
+    const owner = !!role;
+    $('owner').hidden = !owner;
+    $('leave').hidden = owner || role == null;
+    $('confirmClose').checked = false;
+    $('endRoom').disabled = true;
+    if (displayedRoom !== s?.room) {
+      $('compose').reset();
+      displayedRoom = s?.room;
+    }
+    $('reference').textContent = s?.receiptCode ? 'Send reference · ' + s.receiptCode : '';
+    $('recover').hidden = !!s?.uncertainPost;
+    $('lookup').disabled = !!s?.uncertainPost;
+    if (!s?.groups.length) $('lookup').value = '';
+    $('resolve').hidden = !s?.uncertainPost;
+    $('record').textContent = s?.last
+      ? 'Last accepted message receipt ' +
+        s.last.ticket.slice(0, 8) +
+        (s.last.created ? ' · ' + new Date(s.last.created).toISOString() : '') +
+        '. Check before resending.'
+      : 'No accepted browser send recorded here.';
+    $('offers').replaceChildren();
+    $('appeals').replaceChildren();
+    for (const o of s?.offers ?? []) {
+      const p = add($('offers'), 'article', o.title + ' from ' + o.issuer);
+      button(p, 'Accept ownership', (c) => c.acceptTransfer(o.offer));
+      button(p, 'Decline ownership', (c) => c.declineTransfer(o.offer));
+    }
+    for (const a of s?.appeals ?? [])
+      add($('appeals'), 'p', a.message.slice(0, 8) + ' · ' + (a.outcome ?? 'Pending review'));
+    for (const g of s?.groups ?? [])
+      button($('groups'), g.title, (c) => {
+        $('compose').reset();
+        return c.select(g.id);
+      });
+    for (const i of s?.invitations ?? []) {
+      const p = add($('invites'), 'article', i.title);
+      button(p, 'Accept', (c) => c.accept(i.id));
+      button(p, 'Decline', (c) => c.decline(i.id));
+    }
+    for (const m of s?.items ?? []) {
+      const p = add($('messages'), 'article', '');
+      if (typeof m.body === 'string') {
+        add(p, 'strong', m.author);
+        add(p, 'p', m.body);
+        if (m.mine) button(p, 'Withdraw', (c) => c.withdraw(m.id));
+        if (owner && !m.mine)
+          statement(p, 'Private moderation reason', 'Moderate', 500, (c, text) =>
+            c.moderate(m.id, text),
+          );
+      } else {
+        add(p, 'p', 'Message ' + m.state + ' · ' + m.id.slice(0, 8));
+        if (m.canAppeal)
+          statement(p, 'Private statement for independent review', 'Appeal', 1000, (c, text) =>
+            c.appeal(m.id, text),
+          );
+      }
+    }
+    function statement(parent, label, action, max, fn) {
+      const box = add(parent, 'details', '');
+      add(box, 'summary', action);
+      const field = add(add(box, 'label', label), 'textarea', '');
+      field.maxLength = max;
+      const submit = button(box, 'Submit ' + action.toLowerCase(), (c) => fn(c, field.value));
+      submit.disabled = true;
+      field.oninput = () => {
+        submit.disabled = !field.value.trim();
+      };
+    }
+    if (!s?.room) $('compose').reset();
+    notice();
+  }
+  function close() {
+    generation++;
+    client?.close();
+    client = null;
+    busy = false;
+    $('material').value = '';
+    $('receipt').value = '';
+    $('compose').reset();
+    $('notices').checked = false;
+    $('mascot').checked = false;
+    bell.configure({ enabled: false, mascot: false });
+    render();
+    $('status').textContent = 'Session closed.';
+  }
+  async function run(fn) {
+    if (!client || busy) return false;
+    const g = generation,
+      c = client;
+    busy = true;
+    try {
+      const ok = await fn(c);
+      if (g !== generation) return false;
+      const s = c.snapshot();
+      if (s.issue === 'unavailable' || s.state === 'closed') {
+        $('compose').reset();
+        $('notices').checked = false;
+        c.disableNotices();
+        bell.configure({ enabled: false, mascot: false });
+      }
+      render();
+      if (s.resolution === 'accepted') $('compose').reset();
+      if (s.delivery === 'committed' && s.issue === 'rate-limited') {
+        $('status').textContent =
+          'Accepted by server. Request limit reached. Do not resend. Wait one minute, then refresh groups.';
+        return !!ok;
+      }
+      $('status').textContent =
+        s.resolution === 'accepted'
+          ? 'Delivery confirmed. Do not resend. Refresh groups to continue.'
+          : s.resolution === 'cancelled'
+            ? 'No matching acceptance here. Any pending send on this account was cancelled. Check the participant, reference and database before retrying.'
+            : s.delivery === 'committed'
+              ? s.issue
+                ? 'Accepted by server; view refresh unavailable. Do not resend.'
+                : 'Accepted by server.'
+              : s.delivery === 'unknown' || s.uncertainPost
+                ? 'Delivery uncertain. Do not resend. Check delivery for a message or refresh groups for other changes.'
+                : s.issue === 'rate-limited'
+                  ? 'Request limit reached. Message view cleared; wait before refreshing.'
+                  : ok
+                    ? 'Completed locally.'
+                    : 'Unavailable; refresh or close session.';
+      return !!ok;
+    } catch {
+      if (g === generation) close();
+      return false;
+    } finally {
+      if (g === generation) busy = false;
+    }
+  }
+  $('confirmClose').onchange = () => {
+    $('endRoom').disabled = !$('confirmClose').checked;
+  };
+  $('endRoom').onclick = () => {
+    if ($('confirmClose').checked) return run((c) => c.closeRoom(true));
+  };
+  $('transfer').onclick = () => run((c) => c.offerTransfer($('recipient').value));
+  $('cancelTransfer').onclick = () => run((c) => c.cancelTransfer());
+  $('recover').onclick = () => {
+    const key = $('lookup').value.trim();
+    if (!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(key)) {
+      $('status').textContent = 'Enter the full send reference.';
+      return;
+    }
+    $('lookup').value = '';
+    return run((c) => c.resolve(key));
+  };
+  $('resolve').onclick = () => run((c) => c.resolve());
+  $('generate').onclick = async () => {
+    close();
+    const g = generation;
+    try {
+      const c = await open({ transport });
+      if (g !== generation) {
+        c.close();
+        return;
+      }
+      client = c;
+      $('material').value = c.publicMaterial();
+      $('status').textContent = 'Public material ready for local operator.';
+    } catch {
+      if (g === generation) $('status').textContent = 'Secure enrollment unavailable.';
+    }
+  };
+  $('bind').onclick = () =>
+    run(async (c) => {
+      c.acceptReceipt($('receipt').value);
+      $('receipt').value = '';
+      $('material').value = '';
+      return c.refresh();
+    });
+  $('close').onclick = close;
+  $('refresh').onclick = () => run((c) => c.refresh());
+  $('create').onclick = () => run((c) => c.create('Fictional group'));
+  $('invite').onclick = () => run((c) => c.invite($('recipient').value));
+  $('read').onclick = () => run((c) => c.read());
+  $('more').onclick = () => run((c) => c.more());
+  $('leave').onclick = () => run((c) => c.leave());
+  $('compose').onsubmit = (e) => {
+    e.preventDefault();
+    if (!$('consent').checked) return;
+    return run(async (c) => {
+      const g = generation,
+        ok = await c.post($('body').value, true);
+      if (g === generation && c.snapshot().delivery === 'committed') $('compose').reset();
+      return ok;
+    });
+  };
+  function settings() {
+    client?.disableNotices();
+    if ($('notices').checked) client?.enableNotices(true);
+    bell.configure({ enabled: $('notices').checked, mascot: $('mascot').checked });
+    notice();
+  }
+  $('notices').onchange = settings;
+  $('mascot').onchange = () => {
+    bell.configure({ enabled: $('notices').checked, mascot: $('mascot').checked });
+    notice();
+  };
+  $('poll').onclick = () =>
+    run(async (c) => {
+      if (!$('notices').checked || document.hidden) return true;
+      const g = generation,
+        r = await c.activity();
+      if (g === generation && $('notices').checked) bell.signal(r);
+      return r.ok;
+    });
+  function checkExpiry() {
+    const s = client?.snapshot();
+    if (!s) return;
+    if (s.state === 'closed') {
+      close();
+      $('status').textContent = 'Session expired. Local data cleared.';
+      return;
+    }
+    if (document.hidden) {
+      $('lookup').value = '';
+      if (s.state !== 'enrolled') {
+        close();
+        return;
+      }
+      client.obscure();
+      bell.clear();
+      render();
+      $('status').textContent = 'View hidden. Refresh groups to recheck access.';
+    } else if (!s.items.length && $('messages').children.length) {
+      render();
+      $('status').textContent = 'View expired. Refresh to recheck access.';
+    }
+  }
+  render();
+  return Object.freeze({ close, checkExpiry });
 }
-if(typeof document!=='undefined'){const ui=mountIndependentBrowser({document,transport:createBrowserTransport(location.origin)});const timer=setInterval(ui.checkExpiry,1000);document.addEventListener('visibilitychange',ui.checkExpiry);addEventListener('pagehide',()=>{clearInterval(timer);ui.close()},{once:true})}
+if (typeof document !== 'undefined') {
+  const ui = mountIndependentBrowser({ document, transport: createBrowserTransport(location.origin) });
+  const timer = setInterval(ui.checkExpiry, 1000);
+  document.addEventListener('visibilitychange', ui.checkExpiry);
+  addEventListener(
+    'pagehide',
+    () => {
+      clearInterval(timer);
+      ui.close();
+    },
+    { once: true },
+  );
+}

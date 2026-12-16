@@ -1,1 +1,101 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quantum Space — independent participant</title><link rel="stylesheet" href="browser-rehearsal.css"><script type="module" src="group-participant-browser.mjs"></script></head><body><header><p class="eyebrow">Quantum Space / local synthetic pilot</p><h1>Independent participant</h1><p class="notice">Local fictional participants only. Do not enter private information. No persistent credentials, public enrollment or background delivery.</p></header><main><section><h2>Enrollment</h2><button id="generate" type="button">Generate disposable identity</button><label for="material">Public enrollment material</label><textarea id="material" readonly></textarea><label for="receipt">Trusted local operator receipt</label><textarea id="receipt" maxlength="2048"></textarea><button id="bind" type="button">Accept receipt</button><button id="close" type="button">Close session</button><p id="status" role="status"></p><div id="participant" hidden><button id="refresh" type="button">Refresh groups</button><button id="create" type="button">Create fictional group</button><h3>Invitations</h3><div id="invites"></div><h3>Groups</h3><div id="groups"></div><label><input id="notices" type="checkbox"> Enable activity notices</label><label><input id="mascot" type="checkbox"> Quantum Kitty</label><button id="poll" type="button">Check activity</button><p id="notice" role="status"></p><p id="kitty" hidden aria-hidden="true">🐈</p></div></section><section><h2 id="title">Choose a group</h2><div id="conversation" hidden><div id="messages"></div><button id="read" type="button">Refresh messages</button><button id="more" type="button" hidden>Read more</button><label for="recipient">Fictional recipient</label><select id="recipient"><option>fictional-alice</option><option>fictional-bob</option><option>fictional-eve</option></select><button id="invite" type="button">Invite</button><button id="leave" type="button">Leave group</button><form id="compose"><label for="body">Fictional message</label><textarea id="body" maxlength="4000" required></textarea><label><input id="consent" type="checkbox" required> Send to the selected group</label><button id="send">Send</button></form></div></section></main><footer>Previously received messages cannot be recalled from copies. Refresh to recheck access; session expiry clears this local view. Restricted group access is not end-to-end encryption. No real contributor enrollment.</footer></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Quantum Space — independent participant</title>
+    <link rel="stylesheet" href="browser-rehearsal.css" />
+    <script type="module" src="group-participant-browser.mjs"></script>
+  </head>
+  <body class="independent">
+    <header>
+      <p class="eyebrow">Quantum Space / local synthetic pilot</p>
+      <h1>Independent participant</h1>
+      <p class="notice">
+        Local fictional participants only. Do not enter private information. No persistent credentials,
+        public enrollment or background delivery.
+      </p>
+    </header>
+    <main>
+      <section>
+        <h2>Enrollment</h2>
+        <button id="generate" type="button">Generate disposable identity</button
+        ><label for="material">Public enrollment material</label
+        ><textarea id="material" readonly></textarea
+        ><label for="receipt">Trusted local operator receipt</label
+        ><textarea id="receipt" maxlength="2048"></textarea
+        ><button id="bind" type="button">Accept receipt</button
+        ><button id="close" type="button">Close session</button>
+        <p id="status" role="status"></p>
+        <div id="participant" hidden>
+          <button id="refresh" type="button">Refresh groups</button
+          ><button id="create" type="button">Create fictional group</button>
+          <h3>Invitations</h3>
+          <div id="invites"></div>
+          <h3>Ownership offers</h3>
+          <div id="offers"></div>
+          <h3>My appeals</h3>
+          <div id="appeals"></div>
+          <h3>Delivery</h3>
+          <p id="record" role="status"></p>
+          <p id="reference"></p>
+          <p>
+            Keep the send reference if you may need to check after reopening. It contains no message or
+            credential. Refreshing groups replaces any unused reference across your sessions.
+          </p>
+          <label for="lookup">Previous send reference for this fictional participant</label>
+          <input id="lookup" maxlength="36" autocomplete="off" />
+          <button id="recover" type="button">Check prior reference and cancel if unsent</button>
+          <button id="resolve" type="button" hidden>Check delivery and cancel if unsent</button>
+          <h3>Groups</h3>
+          <div id="groups"></div>
+          <label><input id="notices" type="checkbox" /> Enable activity notices</label
+          ><label><input id="mascot" type="checkbox" /> Quantum Kitty</label
+          ><button id="poll" type="button">Check activity</button>
+          <p id="notice" role="status"></p>
+          <p id="kitty" hidden aria-hidden="true">🐈</p>
+        </div>
+      </section>
+      <section>
+        <h2 id="title">Choose a group</h2>
+        <div id="conversation" hidden>
+          <div id="messages"></div>
+          <button id="read" type="button">Refresh from first page</button
+          ><button id="more" type="button" hidden>Next page</button>
+          <fieldset id="owner" hidden>
+            <legend>Owner controls</legend>
+            <label for="recipient">Fictional recipient</label
+            ><select id="recipient">
+              <option>fictional-alice</option>
+              <option>fictional-bob</option>
+              <option>fictional-eve</option></select
+            ><button id="invite" type="button">Invite</button
+            ><button id="transfer" type="button">Offer ownership</button>
+            <button id="cancelTransfer" type="button">Cancel ownership offer</button>
+            <p>
+              Transfer requires acceptance and clears open invitations. Closing ends access for everyone.
+            </p>
+            <label
+              ><input id="confirmClose" type="checkbox" /> I understand this closes this group for all
+              members</label
+            >
+            <button id="endRoom" type="button" disabled>Close group</button>
+          </fieldset>
+          <button id="leave" type="button">Leave group</button>
+          <form id="compose">
+            <label for="body">Fictional message</label
+            ><textarea id="body" maxlength="4000" required></textarea
+            ><label><input id="consent" type="checkbox" required /> Send to the selected group</label
+            ><button id="send">Send</button>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer>
+      Messages clear after one minute, activity checks or leaving this tab. Refresh groups after
+      returning. Each signed action costs two attempts of 24 per minute. Previously received messages
+      cannot be recalled from copies. Refresh to recheck access; session expiry clears this local view.
+      Restricted group access is not end-to-end encryption. No real contributor enrollment.
+    </footer>
+  </body>
+</html>

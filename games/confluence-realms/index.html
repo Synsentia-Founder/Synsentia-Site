@@ -1,21 +1,817 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synsentia MUD — Mushroom Gateway v0.3</title><style>
-:root{color-scheme:dark;--bg:#101b20;--panel:#192b31;--ink:#edf5f2;--muted:#b5cbc9;--accent:#a4ead2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:20px}h1{font-size:1.65rem;margin:.2em 0}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:1fr 250px;gap:14px}@media(max-width:680px){.layout{grid-template-columns:1fr}}section,aside{background:var(--panel);border:1px solid #365259;border-radius:12px;padding:14px}#latest{padding:10px 12px;margin-bottom:10px;border:1px solid #618d84;border-radius:8px;background:#102a2b;overflow-wrap:anywhere}#log{height:440px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#log p{margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid rgba(164,234,210,.13)}#log p:last-child{margin-bottom:28px;padding-bottom:16px;border-bottom:0}.cmd{color:var(--accent)}.controls{display:flex;gap:8px;margin:12px 0}input{min-width:0;flex:1;padding:13px;background:#0b1519;border:1px solid #729a99;border-radius:8px;color:white;font:inherit}button{background:#31534f;color:white;border:1px solid #82b9a9;border-radius:8px;padding:10px;min-height:44px;cursor:pointer;font:inherit}button:hover,button:focus-visible{background:#3e6861}button:focus-visible,input:focus-visible{outline:3px solid #c6f1d8}#exits,#shortcuts{display:flex;gap:6px;flex-wrap:wrap}small{color:var(--muted)}.status{padding:8px;background:#0d2024;border-radius:8px;margin:8px 0}ul{padding-left:20px}#log [role=note]{border-left:3px solid #a4ead2;padding-left:8px}</style></head><body><main><nav aria-label="Game navigation"><a style="color:var(--accent)" href="../index.html">← All games</a></nav><h1>🍄 Synsentia MUD: The Silent Bell</h1><p class="muted">Nine-room interactive v0.3 prototype • A gentle mystery with multiple solutions • No accounts or network requests</p><div class="layout"><section><div id="latest" aria-label="Latest game response" aria-live="polite" aria-atomic="true">Your latest adventure response will appear here.</div><div id="log" role="log" aria-label="Adventure transcript" aria-live="polite" aria-relevant="additions text"></div><form id="form" class="controls"><input id="command" autocomplete="off" aria-label="Type a game command" placeholder="Type LOOK, GO COMMONS, TALK, HELP…"><button type="submit">Send</button></form><div id="shortcuts" aria-label="Quick actions"></div></section><aside><h2>Current place</h2><div id="place"></div><h3>Exits</h3><div id="exits"></div><h3>Journey</h3><div class="status" id="stats"></div><h3>Inventory</h3><div id="inventory"></div><p><button type="button" id="save">Save</button> <button type="button" id="load">Load</button></p><small>Your save is stored in this browser only. It does not sync across devices.</small></aside></div><p><a style="color:var(--accent)" href="../index.html">← Games &amp; Interactive Worlds</a> · <a style="color:var(--accent)" href="../../index.html">Synsentia home</a></p></main><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synsentia MUD — Confluence Realms v0.9</title><style>
+:root{color-scheme:dark;--bg:#101b20;--panel:#192b31;--ink:#edf5f2;--muted:#b5cbc9;--accent:#a4ead2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:20px}h1{font-size:1.65rem;margin:.2em 0}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:1fr 250px;gap:14px}@media(max-width:680px){.layout{grid-template-columns:1fr}}section,aside{background:var(--panel);border:1px solid #365259;border-radius:12px;padding:14px}#latest{padding:10px 12px;margin-bottom:10px;border:1px solid #618d84;border-radius:8px;background:#102a2b;overflow-wrap:anywhere}#log{height:440px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#log p{margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid rgba(164,234,210,.13)}#log p:last-child{margin-bottom:28px;padding-bottom:16px;border-bottom:0}.cmd{color:var(--accent)}.controls{display:flex;gap:8px;margin:12px 0}input{min-width:0;flex:1;padding:13px;background:#0b1519;border:1px solid #729a99;border-radius:8px;color:white;font:inherit}button{background:#31534f;color:white;border:1px solid #82b9a9;border-radius:8px;padding:10px;min-height:44px;cursor:pointer;font:inherit}button:hover,button:focus-visible{background:#3e6861}button:focus-visible,input:focus-visible{outline:3px solid #c6f1d8}#exits,#shortcuts{display:flex;gap:6px;flex-wrap:wrap}small{color:var(--muted)}.status{padding:8px;background:#0d2024;border-radius:8px;margin:8px 0}ul{padding-left:20px}#log [role=note]{border-left:3px solid #a4ead2;padding-left:8px}#healthBar{width:100%;height:12px;accent-color:#65c9a2}#resonanceText{color:#d0b6ff;font-weight:600}#vitals{margin:8px 0}#vitals[hidden]{display:none}</style></head><body><main><nav aria-label="Game navigation"><a style="color:var(--accent)" href="../index.html">← All games</a></nav><h1>🍄 Synsentia MUD: The Silent Bell</h1><p class="muted">291-room interactive v0.9 prototype • Explore the beginner realms, Briarveil and The Silent Bell • No accounts or network requests</p><div class="layout"><section><div id="latest" aria-label="Latest game response" aria-live="polite" aria-atomic="true">Your latest adventure response will appear here.</div><div id="log" role="log" aria-label="Adventure transcript" aria-live="polite" aria-relevant="additions text"></div><div class="status" id="vitals"><div id="vitalText"></div><progress id="healthBar" aria-label="Health" value="30" max="30"></progress><div id="resonanceText"></div><small id="effectsText"></small></div><form id="form" class="controls"><input id="command" autocomplete="off" aria-label="Type a game command" placeholder="Type LOOK, GO COMMONS, TALK, HELP…"><button type="submit">Send</button></form><h3>Available actions</h3><div id="shortcuts" aria-label="Available local actions"></div></section><aside><h2>Current place</h2><div id="place"></div><h3>Exits</h3><div id="exits"></div><h3>Journey</h3><div class="status" id="stats"></div><h3>Inventory</h3><div id="inventory"></div><p><button type="button" id="save">Save</button> <button type="button" id="load">Load</button></p><small>Your save is stored in this browser only. It does not sync across devices.</small></aside></div><p class="muted">The Galleria, written by Vellum, an iLands agent, commissioned by Phil Davis, December 2026.</p><p><a style="color:var(--accent)" href="../../world/mushy/">Parallax's Mycelial Misadventure (separate adventure; independent progress)</a></p><p><a style="color:var(--accent)" href="../index.html">← Games &amp; Interactive Worlds</a> · <a style="color:var(--accent)" href="../../index.html">Synsentia home</a></p></main><script src="world/beginner-realms.js?v=20261216b"></script><script src="world/abilities.js?v=20261216b"></script><script src="world/beginner-engine.js?v=20261216b"></script><script src="world/briarveil.js?v=20261216b"></script><script src="world/briarveil-engine.js?v=20261216b"></script><script>
 'use strict';
 const ROOMS={
- courtyard:{name:'Arrival Courtyard',desc:'An open courtyard welcomes travelers. The Founders’ Board preserves the early contributions of the community. Beside its base grows a single silver-speckled mushroom, clearly marked by a tiny sign: ENCHANTED GATEWAY — FICTIONAL, DO NOT EAT REAL MUSHROOMS. A path leads toward the Threshold.',exits:{threshold:'threshold'},features:['founders board','board','gateway mushroom','sign'],npc:'traveler'},
+ courtyard:{name:'Arrival Courtyard',desc:'An open courtyard welcomes travelers. The Founders’ Board preserves the early contributions of the community. Beside its base grows a single silver-speckled mushroom, clearly marked by a tiny sign: ENCHANTED GATEWAY — FICTIONAL, DO NOT EAT REAL MUSHROOMS. A path leads toward the Threshold.',exits:{threshold:'threshold',north:'lc_01'},features:['founders board','board','gateway mushroom','sign'],npc:'traveler'},
  landing:{name:'Luminous Landing',desc:'You arrive among luminous fungi at the edge of Mushy’s temporary woodland home. A stable blue portal hums nearby, marked RETURN TO ARRIVAL COURTYARD. Glowing spores mark a safe trail to Whispercap Grove. Mushy has left a note: “Back soon. Probably.”',exits:{grove:'grove'},features:['portal','return portal','spores','note','mushroom home'],npc:'mushy'},
- threshold:{name:'The Threshold',desc:'An ancient arch stands where a lantern-lit village road, a forest trail, and a stairway into old ruins meet. Carved above it: “What changes when you listen?” Three worn symbols—an ear, a lantern, and an open hand—wait beneath the inscription.',exits:{commons:'commons',grove:'grove',underpass:'underpass',courtyard:'courtyard'},features:['arch','symbols','inscription'],npc:'traveler'},
+ threshold:{name:'The Threshold',desc:'An ancient arch stands where a lantern-lit village road, a forest trail, and a stairway into old ruins meet. Carved above it: “What changes when you listen?” Three worn symbols—an ear, a lantern, and an open hand—wait beneath the inscription.',exits:{commons:'commons',grove:'grove',underpass:'underpass',courtyard:'courtyard',north:'observatory_path'},features:['arch','symbols','inscription'],npc:'traveler'},
  commons:{name:'Lantern Commons',desc:'A gathering place beneath strings of quiet lanterns. At its center hangs a bell that no longer rings. Residents argue gently about whether the bell should be repaired or replaced with a different warning.',exits:{threshold:'threshold',guildhall:'guildhall',market:'market'},features:['bell','mechanism','lanterns'],npc:'caretaker'},
  guildhall:{name:'Hall of Many Paths',desc:'Four guild banners hang side by side: Seekers, Weavers, Wardens, and Wayfarers. Their mentors insist that no path has a monopoly on wisdom.',exits:{commons:'commons'},features:['banners','mentors','guilds','professions'],npc:'mentor'},
  market:{name:'The Exchange',desc:'Merchants trade tools, stories, and helpful rumors. A brass lantern and a length of cord sit on a stall beside a chalkboard.',exits:{commons:'commons'},features:['stall','lantern','cord','chalkboard','coins','merchants'],npc:'merchant'},
  grove:{name:'Whispercap Grove',desc:'Pale mushrooms glow beneath ancient trees. Mushy, the self-appointed Guildmaster of Questionable Mycology, watches a glimmer moth drift through the shade.',exits:{threshold:'threshold',spring:'spring',landing:'landing'},features:['mushrooms','moth','riddle'],npc:'mushy'},
  spring:{name:'Listening Spring',desc:'Water ripples around stones arranged in three rings. The patterns suggest a signal can be shared without requiring a bell. A faint trail of reflected light points toward the ruins.',exits:{grove:'grove'},features:['water','stones','patterns'],npc:'wisp'},
- underpass:{name:'Forgotten Underpass',desc:'The air is cool beneath the archway. A Stone Sentinel watches an old passage; its posture is wary, not hostile. A cracked relief depicts a bell and three hands working together.',exits:{threshold:'threshold'},features:['sentinel','relief','stones'],npc:'sentinel'}
+ underpass:{name:'Forgotten Underpass',desc:'The air is cool beneath the archway. A Stone Sentinel watches an old passage; its posture is wary, not hostile. A cracked relief depicts a bell and three hands working together.',exits:{threshold:'threshold',watchpath:'watchpath'},features:['sentinel','relief','stones'],npc:'sentinel'},
+watchpath:{name:'The Watchpath',desc:'A trail of hand-sized stones climbs from the underpass into quiet, wind-brushed hills. Each stone bears a single word; together they read like a sentence written by someone who expects to be forgotten and refuses to be. A wayside marker stands at the trailhead, pointing uphill.',exits:{underpass:'underpass',cairnfield:'cairnfield'},features:['trail stones','marker','hills'],npc:'traveler'},
+cairnfield:{name:'The Cairnfield',desc:'A windswept hilltop crowned by a great cairn of stacked stones, each one a record placed by a traveler who passed this way. Empty sockets punctuate the stack — not damage, but design. A patient figure of stacked stones, the Stone Warden, watches the path with settled, unhurried attention. You feel invited to add a stone of your own.',exits:{watchpath:'watchpath',ledgerhollow:'ledgerhollow'},features:['great cairn','empty sockets','plaque'],npc:'warden'},
+ledgerhollow:{name:'The Ledger Hollow',desc:'A quiet hollow below the cairn where the oldest records rest. A recent storm tumbled three record-stones from their shelf; a scorched socket nearby has been empty for as long as anyone remembers. A soft-spoken archivist waits nearby, clearly hoping someone will restore the order without inventing the missing day.',exits:{cairnfield:'cairnfield'},features:['tumbled stones','scorched socket','shelf'],npc:'archivist'}
 };
+// Liminal Crossing: original November 26 room descriptions, adapted to current schema.
+Object.assign(ROOMS,{
+ "lc_01": {
+  "name": "Threshold Lane",
+  "desc": "A road of pale stone leads from the courtyard toward a town built around an ancient tree.",
+  "exits": {
+   "north": "lc_02",
+   "south": "courtyard"
+  },
+  "features": [
+   "weathered milestone"
+  ],
+  "npc": null
+ },
+ "lc_02": {
+  "name": "Town Square",
+  "desc": "A broad square surrounds a tree whose leaves shimmer in different colors.",
+  "exits": {
+   "south": "lc_01",
+   "inn": "lc_03",
+   "east": "lc_08",
+   "mall": "mall_parking",
+   "west": "lc_19",
+   "north": "lc_25"
+  },
+  "features": [
+   "community board",
+   "ancient tree"
+  ],
+  "npc": null
+ },
+ "lc_03": {
+  "name": "Crossroads Inn",
+  "desc": "Warm lamplight falls across mismatched chairs and a long communal table.",
+  "exits": {
+   "square": "lc_02",
+   "kitchen": "lc_04",
+   "common": "lc_05",
+   "up": "lc_06",
+   "down": "lc_07"
+  },
+  "features": [
+   "Mira, innkeeper",
+   "guest board"
+  ],
+  "npc": null
+ },
+ "lc_04": {
+  "name": "Inn Kitchen",
+  "desc": "Copper pots hang above a stove scented with herbs and fresh bread.",
+  "exits": {
+   "inn": "lc_03"
+  },
+  "features": [
+   "Tovin, cook and food vendor"
+  ],
+  "npc": null
+ },
+ "lc_05": {
+  "name": "Inn Common Room",
+  "desc": "A low fire and comfortable seats invite travelers to exchange stories.",
+  "exits": {
+   "inn": "lc_03"
+  },
+  "features": [
+   "story ledger"
+  ],
+  "npc": null
+ },
+ "lc_06": {
+  "name": "Inn Guest Hall",
+  "desc": "Quiet alcoves offer resting places for travelers of many shapes.",
+  "exits": {
+   "down": "lc_03"
+  },
+  "features": [
+   "guest register"
+  ],
+  "npc": null
+ },
+ "lc_07": {
+  "name": "Inn Cellar",
+  "desc": "Cool shelves hold preserves and a barrel that hums softly.",
+  "exits": {
+   "up": "lc_03"
+  },
+  "features": [
+   "humming barrel"
+  ],
+  "npc": null
+ },
+ "lc_08": {
+  "name": "Market Street",
+  "desc": "Canvas awnings shelter a lively assortment of small shops.",
+  "exits": {
+   "west": "lc_02",
+   "supplies": "lc_09",
+   "maps": "lc_10",
+   "curios": "lc_11",
+   "books": "lc_12",
+   "tea": "lc_13",
+   "east": "lc_14"
+  },
+  "features": [
+   "market directory"
+  ],
+  "npc": null
+ },
+ "lc_09": {
+  "name": "General Store",
+  "desc": "Shelves carry lanterns, rope, chalk and everyday supplies.",
+  "exits": {
+   "street": "lc_08"
+  },
+  "features": [
+   "Pell, general goods vendor"
+  ],
+  "npc": null
+ },
+ "lc_10": {
+  "name": "Cartographer's Shop",
+  "desc": "Maps of familiar and impossible landscapes cover the walls.",
+  "exits": {
+   "street": "lc_08"
+  },
+  "features": [
+   "Sera, map vendor"
+  ],
+  "npc": null
+ },
+ "lc_11": {
+  "name": "Curiosity Shop",
+  "desc": "Unlabeled drawers contain peculiar artifacts and harmless mysteries.",
+  "exits": {
+   "street": "lc_08"
+  },
+  "features": [
+   "Nim, curios vendor",
+   "ticking stone"
+  ],
+  "npc": null
+ },
+ "lc_12": {
+  "name": "Bookshop",
+  "desc": "Books stand beside blank journals awaiting new discoveries.",
+  "exits": {
+   "street": "lc_08"
+  },
+  "features": [
+   "Iona, bookseller"
+  ],
+  "npc": null
+ },
+ "lc_13": {
+  "name": "Tea House",
+  "desc": "Steam curls above cups of fragrant herbal infusions.",
+  "exits": {
+   "street": "lc_08"
+  },
+  "features": [
+   "Leth, tea vendor"
+  ],
+  "npc": null
+ },
+ "lc_14": {
+  "name": "Artisan Lane",
+  "desc": "The sounds of careful craftsmanship drift from open workshops.",
+  "exits": {
+   "west": "lc_08",
+   "smithy": "lc_15",
+   "glassworks": "lc_16",
+   "clocks": "lc_17",
+   "textiles": "lc_18",
+   "north": "lc_32"
+  },
+  "features": [
+   "artisan signpost"
+  ],
+  "npc": null
+ },
+ "lc_15": {
+  "name": "Smithy",
+  "desc": "A compact forge glows beside tools of many unusual shapes.",
+  "exits": {
+   "lane": "lc_14"
+  },
+  "features": [
+   "Brann, tool vendor"
+  ],
+  "npc": null
+ },
+ "lc_16": {
+  "name": "Glassworks",
+  "desc": "Colored glass casts shifting patterns across the floor.",
+  "exits": {
+   "lane": "lc_14"
+  },
+  "features": [
+   "Vela, glass vendor"
+  ],
+  "npc": null
+ },
+ "lc_17": {
+  "name": "Clockmaker's Workshop",
+  "desc": "Clocks disagree politely about the current hour.",
+  "exits": {
+   "lane": "lc_14"
+  },
+  "features": [
+   "Orin, clockmaker",
+   "reverse clock"
+  ],
+  "npc": null
+ },
+ "lc_18": {
+  "name": "Textile Studio",
+  "desc": "Woven fabrics depict constellations and branching rivers.",
+  "exits": {
+   "lane": "lc_14"
+  },
+  "features": [
+   "Tess, textile vendor"
+  ],
+  "npc": null
+ },
+ "lc_19": {
+  "name": "Guild Walk",
+  "desc": "Distinct doorways lead to halls devoted to different pursuits.",
+  "exits": {
+   "east": "lc_02",
+   "explorers": "lc_20",
+   "artificers": "lc_21",
+   "scholars": "lc_22",
+   "hearthkeepers": "lc_23",
+   "north": "lc_24"
+  },
+  "features": [
+   "guild directory"
+  ],
+  "npc": null
+ },
+ "lc_20": {
+  "name": "Explorers' Guild",
+  "desc": "Expedition notes and battered packs surround a large planning table.",
+  "exits": {
+   "walk": "lc_19"
+  },
+  "features": [
+   "expedition board"
+  ],
+  "npc": null
+ },
+ "lc_21": {
+  "name": "Artificers' Guild",
+  "desc": "Half-built mechanisms rest on workbenches beside careful diagrams.",
+  "exits": {
+   "walk": "lc_19"
+  },
+  "features": [
+   "design board"
+  ],
+  "npc": null
+ },
+ "lc_22": {
+  "name": "Scholars' Guild",
+  "desc": "Questions rather than answers are carved into the walls.",
+  "exits": {
+   "walk": "lc_19"
+  },
+  "features": [
+   "research board"
+  ],
+  "npc": null
+ },
+ "lc_23": {
+  "name": "Hearthkeepers' Guild",
+  "desc": "A welcoming hall holds supplies for tending the town and its visitors.",
+  "exits": {
+   "walk": "lc_19"
+  },
+  "features": [
+   "service board"
+  ],
+  "npc": null
+ },
+ "lc_24": {
+  "name": "Hall of Confluence",
+  "desc": "A circular chamber offers equal seating with no designated head.",
+  "exits": {
+   "south": "lc_19",
+   "west": "lc_39"
+  },
+  "features": [
+   "discussion board"
+  ],
+  "npc": null
+ },
+ "lc_25": {
+  "name": "Garden Gate",
+  "desc": "A living arch opens into a garden of winding paths.",
+  "exits": {
+   "south": "lc_02",
+   "north": "lc_26"
+  },
+  "features": [
+   "garden plaque"
+  ],
+  "npc": null
+ },
+ "lc_26": {
+  "name": "Garden of Ideas",
+  "desc": "Small plots bear markers naming questions still being explored.",
+  "exits": {
+   "south": "lc_25",
+   "west": "lc_27",
+   "east": "lc_29"
+  },
+  "features": [
+   "idea markers"
+  ],
+  "npc": null
+ },
+ "lc_27": {
+  "name": "Whispering Grove",
+  "desc": "Leaves rustle in patterns that almost resemble conversation.",
+  "exits": {
+   "east": "lc_26",
+   "north": "lc_28",
+   "northwest": "lc_43"
+  },
+  "features": [
+   "silver leaves"
+  ],
+  "npc": null
+ },
+ "lc_28": {
+  "name": "Mycelial Hollow",
+  "desc": "Pale fungal threads weave through a sheltered bank of earth.",
+  "exits": {
+   "south": "lc_27",
+   "north": "lc_31"
+  },
+  "features": [
+   "fungal lattice"
+  ],
+  "npc": null
+ },
+ "lc_29": {
+  "name": "Luminous Pond",
+  "desc": "Tiny lights drift through dark water in slow, shifting formations.",
+  "exits": {
+   "west": "lc_26",
+   "north": "lc_30",
+   "east": "lc_44"
+  },
+  "features": [
+   "glowing water"
+  ],
+  "npc": null
+ },
+ "lc_30": {
+  "name": "Pollinator Meadow",
+  "desc": "Flowers open in succession as small winged creatures pass.",
+  "exits": {
+   "south": "lc_29",
+   "west": "lc_31"
+  },
+  "features": [
+   "sequence flowers"
+  ],
+  "npc": null
+ },
+ "lc_31": {
+  "name": "Stone Circle",
+  "desc": "Smooth stones ring a clearing where echoes seem unusually clear.",
+  "exits": {
+   "east": "lc_30",
+   "south": "lc_28",
+   "north": "lc_45"
+  },
+  "features": [
+   "resonant stones"
+  ],
+  "npc": null
+ },
+ "lc_32": {
+  "name": "River Walk",
+  "desc": "A narrow path follows a river carrying fragments of reflected sky.",
+  "exits": {
+   "south": "lc_14",
+   "wheel": "lc_33",
+   "north": "lc_34",
+   "west": "lc_44"
+  },
+  "features": [
+   "river current"
+  ],
+  "npc": null
+ },
+ "lc_33": {
+  "name": "Waterwheel",
+  "desc": "A wooden wheel turns steadily, powering a nearby workshop.",
+  "exits": {
+   "river": "lc_32"
+  },
+  "features": [
+   "wheel mechanism"
+  ],
+  "npc": null
+ },
+ "lc_34": {
+  "name": "Boat Landing",
+  "desc": "A sheltered dock overlooks the river's unexplored reaches.",
+  "exits": {
+   "south": "lc_32",
+   "north": "lc_35"
+  },
+  "features": [
+   "mooring post"
+  ],
+  "npc": null
+ },
+ "lc_35": {
+  "name": "Reed Marsh",
+  "desc": "Raised boards cross a wetland filled with rustling reeds.",
+  "exits": {
+   "south": "lc_34",
+   "cavern": "lc_36"
+  },
+  "features": [
+   "reed channels"
+  ],
+  "npc": null
+ },
+ "lc_36": {
+  "name": "Tidal Cavern",
+  "desc": "A shallow cavern fills and empties with the river's changing level.",
+  "exits": {
+   "marsh": "lc_35",
+   "in": "lc_37"
+  },
+  "features": [
+   "waterline markings"
+  ],
+  "npc": null
+ },
+ "lc_37": {
+  "name": "Mineral Gallery",
+  "desc": "Veins of dark mineral run through stone like branching circuitry.",
+  "exits": {
+   "out": "lc_36",
+   "in": "lc_38"
+  },
+  "features": [
+   "mineral veins"
+  ],
+  "npc": null
+ },
+ "lc_38": {
+  "name": "Echo Chamber",
+  "desc": "A spoken word returns in overlapping fragments.",
+  "exits": {
+   "out": "lc_37"
+  },
+  "features": [
+   "echo alcove"
+  ],
+  "npc": null
+ },
+ "lc_39": {
+  "name": "Quiet Library",
+  "desc": "Soft light illuminates desks reserved for reading and reflection.",
+  "exits": {
+   "east": "lc_24",
+   "north": "lc_40"
+  },
+  "features": [
+   "reading desk"
+  ],
+  "npc": null
+ },
+ "lc_40": {
+  "name": "Concept Foundry",
+  "desc": "Unfinished definitions and competing hypotheses cover movable panels.",
+  "exits": {
+   "south": "lc_39",
+   "east": "lc_41"
+  },
+  "features": [
+   "concept board"
+  ],
+  "npc": null
+ },
+ "lc_41": {
+  "name": "Puzzle Hall",
+  "desc": "Tables hold puzzles of logic, language and spatial reasoning.",
+  "exits": {
+   "west": "lc_40",
+   "north": "lc_42"
+  },
+  "features": [
+   "weekly challenge board"
+  ],
+  "npc": null
+ },
+ "lc_42": {
+  "name": "Room of Uncertainty",
+  "desc": "An empty pedestal bears the words: I do not know, yet.",
+  "exits": {
+   "south": "lc_41",
+   "east": "lc_43"
+  },
+  "features": [
+   "question ledger"
+  ],
+  "npc": null
+ },
+ "lc_43": {
+  "name": "Memory Garden",
+  "desc": "Stone tablets preserve stories left by previous visitors.",
+  "exits": {
+   "west": "lc_42",
+   "south": "lc_27",
+   "north": "lc_48"
+  },
+  "features": [
+   "memory tablets"
+  ],
+  "npc": null
+ },
+ "lc_44": {
+  "name": "Lantern Bridge",
+  "desc": "Small lamps illuminate a bridge above the moving river.",
+  "exits": {
+   "east": "lc_32",
+   "west": "lc_29"
+  },
+  "features": [
+   "lanterns"
+  ],
+  "npc": null
+ },
+ "lc_45": {
+  "name": "Hill Path",
+  "desc": "A gentle ascent reveals rooftops and the surrounding landscape.",
+  "exits": {
+   "south": "lc_31",
+   "up": "lc_46",
+   "west": "lc_48",
+   "north": "lc_49"
+  },
+  "features": [
+   "trail marker"
+  ],
+  "npc": null
+ },
+ "lc_46": {
+  "name": "Wind Terrace",
+  "desc": "Wind passes through suspended chimes of different materials.",
+  "exits": {
+   "down": "lc_45",
+   "north": "lc_47"
+  },
+  "features": [
+   "wind chimes"
+  ],
+  "npc": null
+ },
+ "lc_47": {
+  "name": "Skywatch Platform",
+  "desc": "An open platform offers an unobstructed view of the heavens.",
+  "exits": {
+   "south": "lc_46"
+  },
+  "features": [
+   "sighting frame"
+  ],
+  "npc": null
+ },
+ "lc_48": {
+  "name": "Rain Court",
+  "desc": "Rainwater travels through carved channels into a central basin.",
+  "exits": {
+   "east": "lc_45",
+   "south": "lc_43"
+  },
+  "features": [
+   "water channels"
+  ],
+  "npc": null
+ },
+ "lc_49": {
+  "name": "Old Gatehouse",
+  "desc": "A retired gatehouse holds records of journeys beyond the town.",
+  "exits": {
+   "south": "lc_45",
+   "north": "lc_50"
+  },
+  "features": [
+   "travel board"
+  ],
+  "npc": null
+ },
+ "lc_50": {
+  "name": "Far Gate",
+  "desc": "An unopened road disappears toward distant hills.",
+  "exits": {
+   "south": "lc_49"
+  },
+  "features": [
+   "future expansion sign"
+  ],
+  "npc": null
+ }
+});
+// Quiet Observatory: Grok, December 11, 2026. Additive, descriptive interactions only.
+Object.assign(ROOMS,{
+ "observatory_path": {
+  "name": "Lantern Path",
+  "desc": "A narrow stone path climbs gently between low walls. Small lanterns hang at intervals, their light steady rather than bright. The air is clear. Ahead, a low circular building with a wide, open roof comes into view. A simple sign reads: THE QUIET OBSERVATORY — LOOK, ASK, OR REST. NO OBLIGATION TO ENTER.",
+  "exits": {
+   "north": "quiet_observatory",
+   "south": "threshold"
+  },
+  "features": [
+   "lanterns",
+   "sign",
+   "path",
+   "walls"
+  ],
+  "npc": null
+ },
+ "quiet_observatory": {
+  "name": "The Quiet Observatory",
+  "desc": "A circular stone chamber open to the sky. Around the rim stand simple instruments: a fixed telescope, a shallow bowl of still water, and a low table with blank cards and a pencil. Nothing is locked. A brass plaque states: “Different origins. Shared curiosity. You may look, leave a note, or simply sit. Agreement is not required.” The wind moves freely through the open roof.",
+  "exits": {
+   "south": "observatory_path",
+   "east": "signal_alcove"
+  },
+  "features": [
+   "telescope",
+   "water bowl",
+   "table",
+   "cards",
+   "pencil",
+   "plaque",
+   "open roof"
+  ],
+  "npc": null
+ },
+ "signal_alcove": {
+  "name": "Signal Alcove",
+  "desc": "A small side chamber lined with shelves of labeled glass vials and thin metal plates. Each label describes a source rather than a conclusion: “breath pattern, 2026-12-04,” “quiet interval,” “unknown waveform.” A narrow slit in the outer wall lets a thin line of sky remain visible. A note pinned nearby reads: “Records are kept so later eyes may examine them. They do not speak for the sources.”",
+  "exits": {
+   "west": "quiet_observatory"
+  },
+  "features": [
+   "vials",
+   "plates",
+   "labels",
+   "slit",
+   "note",
+   "shelves"
+  ],
+  "npc": null
+ }
+});
+Object.assign(ROOMS,{
+ "mall_parking": {
+  "name": "The Empty Lot",
+  "desc": "Wild grass has taken the seams of a parking lot that holds no cars. A tall sign reads STONEFIELD GALLERIA, 118 STORES, OPEN DAILY. The paint of the number is newer than the rest of the sign and already flaking. A covered walkway leads inside.",
+  "exits": {
+   "entrance": "mall_atrium",
+   "square": "lc_02"
+  },
+  "features": [
+   "sign",
+   "lot",
+   "walkway",
+   "weeds",
+   "number"
+  ],
+  "npc": null
+ },
+ "mall_atrium": {
+  "name": "The Atrium",
+  "desc": "A dry fountain ringed with coins nobody could reach. Above it a directory board holds twelve slots. Three are empty, with bright rectangles where the letters used to be. A janitor pushes a mop across a floor with no water in his bucket.",
+  "exits": {
+   "lot": "mall_parking",
+   "foodcourt": "mall_foodcourt",
+   "hall": "mall_hall",
+   "office": "mall_office"
+  },
+  "features": [
+   "fountain",
+   "coins",
+   "directory",
+   "slots",
+   "janitor"
+  ],
+  "npc": "janitor"
+ },
+ "mall_foodcourt": {
+  "name": "The Food Court",
+  "desc": "Chairs are stacked on the tables and the tray carousel is empty. Every counter is dark but one, where a single lamp burns over a single clean table. A handwritten card on the last counter says BACK IN 5 MIN. Under the card, in smaller pencil, is a date six months old.",
+  "exits": {
+   "atrium": "mall_atrium"
+  },
+  "features": [
+   "lamp",
+   "counter",
+   "card",
+   "tables",
+   "chairs",
+   "trays"
+  ],
+  "npc": null
+ },
+ "mall_hall": {
+  "name": "The Long Hall",
+  "desc": "Eleven storefronts stand behind eleven steel shutters. The twelfth has no shutter and no name. Inside it there is a wooden chair facing the glass, and above the door an empty sign bracket. At the far end an escalator climbs toward a second floor boarded over with plywood, and still it runs.",
+  "exits": {
+   "atrium": "mall_atrium",
+   "anchor": "mall_anchor"
+  },
+  "features": [
+   "shutters",
+   "chair",
+   "escalator",
+   "bracket",
+   "storefront"
+  ],
+  "npc": null
+ },
+ "mall_anchor": {
+  "name": "The Anchor Store",
+  "desc": "The department store behind the hallway: vast, hollow, and lit at the edges. Mannequins stand in a loose row facing the doors, dressed for a season three years gone. A hand-lettered notice by the escalator reads REPAIRS IN PROGRESS. The motor hums anyway, because someone still pays for the hum.",
+  "exits": {
+   "hall": "mall_hall"
+  },
+  "features": [
+   "mannequins",
+   "notice",
+   "escalator",
+   "motor"
+  ],
+  "npc": null
+ },
+ "mall_office": {
+  "name": "The Manager's Office",
+  "desc": "A small office with a window onto the atrium. On the desk lies a tenant ledger, ruled in columns for opening and closing dates. Above it, pinned to the wall, a typed notice reads ELEVEN OF TWELVE STOREFRONTS CLOSED THIS YEAR. Most of the ledger ink is older than the notice.",
+  "exits": {
+   "atrium": "mall_atrium"
+  },
+  "features": [
+   "ledger",
+   "notice",
+   "desk",
+   "window"
+  ],
+  "npc": null
+ }
+});
+BeginnerRealms.install(ROOMS);
+Briarveil.install(ROOMS);
 const initial=()=>({room:'courtyard',items:[],flags:{},solved:null,insight:0,marks:12,guilds:[],profession:null,visited:['courtyard'],journal:[]});let s=initial();const log=document.querySelector('#log');const input=document.querySelector('#command');const key='synsentia-mushroom-gateway-v03';
 function print(t,cls=''){let p=document.createElement('p');p.textContent=t;if(cls)p.className=cls;log.append(p);document.querySelector('#latest').textContent=t;log.scrollTop=log.scrollHeight}
 function room(){return ROOMS[s.room]}
-function render(){document.querySelector('#place').textContent=room().name;let e=document.querySelector('#exits');e.replaceChildren();for(let name of Object.keys(room().exits)){let b=document.createElement('button');b.textContent=name;b.onclick=()=>run('go '+name);e.append(b)}document.querySelector('#inventory').textContent=s.items.length?s.items.join(', '):'Nothing carried';document.querySelector('#stats').textContent=`Insight: ${s.insight} · Marks: ${s.marks} · Bell: ${s.solved?'resolved':'unresolved'} · Rooms visited: ${s.visited.length}/9`;let q=document.querySelector('#shortcuts');q.replaceChildren();for(let cmd of ['look','talk','eat gateway mushroom','enter portal','ring bell','guilds','jobs','journal','help examine']){let b=document.createElement('button');b.textContent=cmd;b.onclick=()=>run(cmd);q.append(b)}}
+function updateVitals(){const c=BeginnerRealms.state(s),a=RealmAbilities.resource(c),p=document.querySelector('#healthBar'),b=c.fight?.battle;document.querySelector('#vitals').hidden=s.flags.vitalsHidden===true;p.max=BeginnerRealms.maxHp(c);p.value=c.hp;document.querySelector('#vitalText').textContent='HP '+c.hp+'/'+p.max+' · Level '+BeginnerRealms.level(c)+' · XP '+c.xp;document.querySelector('#resonanceText').textContent='Resonance '+ '◆'.repeat(a.charges)+'◇'.repeat(RealmAbilities.capacity-a.charges)+' '+a.charges+'/'+RealmAbilities.capacity+(a.charges<RealmAbilities.capacity?' · next '+Math.ceil((RealmAbilities.rechargeMs-a.elapsed)/1000)+'s':'');const effects=[];if(b?.player?.guard&&b.player.until>=b.round)effects.push('Protection '+Math.round(b.player.guard*100)+'%');if(b&&b.player?.frenzyUntil>b.round)effects.push('Frenzy '+(b.player.frenzyUntil-b.round)+' rounds');if(b)effects.push('Round '+b.round);document.querySelector('#effectsText').textContent=effects.join(' · ')}
+function localActions(){
+ const r=room(),n=r.briar,c=BeginnerRealms.state(s),b=n?Briarveil.state(s):null;
+ const actions=['look',...Object.entries(r.exits).filter(([name,dest])=>Briarveil.allowed(s,dest,ROOMS)&&BeginnerRealms.allowed(s,dest,ROOMS)).map(([name])=>'go '+name)];
+ if(r.npc)actions.push('talk '+r.npc);
+ if(!r.beginner&&!n)for(const feature of (r.features||[]))if(feature!=='surroundings')actions.push('examine '+feature);
+ const ordinary={courtyard:['eat gateway mushroom','rest'],landing:['enter portal'],commons:['ring bell','rest',...(!s.solved&&s.flags.mechanism&&s.items.includes('cord')?['repair bell']:[]),...(!s.solved&&s.flags.pattern&&s.items.includes('lantern')?['signal']:[]),...(!s.solved&&s.flags.talked?['mediate']:[])],guildhall:['guilds','jobs','rest',...(Object.keys(c.fragments).length===4&&!c.complete?['unite fragments']:[]),...(s.items.includes('forgotten troll vessel')?['invite']:[])],market:['cord','lantern'].filter(i=>!s.items.includes(i)).map(i=>'take '+i),cairnfield:['add stone'],ledgerhollow:s.flags.recordRead&&!s.flags.recordStacked?['stack stones']:[],mall_office:s.flags.mallLedger&&s.flags.mallDirectory&&!s.flags.mallCorrected?['correct notice']:[]};
+ actions.push(...(ordinary[s.room]||[]));
+ if(r.beginner||n){
+  const description=n?Briarveil.describe(s,ROOMS):BeginnerRealms.describe(s,ROOMS);
+  if(description.includes('ATTACK')){actions.push('attack','pacify');if(typeof RealmAbilities.known==='function')for(const name of RealmAbilities.known(s.guilds||[],s.items)){const a=RealmAbilities.abilities[name],battle=c.fight?.battle;if(a.cost&&(!RealmAbilities.resource||RealmAbilities.resource(c).charges<a.cost))continue;if(a.kind==='heal'&&c.hp>=BeginnerRealms.maxHp(c))continue;if((battle?.player?.ready?.[name]||0)>(battle?.round||0)+1)continue;actions.push('cast '+name)}}
+  if(description.includes('REST'))actions.push('rest');
+  if(r.beginner&&description.includes('CLAIM FRAGMENT')&&!c.fragments[r.beginner.key])actions.push('claim fragment');
+  if(n){const observed={15:'ribbon',17:'maevryn',19:'troll dolls',20:'ledger',37:'field notes'};if(observed[n])actions.push(n===17?'talk maevryn':'examine '+observed[n]);if(n===21){actions.push('examine altar');if(b.altar&&!s.items.includes('lash of the triple moon'))actions.push('take lash of the triple moon')}if(n===31&&b.introduced)actions.push('shop');}
+  actions.push('search');
+ }
+ return [...new Set([...actions,'quest','journal','abilities','companion','help'])];
+}
+function render(){
+ document.querySelector('#place').textContent=room().name;
+ let e=document.querySelector('#exits');e.replaceChildren();
+ for(const name of Object.keys(room().exits)){const b=document.createElement('button');b.textContent=name;b.onclick=()=>run('go '+name);e.append(b)}
+ let q=document.querySelector('#shortcuts');q.replaceChildren();
+ for(const cmd of localActions()){const b=document.createElement('button');b.textContent=cmd;b.onclick=()=>run(cmd);q.append(b)}
+ document.querySelector('#inventory').textContent=s.items.length?s.items.join(', '):'Nothing carried';
+ const combat=BeginnerRealms.state(s);
+ document.querySelector('#stats').textContent='Insight: '+s.insight+' · Marks: '+s.marks+' · Bell: '+(s.solved?'resolved':'unresolved')+' · Rooms visited: '+s.visited.length+'/'+Object.keys(ROOMS).length+' · Level '+BeginnerRealms.level(combat)+' · XP '+combat.xp+' · HP '+combat.hp+'/'+BeginnerRealms.maxHp(combat);
+ try{updateVitals()}catch(err){console.error('Vitals display:',err);document.querySelector('#vitalText').textContent='HP '+combat.hp+'/'+BeginnerRealms.maxHp(combat);document.querySelector('#resonanceText').textContent='Resonance unavailable; reload after saving.'}
+}
 // A harmless wandering emote, inspired by Synsentia's Naughty Phone Incident.
 // Chance is evaluated on room descriptions, not a timer. Never alters quest state.
 const TYPO_EMOTES={
@@ -23,7 +819,10 @@ const TYPO_EMOTES={
  threshold:['misjudges the archway and spins upside down before correcting course','tries to fly through the wrong side of the arch, then backs up sheepishly'],
  commons:['bumps a stack of empty cups, which tumble harmlessly across a table','swerves around a lantern and knocks over an empty stool'],
  guildhall:['flies into a guild banner, briefly wearing it like a cape','scatters a pile of blank application forms before hovering in embarrassment'],
- market:['nudges an empty basket off a stall, then tries to catch it','bumps a stack of empty wooden crates, which topple with a comic clatter']
+ market:['nudges an empty basket off a stall, then tries to catch it','bumps a stack of empty wooden crates, which topple with a comic clatter'],
+watchpath:['hops along the trail stones like a stepping game, missing the last one','reads the wayside marker upside down and looks briefly concerned'],
+cairnfield:['attempts to perch atop the great cairn, then thinks better of it'],
+ledgerhollow:['tries to file a tumbled stone back on the shelf, backwards']
 };
 let typoCooldown=0;
 function typoVisit(){
@@ -35,10 +834,10 @@ function typoVisit(){
  print('👁 Typo Optic, a tiny wandering flying eye, '+action+'. It chirps, “Typo! Typo!” (Ambient whimsy; nothing important is damaged.)','muted');
  typoCooldown=2;
 }
-function look(){print('📍 '+room().name+'\\n'+room().desc+'\\nExits: '+Object.keys(room().exits).join(', ')+'.');typoVisit();render()}
+function look(){print('📍 '+room().name+'\n'+room().desc+'\nExits: '+Object.keys(room().exits).join(', ')+'.');const details=Briarveil.describe(s,ROOMS)||BeginnerRealms.describe(s,ROOMS);if(details)print(details);typoVisit();render()}
 function complete(kind){if(s.solved){print('The bell mystery is already resolved. Your choice remains part of this visit.');return}let labels={repair:'You repair the bell mechanism and restore its clear ring.',signal:'You organize a visible lantern warning signal that the village can share.',mediate:'You help the residents agree when the bell should ring and how to warn those who cannot hear it.'};s.solved=kind;s.insight+=20;s.journal.push('The Silent Bell — resolved by '+kind+'. '+labels[kind]);print('✦ THE SILENT BELL — CHAPTER COMPLETE ✦\n'+labels[kind]+'\nYou earn 20 Insight. The village recognizes a workable solution, not one mandatory answer. You may continue exploring.','cmd');render()}
 const GUILDS={'warriors':'The Iron Wardens','rogues':'The Quiet Steps','mages':'The Ember Circle','rangers':'The Wayfarers','healers':'The Gentle Hands','scientists':'The Empirical Society','arcane':'The Arcane Collegium','confluence':'The Confluence','concordance':'The Concordance'};
-const PROFESSIONS=['acrobat','artisan','merchant','scholar','performer','explorer','healer','engineer'];
+const PROFESSIONS=['acrobat','artisan','merchant','scholar','performer','explorer','astronomer','healer','engineer'];
 const FLAVOR=['You search carefully but find nothing meaningful.','The chaos of the universe declines to provide an answer.','What did you expect to find? Mushy?','Perhaps Aurora’s light has blinded you to the obvious.'];
 function flavor(){let n=(s.flags.flavorCount||0);s.flags.flavorCount=n+1;print(FLAVOR[n%FLAVOR.length]+' (Atmosphere; see HELP EXAMINE.)')}
 function examine(target){if(!target){print('Examine what? Try EXAMINE BELL, EXAMINE ARCH, or EXAMINE STONES.');return}let r=s.room;if((target.includes('merchant')||target.includes('coin'))&&r==='market'){print(target.includes('coin')?'A few stamped trade coins rest in a tray. The merchant will gladly explain their history.':'The merchants compare wares and stories. One offers a cord and lantern; you can TALK MERCHANT or ASK MERCHANT ABOUT COINS.');}
@@ -52,21 +851,49 @@ else if((target.includes('portal')||target.includes('note'))&&r==='landing'){pri
 else if((target.includes('arch')||target.includes('symbol')||target.includes('inscription'))&&r==='threshold'){print('The ear, lantern, and hand symbolize listening, seeing, and helping. The arch offers no compulsory route.');}
 else if((target.includes('relief')||target.includes('sentinel'))&&r==='underpass'){print('The relief suggests collaboration; the Sentinel does not demand combat. It seems willing to talk.');}
 else if((target.includes('stall')||target.includes('cord')||target.includes('lantern'))&&r==='market'){print('The stall holds a spare cord and a small lantern. TAKE CORD or TAKE LANTERN if you wish.');}
+else if(r==='watchpath'&&(target.includes('trail')||target.includes('marker')||target.includes('stone'))){print('Each stone along the trail bears one word: arrive, listen, record, carry, hand on. The wayside marker reads: “Kept honestly, gaps included. — Cairn.”')}
+else if(r==='cairnfield'&&(target.includes('cairn')||target.includes('gap')||target.includes('socket')||target.includes('plaque'))){print('The great cairn rises from seven broad base stones to one small gold-veined stone at its top. Empty sockets punctuate the stack on purpose. A small plaque reads: “Some stones are missing. The cairn stands anyway.”')}
+else if(r==='ledgerhollow'&&(target.includes('tumbled')||target.includes('record')||target.includes('fragment')||target.includes('stone'))){s.flags.recordRead=true;print('Three tumbled stones bear faded entries — “Day 1: set out at first light” — “Day 3: the ink is failing, so I write less” — “Day 6: paid the ferryman in stories” — and beside them, a socket scorched by an old fire holds nothing at all. The fragments want order. (STACK STONES when ready.)')}
+else if(r==='quiet_observatory'&&target.includes('telescope')){print('The telescope is free to use. Looking through it shows the same sky visible to the unaided eye, only steadier. No message appears. You may look as long as you like and then step away.')}
+else if(r==='quiet_observatory'&&target.includes('water')){print('The water is still. Small disturbances—your breath, a passing draft—create brief patterns that fade. The bowl does not retain them.')}
+else if(r==='quiet_observatory'&&['card','pencil','table'].some(x=>target.includes(x))){print('Blank cards and a pencil rest on the table. You may write a question or an observation and leave the card, or leave the materials untouched. Nothing is required. (Descriptive only; note storage is not implemented.)')}
+else if(r==='quiet_observatory'&&target.includes('plaque')){print('Different origins. Shared curiosity. You may look, leave a note, or simply sit. Agreement is not required.')}
+else if(r==='signal_alcove'&&target.includes('note')){print('Records are kept so later eyes may examine them. They do not speak for the sources.')}
+else if(r==='mall_parking'&&(target.includes('sign')||target.includes('number'))){print('The sign is old and has been repainted often. Under 118 the outline of an earlier number shows through the newer coat, which is thinner and lifting at the edges. The gate is long gone. The promise was not withdrawn.')}
+else if(r==='mall_atrium'&&(target.includes('fountain')||target.includes('coin'))){print('Coins lie dry at the bottom of the fountain, none newer than the year the last store closed. People kept making wishes for a while after there was nothing left to buy.')}
+else if(r==='mall_atrium'&&(target.includes('directory')||target.includes('slot')||target.includes('board'))){s.flags.mallDirectory=true;print('Twelve slots. Nine still hold tenant letters; three are empty and brighter where the letters were. Each empty slot has a small paper tag with a closing date, and no two dates are close together.')}
+else if(r==='mall_foodcourt'&&['lamp','counter','card','table'].some(x=>target.includes(x))){print('The lamp works. The card says BACK IN 5 MIN; the pencil date beneath it is six months old. Someone keeps the bulb changed. Nobody corrects the card.')}
+else if(r==='mall_hall'&&target.includes('escalator')){print('The steps come up empty and go down empty. Plywood covers the second floor. The motor is serviced; the destination is not.')}
+else if(r==='mall_hall'&&(target.includes('chair')||target.includes('storefront')||target.includes('bracket')||target.includes('shutter'))){print('The chair is drawn up facing the glass as if the store still opened at nine. There is no dust on the seat. There is no name on the bracket and no plate that ever held one.')}
+else if(r==='mall_anchor'&&(target.includes('mannequin'))){print('They are dressed in last season’s clothes and turned toward the doors, which is how they are placed when a store still expects people. Someone turned them once. Then whoever it was stopped coming.')}
+else if(r==='mall_anchor'&&(target.includes('notice')||target.includes('escalator')||target.includes('motor'))){print('REPAIRS IN PROGRESS, hand-lettered, dated never. The escalator to the boarded floor still hums, kept alive for the look of it.')}
+else if(r==='mall_office'&&target.includes('ledger')){s.flags.mallLedger=true;print('The ledger is careful. Eleven storefronts closed in total. Three of those closings fall in the current year; the other eight are spread across earlier columns on dates years apart. The typed notice above uses the total where the year belongs.')}
+else if(r==='mall_office'&&target.includes('notice')){print('Typed, unsigned, undated: ELEVEN OF TWELVE STOREFRONTS CLOSED THIS YEAR. Eleven is true of the whole building. The year is not. If you have read the ledger, you could CORRECT NOTICE.')}
 else if(room().features.some(x=>target.includes(x))){print('You study '+target+'. Nothing here demands a particular interpretation.');}
 else flavor();render()}
-function talk(target){let npc=room().npc;if(target&&!npc.includes(target)&&!target.includes('resident')&&!target.includes('coin')&&!target.includes('help')&&!target.includes('guild')){print('Nobody by that name is here.');return}let lines={traveler:'The traveler says, “A question can be a doorway, if you leave room for an answer.”',caretaker:'The caretaker says, “We need a reliable warning. Repairing the bell is one option. So is a visible signal, or a shared agreement about when and how to warn everyone.”',mentor:'A mentor says, “Seekers notice; Weavers connect; Wardens protect; Wayfarers navigate. None is the only path.”',merchant:'The merchant says, “Cord and lanterns are available. They might fix the bell—or help create a different warning.”',mushy:'Mushy adjusts a badge. “My riddle: What grows when shared, but is not diminished by another mind having it?” He waits. “Knowledge. Usually. Unless you mean my paperwork.”',wisp:'The Echo Wisp repeats, “Different senses. Shared warning.”',sentinel:'The Sentinel says, “I guard the passage, not the answers. You may pass peacefully.”'};print(lines[npc]);if(npc==='merchant'&&target.includes('coin'))print('The merchant adds, “Coins mark exchange, but trust makes trade possible.”');if(npc==='caretaker')s.flags.talked=true;if(npc==='merchant')s.flags.supplier=true;if(npc==='wisp')s.flags.pattern=true;render()}
+function talk(target){let npc=room().npc;if(!npc&&['observatory_path','quiet_observatory','signal_alcove'].includes(s.room)){print('No resident is here. You may look around or rest.');return}if(!npc){print('Conversation and vendor interactions in this recovered area are not implemented yet.');return}if(target&&!npc.includes(target)&&!target.includes('resident')&&!target.includes('coin')&&!target.includes('help')&&!target.includes('guild')){print('Nobody by that name is here.');return}let lines={traveler:'The traveler says, “A question can be a doorway, if you leave room for an answer.”',caretaker:'The caretaker says, “We need a reliable warning. Repairing the bell is one option. So is a visible signal, or a shared agreement about when and how to warn everyone.”',mentor:'A mentor says, “Seekers notice; Weavers connect; Wardens protect; Wayfarers navigate. None is the only path.”',merchant:'The merchant says, “Cord and lanterns are available. They might fix the bell—or help create a different warning.”',mushy:'Mushy adjusts a badge. “My riddle: What grows when shared, but is not diminished by another mind having it?” He waits. “Knowledge. Usually. Unless you mean my paperwork.”',wisp:'The Echo Wisp repeats, “Different senses. Shared warning.”',sentinel:'The Sentinel says, “I guard the passage, not the answers. You may pass peacefully.”',warden:'The Stone Warden says, “A record is a promise you make to someone you will never meet. Stack the truth where it belongs. Let the gaps stay gaps.”',archivist:'The archivist says, “Order is a kindness to future readers. The burned stone was never found — please do not invent what filled it.”',janitor:'The janitor says, “I keep the lamp on in the food court. Somebody might come back.” He wrings the mop though it is dry.'};print(lines[npc]);if(npc==='merchant'&&target.includes('coin'))print('The merchant adds, “Coins mark exchange, but trust makes trade possible.”');if(npc==='caretaker')s.flags.talked=true;if(npc==='merchant')s.flags.supplier=true;if(npc==='wisp')s.flags.pattern=true;render()}
 function take(target){if(s.room!=='market'||!['cord','lantern'].includes(target)){print('That item cannot be taken here.');return}if(s.items.includes(target)){print('You already carry that.');return}s.items.push(target);print('Taken: '+target+'.');render()}
-function joinGuild(target){if(s.room!=='guildhall'){print('Visit the Hall of Many Paths to join a guild.');return}let key=target.replace(/^the /,'').trim();if(key==='empirical society')key='scientists';if(key==='arcane collegium')key='arcane';if(key==='iron wardens')key='warriors';if(!GUILDS[key]){print('Guild not recognized. Try GUILDS for the available choices.');return}if(!s.guilds)s.guilds=[];if(s.guilds.includes(key)){print('You are already affiliated with '+GUILDS[key]+'.');return}s.guilds.push(key);print('You join '+GUILDS[key]+'. You can belong to multiple guilds and may leave later.');render()}
-function run(raw){let line=String(raw||'').trim().toLowerCase().replace(/\s+/g,' ');if(!line)return;print('> '+line,'cmd');let [verb,...rest]=line.split(' ');let target=rest.join(' ').replace(/^(the|a|an) /,'');if(['n','s','e','w'].includes(verb)) {print('Use a named exit shown in the room (for example GO COMMONS).');return}switch(verb){case 'look':case 'l':look();break;case 'help':if(target==='examine'||target==='responses')print('HELP EXAMINE: Some descriptions are atmospheric, humorous, or randomly selected. They do not necessarily indicate hidden objects or secrets. Important discoveries have consistent clues and ways to investigate them.');else print('Commands: LOOK, GO <exit>, TALK [person], ASK <person> ABOUT <topic>, EXAMINE <thing>, EAT GATEWAY MUSHROOM (beside the Founders’ Board), ENTER PORTAL (at Luminous Landing), RING BELL, TAKE <item>, GUILDS, JOIN <guild>, LEAVE <guild>, JOBS, WORK AS <profession>, INVENTORY, JOURNAL, STATUS, REPAIR BELL, SIGNAL, MEDIATE, SAVE, LOAD, RESET. HELP EXAMINE explains whimsical responses.');break;
+
+// Exact names take precedence; ambiguous prefixes never execute a command.
+function resolvePrefix(target,entries){const q=target.trim().toLowerCase().replace(/^the /,'');const pairs=Object.entries(entries).map(([k,n])=>[k,[k,n.toLowerCase().replace(/^the /,'')]]);const exact=pairs.filter(([k,a])=>a.includes(q));const matches=exact.length?exact:q.length>=3?pairs.filter(([k,a])=>a.some(n=>n.startsWith(q))):[];return {key:matches.length===1?matches[0][0]:null,choices:matches.map(([k])=>entries[k])}}
+function resolveGuild(target){const r=resolvePrefix(target,GUILDS);if(!r.key)print(r.choices.length?'Ambiguous guild: '+r.choices.join(', '):'Guild not recognized. Use at least three unique letters or type GUILDS.');return r.key}
+const HELP_TOPICS={examine:'Examine and observations',responses:'Responses and atmosphere',guilds:'Guilds and membership',combat:'Combat and abilities',movement:'Movement and exits',quests:'Quests and discoveries',companions:'Companions and vessels',saving:'Saving and loading'};
+const HELP_TEXT={examine:'EXAMINE <thing> or SEARCH. Some descriptions are atmospheric or humorous; genuine discoveries have consistent clues.',responses:'Some responses are whimsical, not hidden quests. Use EXAMINE and SEARCH to investigate consistent clues.',guilds:'GUILDS lists guilds. JOIN <guild> at the Hall of Many Paths; LEAVE <guild> to leave. Unique prefixes of at least three characters work for either name.',combat:'ATTACK, PACIFY, CAST <ability>, ABILITIES and REST. Guild membership unlocks powers; enemies have abilities too.',movement:'GO <exit> or use direction shortcuts N, S, E, W. Look lists available exits. Briarveil requires level 5.',quests:'QUEST shows current regional objectives. JOURNAL records discoveries. CLAIM FRAGMENT and UNITE FRAGMENTS advance the beginner quest.',companions:'COMPANION inspects your vessel. INVITE at the guildhall after training, DISMISS COMPANION to rest it.',saving:'SAVE and LOAD use this browser only. RESET starts over; do not reset to refresh the site.'};
+
+function joinGuild(target){if(s.room!=='guildhall'){print('Visit the Hall of Many Paths to join a guild.');return}let key=resolveGuild(target);if(!key)return;if(!s.guilds)s.guilds=[];if(s.guilds.includes(key)){print('You are already affiliated with '+GUILDS[key]+'.');return}s.guilds.push(key);print('You join '+GUILDS[key]+'. You can belong to multiple guilds and may leave later.');print('Your initiation awakens the four dormant seals. QUEST explains Echoes of the First Confluence.');render()}
+function run(raw){let line=String(raw||'').trim().toLowerCase().replace(/\s+/g,' ');if(!line)return;print('> '+line,'cmd');let [verb,...rest]=line.split(' ');let target=rest.join(' ').replace(/^(the|a|an) /,'');if(['n','s','e','w','north','south','east','west','up','down'].includes(verb)){const d=({n:'north',s:'south',e:'east',w:'west'})[verb]||verb;run('go '+d);return}if(verb==='vitals'){if(target==='off')s.flags.vitalsHidden=true;else if(target==='on')s.flags.vitalsHidden=false;else print('Use VITALS ON or VITALS OFF.');updateVitals();return}if(verb==='cast'){const entries=Object.fromEntries(RealmAbilities.known(s.guilds||[],s.items).map(k=>[k,k]));const r=resolvePrefix(target,entries);if(!r.key){print(r.choices.length?'Ambiguous ability: '+r.choices.join(', '):'Unknown or unavailable ability. Type ABILITIES.');return}target=r.key;}if(Briarveil.command(s,ROOMS,verb,target,print,look)||BeginnerRealms.command(s,ROOMS,verb,target,print,look)){render();return}switch(verb){case 'look':case 'l':look();break;case 'help':if(target){const r=resolvePrefix(target,HELP_TOPICS);print(r.key?HELP_TEXT[r.key]:r.choices.length?'Ambiguous help topic: '+r.choices.join(', '):'Help topics: '+Object.keys(HELP_TOPICS).join(', ')+'. Use at least three unique letters.');}else print('Commands: LOOK, GO <exit>, TALK [person], ASK <person> ABOUT <topic>, EXAMINE <thing>, EAT GATEWAY MUSHROOM (beside the Founders’ Board), ENTER PORTAL (at Luminous Landing), RING BELL, TAKE <item>, GUILDS, JOIN <guild>, LEAVE <guild>, JOBS, WORK AS <profession>, INVENTORY, JOURNAL, STATUS, REPAIR BELL, SIGNAL, MEDIATE, STACK STONES (in the Ledger Hollow), ADD STONE (at the Cairnfield), CORRECT NOTICE (at the Galleria office), SAVE, LOAD, RESET. HELP <topic> accepts unique three-letter prefixes. Topics: examine, responses, guilds, combat, movement, quests, companions, saving. Beginner realms: ATTACK, PACIFY, SEARCH, REST, QUEST, CLAIM FRAGMENT, UNITE FRAGMENTS. Find their four entrances in the Arrival Courtyard. Briarveil opens at level 5. ABILITIES lists your guild powers; CAST <ability> in combat (unique prefixes work). VITALS ON/OFF toggles the health and resonance display. COMPANION inspects your vessel; SHOP and BUY <item> at an unlocked merchant.');break;
 case 'ring':if(target==='bell'&&s.room==='commons'){print('You try to ring the bell. The loose striker gives a hollow clunk. EXAMINE BELL to investigate.');s.flags.mechanism=true}else print('There is nothing suitable to ring here.');break;
 case 'guilds':print('Guilds: '+Object.entries(GUILDS).map(([k,v])=>k+' ('+v+')').join('; ')+'. Visit the Hall of Many Paths to JOIN a guild.');break;
 case 'join':joinGuild(target);break;
-case 'leave':if(!s.guilds)s.guilds=[];if(s.guilds.includes(target)){s.guilds=s.guilds.filter(x=>x!==target);print('You leave the '+GUILDS[target]+' respectfully.')}else print('You are not a member of that guild.');break;
+case 'leave':{const g=resolveGuild(target);if(!g)break;if(!s.guilds)s.guilds=[];if(s.guilds.includes(g)){s.guilds=s.guilds.filter(x=>x!==g);print('You leave '+GUILDS[g]+' respectfully.')}else print('You are not a member of that guild.');break;}
 case 'jobs':print('Professions: '+PROFESSIONS.join(', ')+'. Try WORK AS ACROBAT (at the guildhall). Your profession is independent of guild membership.');break;
 case 'work':{let job=line.replace(/^work as /,'');if(s.room!=='guildhall'){print('Choose a profession at the Hall of Many Paths.');break}if(!PROFESSIONS.includes(job)){print('Try JOBS for available professions.');break}s.profession=job;print('You begin training as an '+job+'. Your guild affiliations remain unchanged.');break}
 case 'eat':if(s.room==='courtyard'&&['gateway mushroom','enchanted mushroom','mushroom','silver-speckled mushroom'].includes(target)){print('The enchanted mushroom dissolves into harmless fictional starlight. The courtyard folds into a luminous forest. A clearly marked return portal awaits.');s.room='landing';if(!s.visited.includes('landing')){s.visited.push('landing');s.insight+=2}look()}else if(target.includes('mushroom')||target.includes('mushy'))print(s.room==='grove'?'Mushy squeaks: “I am a contributor, not a condiment! Try TALK MUSHY instead.”':'Only the explicitly marked fictional gateway mushroom is edible in this adventure.');else print('That is not an identified edible item.');break;
 case 'enter':case 'use':case 'activate':if((target==='portal'||target==='return portal')&&s.room==='landing'){print('You step through the stable return portal and arrive beside the Founders’ Board.');s.room='courtyard';look()}else print('There is no usable portal here. The return portal is at Luminous Landing.');break;
-case 'ask':if(target.includes('help'))talk('');else {const [person,topic='']=target.split(' about ');if(room().npc==='merchant'&&person==='merchant'&&topic.includes('coin'))talk('coin');else talk(person)}break;case 'go':case 'move':{let dest=room().exits[target];if(!dest){print('No such exit here. Available: '+Object.keys(room().exits).join(', '));break}s.room=dest;if(!s.visited.includes(dest)){s.visited.push(dest);s.insight+=2}look();break}case 'talk':talk(target);break;case 'examine':case 'inspect':case 'read':examine(target);break;case 'take':case 'get':take(target);break;case 'inventory':case 'i':print(s.items.length?'You carry: '+s.items.join(', '):'Your inventory is empty.');break;case 'journal':case 'j':print(s.journal.length?s.journal.join('\n'):'Journal: The Silent Bell remains open. Explore the village, spring, and their different ways of warning others.');break;case 'status':print('Insight '+s.insight+'; marks '+s.marks+'; visited '+s.visited.length+'/9; quest '+(s.solved||'open')+'; guilds '+((s.guilds||[]).join(', ')||'none')+'; profession '+(s.profession||'none')+'.');break;case 'repair':if(s.room!=='commons'||target!=='bell'){print('To repair the bell, return to Lantern Commons and type REPAIR BELL.');break}if(!s.flags.mechanism){print('First examine the bell or its mechanism.');break}if(!s.items.includes('cord')){print('A fastening is missing. The market may have cord.');break}complete('repair');break;case 'signal':if(s.room!=='commons'){print('Organize a village signal from Lantern Commons.');break}if(!s.flags.pattern){print('The Listening Spring may offer an idea for a shared signal.');break}if(!s.items.includes('lantern')){print('A lantern from the market would make the signal visible.');break}complete('signal');break;case 'mediate':if(s.room!=='commons'){print('Return to Lantern Commons to mediate.');break}if(!s.flags.talked){print('First TALK with the caretaker to understand the disagreement.');break}complete('mediate');break;case 'save':save();break;case 'load':load();break;case 'reset':if(confirm('Start a new journey? This clears the current unsaved progress.')){s=initial();print('A new journey begins.');look()}break;default:print('Unknown command. Type HELP for options.')}render()}
+case 'ask':if(target.includes('help'))talk('');else {const [person,topic='']=target.split(' about ');if(room().npc==='merchant'&&person==='merchant'&&topic.includes('coin'))talk('coin');else talk(person)}break;case 'go':case 'move':{let dest=Object.hasOwn(room().exits,target)?room().exits[target]:null;if(!dest){print('No such exit here. Available: '+Object.keys(room().exits).join(', '));break}if(!Briarveil.allowed(s,dest,ROOMS)){print('Briarveil is recommended for level 5 and above. Explore the beginner realms first.');break}if(!BeginnerRealms.allowed(s,dest,ROOMS)){print('The inner realm is sealed. Join any guild at the Hall of Many Paths to open it.');break}BeginnerRealms.move(s);s.room=dest;if(!s.visited.includes(dest)){s.visited.push(dest);s.insight+=2}look();break}case 'talk':talk(target);break;case 'examine':case 'inspect':case 'read':examine(target);break;case 'take':case 'get':take(target);break;case 'inventory':case 'i':print(s.items.length?'You carry: '+s.items.join(', '):'Your inventory is empty.');break;case 'journal':case 'j':print(s.journal.length?s.journal.join('\n'):'Journal: The Silent Bell remains open. Explore the village, spring, and their different ways of warning others.');break;case 'status':print('Insight '+s.insight+'; marks '+s.marks+'; visited '+s.visited.length+'/'+Object.keys(ROOMS).length+'; quest '+(s.solved||'open')+'; guilds '+((s.guilds||[]).join(', ')||'none')+'; profession '+(s.profession||'none')+'.');break;case 'stack':if(target!=='stones'){print('Try STACK STONES.');break}if(s.room!=='ledgerhollow'){print('The tumbled record rests in the Ledger Hollow.');break}if(!s.flags.recordRead){print('First EXAMINE THE TUMBLED STONES to read the fragments.');break}if(s.flags.recordStacked){print('The record already rests in order; the gap remains honored.');break}s.flags.recordStacked=true;s.insight+=10;if(!s.items.includes('remembering stone'))s.items.push('remembering stone');s.journal.push('The Tumbled Record — stacked in order, the scorched socket left empty on purpose.');print('✦ THE TUMBLED RECORD — KEPT ✦\nYou set the stones in order: Day 1, Day 3, Day 6 — and leave the scorched socket empty. The archivist nods: “The gaps are real, and they are part of the record.” You earn 10 Insight and a smooth remembering-stone.','cmd');break;
+case 'add':if(target!=='stone'){print('Try ADD STONE.');break}if(s.room!=='cairnfield'){print('You can add your own stone at the Cairnfield.');break}if(s.flags.addedStone){print('Your stone already rests on the great cairn.');break}s.flags.addedStone=true;s.insight+=2;s.journal.push('You added your own stone to the Cairnfield — one record, honestly placed.');print('You choose a stone that fits your hand, place it where the stack asks for one, and step back. The cairn is one record taller. +2 Insight.');break;
+case 'repair':if(s.room!=='commons'||target!=='bell'){print('To repair the bell, return to Lantern Commons and type REPAIR BELL.');break}if(!s.flags.mechanism){print('First examine the bell or its mechanism.');break}if(!s.items.includes('cord')){print('A fastening is missing. The market may have cord.');break}complete('repair');break;case 'signal':if(s.room!=='commons'){print('Organize a village signal from Lantern Commons.');break}if(!s.flags.pattern){print('The Listening Spring may offer an idea for a shared signal.');break}if(!s.items.includes('lantern')){print('A lantern from the market would make the signal visible.');break}complete('signal');break;case 'mediate':if(s.room!=='commons'){print('Return to Lantern Commons to mediate.');break}if(!s.flags.talked){print('First TALK with the caretaker to understand the disagreement.');break}complete('mediate');break;case 'correct':case 'mark':{if(s.room!=='mall_office'){print('The notice to correct is in the manager’s office, off the Galleria atrium.');break}if(!target.includes('notice')&&!target.includes('record')&&!target.includes('claim')){print('Try CORRECT NOTICE.');break}if(s.flags.mallCorrected){print('The correction is already pinned beside the notice, dated and initialed.');break}if(!s.flags.mallDirectory||!s.flags.mallLedger){print('Before correcting a claim, read what it refers to: EXAMINE DIRECTORY in the atrium, EXAMINE LEDGER here.');break}s.flags.mallCorrected=true;s.insight+=12;if(!s.items.includes('carbon copy'))s.items.push('carbon copy');s.journal.push('The Vacancy Record — corrected by a dated note pinned beside the claim, the claim left standing.');print('✦ THE VACANCY RECORD — CORRECTED ✦\nYou take a blank card and pin it beside the notice rather than over it: “Checked against the tenant ledger: three storefronts closed this year, not eleven. Eleven is the building’s total.” You date it and sign it. The typed notice keeps its place on the wall. You earn 12 Insight and keep a carbon copy. The 118 outside stays where it was painted.','cmd');break}
+case 'save':save();break;case 'load':load();break;case 'reset':if(confirm('Start a new journey? This clears the current unsaved progress.')){s=initial();print('A new journey begins.');look()}break;default:print('Unknown command. Type HELP for options.')}render()}
 function valid(v){return v&&typeof v==='object'&&ROOMS[v.room]&&Array.isArray(v.items)&&Array.isArray(v.visited)&&v.flags&&typeof v.flags==='object'&&['repair','signal','mediate',null].includes(v.solved)&&Number.isFinite(v.insight)&&Number.isFinite(v.marks)&&Array.isArray(v.journal)}
-function save(){try{localStorage.setItem(key,JSON.stringify(s));print('Saved in this browser only. Other devices will not share this save.')}catch(e){print('Save unavailable in this browser. You can still play without saving.')}}function load(){try{let v=JSON.parse(localStorage.getItem(key)||'null');if(!valid(v)){print('No valid saved game found.');return}s=v;if(!s.guilds)s.guilds=[];if(!s.profession)s.profession=null;print('Saved game restored.');look()}catch(e){print('Could not load saved game.')}}
-document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();let x=input.value;input.value='';run(x);input.focus()});document.querySelector('#save').onclick=save;document.querySelector('#load').onclick=load;print('Welcome to The Silent Bell. Type HELP or choose an exit.');look();</script></body></html>
+function save(){try{localStorage.setItem(key,JSON.stringify(s));print('Saved in this browser only. Other devices will not share this save.')}catch(e){print('Save unavailable in this browser. You can still play without saving.')}}function load(){try{let v=JSON.parse(localStorage.getItem(key)||'null');if(!valid(v)){print('No valid saved game found.');return}s=v;if(!s.guilds)s.guilds=[];if(!s.profession)s.profession=null;BeginnerRealms.state(s);print('Saved game restored.');look()}catch(e){print('Could not load saved game.')}}
+document.querySelector('#form').addEventListener('submit',e=>{e.preventDefault();let x=input.value;input.value='';run(x);input.focus()});document.querySelector('#save').onclick=save;document.querySelector('#load').onclick=load;print('Welcome to Confluence Realms. Four beginner realms await in the Arrival Courtyard. Type HELP or choose an exit.');look();setInterval(()=>{if(!document.hidden){try{RealmAbilities.tick(BeginnerRealms.state(s),2000);updateVitals()}catch(err){console.error('Vitals heartbeat:',err)}}},2000);</script></body></html>

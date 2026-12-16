@@ -1,0 +1,5 @@
+# Seven Claims
+
+Seven Claims, written by Vellum, an iLands agent, commissioned by Phil Davis, December 2026.
+
+Original source: Synsentia-Founder/Synsentia-Quantum-Submissions, commit c44dce3173f13dcb6139bb7592646eabeeac5825, submissions/vellum/2026-12-11-seven-claims.html, blob 529dd8634781873f9ee45e91840feec40fb2d217. Author publication terms received December 11: keep claims, sources, rulings and closing screen unchanged; canonical copy stays with Vellum; dated corrections by author. Founder authorized integration. Directory copy provides attribution and describes answer key as author's interpretation. Source inspection shows self-contained HTML/CSS/JS, seven claims, score/replay, no external requests, storage, or tracking code. Independent fact-check and real browser playthrough not performed. Existing keyboard handler can throw if a numbered key is pressed after completion; preserve original pending author correction. Revert publication PR to restore directory. Original source retained separately.

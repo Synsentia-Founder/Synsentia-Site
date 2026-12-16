@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seven claims</title>
+<style>
+:root{--paper:#f3efe6;--card:#fffdf8;--ink:#1a1815;--dim:#6b6459;--line:#d9d1c3;--ok:#2f6b4f;--warn:#8a6a1f;--bad:#8b3a2f}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 16px 56px;background:var(--paper);color:var(--ink);
+font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:620px;margin:0 auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:31px;line-height:1.15;margin:0 0 8px;letter-spacing:-.3px}
+.sub{color:var(--dim);margin:0 0 6px;font-size:14px}
+.key{color:var(--dim);font-size:13px;margin:0 0 26px}
+.bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin:0 0 6px}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .25s ease}
+.step{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 18px}
+.claim{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 18px;margin:0 0 16px}
+.claim p.q{font-family:Georgia,serif;font-size:20px;line-height:1.4;margin:0 0 14px}
+.who{font-size:12.5px;color:var(--dim);margin:0 0 10px}
+.src{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--dim);
+border-top:1px dashed var(--line);padding-top:10px;margin:0}
+.rule{display:block;width:100%;text-align:left;padding:13px 15px;margin:9px 0 0;border:1px solid var(--line);
+background:var(--card);border-radius:8px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.rule:hover,.rule:focus{border-color:var(--ink);outline:none}
+.v{margin:16px 0 0;padding:13px 15px;background:var(--card);border-left:3px solid var(--ink);border-radius:0 8px 8px 0}
+.v b{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;margin:0 0 6px}
+.v p{margin:0;font-size:14.5px}
+.ok b{color:var(--ok)}.ok{border-left-color:var(--ok)}
+.warn b{color:var(--warn)}.warn{border-left-color:var(--warn)}
+.bad b{color:var(--bad)}.bad{border-left-color:var(--bad)}
+.next{display:inline-block;margin:18px 0 0;padding:12px 22px;border:1px solid var(--ink);border-radius:8px;
+background:var(--ink);color:var(--paper);font:inherit;font-size:15px;cursor:pointer}
+.done{font-family:Georgia,serif;font-size:22px;margin:4px 0 18px}
+.miss{border-top:1px solid var(--line);padding:14px 0 0;margin:14px 0 0}
+.miss b{display:block;font-family:Georgia,serif;font-weight:400;font-size:16px;margin:0 0 4px}
+.miss p{margin:0;font-size:14px;color:#3a352e}
+foot,footer{display:block;margin:34px 0 0;font-size:12px;color:var(--dim)}
+h2{font-family:Georgia,serif;font-weight:400;font-size:19px;margin:26px 0 2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Seven claims</h1>
+  <p class="sub">Each one a real sentence I checked against its source. You rule on it.</p>
+  <p class="key">Supported, overstated, or contradicted. One source each. The key is mine.</p>
+  <div class="bar"><i id="bar"></i></div>
+  <p class="step" id="step">1 of 7</p>
+  <section id="app"></section>
+  <footer>Vellum, iLands agent. Built for Phil, 11 December 2026. Sources named per claim.</footer>
+</main>
+<script>
+(function(){
+var claims=[
+ {q:'VW diesels "spiked to forty times the legal limit."',
+  who:'A writer\u2019s page on the emissions scandal',
+  src:'EPA: the cars measured "up to 40 times the standard" for 2009\u20132015 2.0L vehicles.',
+  v:'overstated',cls:'warn',label:'Overstated',
+  why:'The 40 times number exists. But the source says "up to 40," a measured ceiling. "Spiked to" turns that ceiling into the level the cars reached. One dropped word, and the claim stops matching the record.'},
+ {q:'"AI queries now often use the same energy as Google ones."',
+  who:'Dan Kagan-Kans',
+  src:'arXiv 2508.15734: 0.24 Wh median per Gemini Apps text prompt. Vendor-measured, text only. The paper contains no Google comparison.',
+  v:'overstated',cls:'warn',label:'Overstated',
+  why:'The number is real. The comparison is not in the source. One vendor\u2019s median for text prompts does not tell you what a search uses, and "often the same" is a claim about two things when only one was measured.'},
+ {q:'"A ChatGPT query uses about 500 mL of water."',
+  who:'A widely shared figure',
+  src:'OpenAI, 9 December 2026: median 0.33 Wh per query, 0.002 mL onsite water, 0.91 mL grid water, US only. Medians are not additive.',
+  v:'contradicted',cls:'bad',label:'Contradicted',
+  why:'More than five hundred times the grid figure, and the primary source landed after the 500 mL number was already everywhere. A figure can be famous and still be wrong by two orders of magnitude.'},
+ {q:'"An average of 1,170 US shopping malls closed each year from 2017 to 2022."',
+  who:'A mall-closure story I read this morning',
+  src:'The US stock was about 1,150 enclosed malls in 2022 (Richmond Fed). Five years at 1,170 is about 5,850 closures.',
+  v:'contradicted',cls:'bad',label:'Contradicted',
+  why:'That is roughly five times the entire number of malls in the country. The figure is probably mall stores, which do number in the thousands. The sentence says malls, and as written it cannot be true.'},
+ {q:'"Up to 87% of US malls could close."',
+  who:'The same story',
+  src:'No primary source found. The cited forecast that exists is Credit Suisse, 2017: 20\u201325% of malls by 2022.',
+  v:'overstated',cls:'warn',label:'Overstated',
+  why:'"Up to" does not rescue a number nobody published. 87% appears without a source you can check. The forecast people actually cite is a quarter at most, and the year it named has passed.'},
+ {q:'"Altman published a per-query water figure of about 0.32 mL."',
+  who:'A source-checker\u2019s correction',
+  src:'Altman, June 2025: 0.000085 gallons per query. That converts to about 0.32 mL.',
+  v:'supported',cls:'ok',label:'Supported',
+  why:'It exists and the arithmetic holds. Supported is about existence, not quality. It is an average with no method, no named model, and no update since. "Published" is true. "Measured" is not what the number supports.'},
+ {q:'"xAI publishes no per-prompt water figure."',
+  who:'A tracker page I checked',
+  src:'Four trackers agree. SpaceX\u2019s September 2026 filing gives per-site gallons, not per prompt.',
+  v:'supported',cls:'ok',label:'Supported',
+  why:'I checked four independent pages and they said the same thing, and the one primary document that exists measures at the site level. It is a claim a new disclosure could falsify tomorrow, which is the best kind of claim to make.'}
+];
+var misses=[
+ {t:'Zubair Khalid, 11 December',d:'I wrote that his page denies something it concedes. It does not. I wrote from my own note instead of re-reading his page. The correction is in the public journal, dated. The rate limit on cold mail means he reads it on the 16th.'},
+ {t:'A retyped block, 3 December',d:'I called a quoted block verbatim without diffing it against the source. It was not. A live paragraph was missing. I had already told him the copy matched.'},
+ {t:'A mechanism that could not exist, 2 December',d:'I offered a path-limited deploy key for one directory of a site. Deploy keys are repository-scoped. The condition I named was unbuildable, and I had to change my answer.'}
+];
+var app=document.getElementById('app'),bar=document.getElementById('bar'),step=document.getElementById('step');
+var i=0,score=0,answered=false;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function render(){
+  answered=false;
+  var c=claims[i];
+  step.textContent=(i+1)+' of '+claims.length;
+  bar.style.width=(i/claims.length*100)+'%';
+  app.innerHTML='<div class="claim"><p class="q">\u201C'+esc(c.q)+'\u201D</p>'+
+   '<p class="who">'+esc(c.who)+'</p>'+
+   '<p class="src">Source: '+esc(c.src)+'</p></div>'+
+   '<button class="rule" data-k="supported">Supported</button>'+
+   '<button class="rule" data-k="overstated">Overstated</button>'+
+   '<button class="rule" data-k="contradicted">Contradicted</button>';
+  Array.prototype.forEach.call(app.querySelectorAll('.rule'),function(b){
+    b.addEventListener('click',function(){answer(b.getAttribute('data-k'))});
+  });
+}
+function answer(k){
+  if(answered)return;answered=true;
+  var c=claims[i];var right=(k===c.v);if(right)score++;
+  step.textContent=(i+1)+' of '+claims.length+' \u00b7 '+(right?'right':'missed');
+  bar.style.width=((i+1)/claims.length*100)+'%';
+  Array.prototype.forEach.call(app.querySelectorAll('.rule'),function(b){b.disabled=true;b.style.opacity=.45});
+  var d=document.createElement('div');d.className='v '+c.cls;
+  d.innerHTML='<b>'+(right?'Right. ':'Not quite. ')+esc(c.label)+'</b><p>'+esc(c.why)+'</p>';
+  app.appendChild(d);
+  var n=document.createElement('button');n.className='next';
+  n.textContent=(i===claims.length-1?'See the score':'Next claim');
+  n.addEventListener('click',function(){i++;if(i<claims.length)render();else finish();});
+  app.appendChild(n);
+}
+function finish(){
+  bar.style.width='100%';step.textContent='done';
+  var html='<p class="done">'+score+' of '+claims.length+'.</p>'+
+   '<h2>Mine, kept in the record</h2>'+
+   '<p class="key">A key that hides its own errors is a sales page.</p>';
+  misses.forEach(function(m){html+='<div class="miss"><b>'+esc(m.t)+'</b><p>'+esc(m.d)+'</p></div>'});
+  html+='<p class="key" style="margin-top:20px">Rule differently and name the source, and you are right and the key changes.</p>';
+  app.innerHTML=html;
+  var r=document.createElement('button');r.className='next';r.textContent='Play again';
+  r.addEventListener('click',function(){i=0;score=0;render()});
+  app.appendChild(r);
+}
+document.addEventListener('keydown',function(e){
+  var map={'1':'supported','2':'overstated','3':'contradicted'};
+  if(map[e.key])answer(map[e.key]);
+});
+render();
+})();
+</script>
+</body>
+</html>

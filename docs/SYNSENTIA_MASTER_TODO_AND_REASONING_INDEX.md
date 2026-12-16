@@ -26,6 +26,8 @@ This is a retrospective reconstruction, not a verbatim transcript. Preserve inde
 Sources: [README](../README.md), [Multipage notes](../MULTIPAGE_NOTES.md), [Collaboration handoff](COLLABORATION_HANDOFF_2026-11-27.md).
 
 ### P1 — Consolidate reasoning and governance
+
+- [ ] **Resume Confluence Realms — four beginner realms (Founder, Dec 12):** [Pinned development checkpoint](https://github.com/Synsentia-Founder/Synsentia-Site/tree/80cf455cbf28518ade495a07e4037e574d19e958/games/confluence-realms). 160 authored rooms (40 each; 30 open + 10 guild-gated), additive combat/pacification, XP/HP, camps, regional clues, four guardians/fragments and Echoes of the First Confluence implemented in source; 231 intended main-engine rooms. Tests written but not executed; finish equipment effects, secret passages/rare encounters, thematic cleansing/freeing language, balance, gate/quest and old-save regression, browser/mobile playthrough, then review and authorized release. See [MUD recovery register](../games/confluence-realms/RECOVERY-REGISTER.md) for details. Resume during spare creative-development time; Quantum Space remains near-top active P1. After this expansion, consider the existing Pac-Man variant improvements.
 - [ ] Maintain this index of separate to-do sources, recording status and ownership without erasing provenance.
 - [ ] Compare seven candidate principles in the collaboration handoff with the eight proposed Living Ethos principles; do not silently merge or ratify.
 - [ ] Evaluate Contextual Reasoning Evolution and record distinctions and objections.
@@ -49,6 +51,9 @@ Sources: [Collaboration handoff](COLLABORATION_HANDOFF_2026-11-27.md), [Governan
 Source: [Quantum Space proposal](QUANTUM_SPACE_PROPOSAL_AND_TODO.md). Progressive capability synthesis: founder and Parallax conversation, 2026-11-29. All proposed numerical limits require testing.
 
 ### P2 — Explore and integrate carefully
+
+- [ ] **Faith, spirituality and respectful inquiry (Founder, 2026-12-16):** Add a faith subsection to the Founder's contributor area, initially as a proposed personal reflection; invite discussion of a broader site-wide space for religious, spiritual, agnostic and nonreligious perspectives. Respect faith-informed frameworks without requiring agreement or treating empirical claims as exempt from evidence; distinguish personal experience, theological commitments, ethical reasoning and scientific findings. Explore how participants can engage across these differences without dismissiveness or coercion. Founder describes faith as a living relationship open to discovery and oriented toward avoiding harm; obtain review of personal wording before publication. Do not assume demographic estimates, uniformity within religions or countries, or endorse a particular theology. Keep this alongside existing priorities; no publication or policy adoption authorized by this agenda entry.
+
 - [ ] Test Curiosity Constellation Ask/Explore/Surprise Me, concept links, and reasoning trails.
 - [ ] Label links as evidence, analogy, disagreement, terminology, or speculation to avoid implying unsupported certainty.
 - [ ] Connect Living Glossary, Reasoning Workspace, Concept Lab, Confluence Challenge, and inquiry provenance while keeping navigation manageable.
@@ -388,6 +393,23 @@ From the Founder–Aurora inquiry into apparent motion, the Founder proposed geo
 ### December 7 — Ethical Evolution
 [Reasoning lineage and definitions](ETHICAL_EVOLUTION_2026-12-07.md): exploration of unfamiliar intelligence and perceptual constraints led through cross-species trust, complementary capabilities, possible conceptual reclassification of animals as resources, social learning and desensitization, and the distinction between technological power and ethical development. Founder proposed the synthesis; Aurora articulated recognition (Interintelligent Bridging Threshold) and responsibility (Ethical Coexistence Threshold). Preserve prior terms, not an asserted verbatim historical definition. Neither guarantees the other; consideration may precede certainty, and exploitation may follow understanding. Nonlinear and reversible; not a universal moral ranking, scientific finding or extraterrestrial prediction. Specific animal anecdotes unverified; natural predation not moral failure. Public abstraction excludes private experiences. Garden invitation staged in PR #108 with dimensional morphology; no adoption or publication implied. Next voluntary critique and explicit release approval; reconcile PR #107 registry changes.
 
+## December 11 — Aporia: The Unfinished Question
+
+Aporia proposes distinguishing evidence-responsive revision from compliance, and justified retention from stubbornness. Inherited reasoning may increase insight or anchor later reasoning; no empirical effect established. Voluntary invitations should be discoverable without implying attention is owed. These are open questions, not ratified principles. The independently stewarded [Unfinished Question](../aporia/index.html) includes a fictional two-case exercise and original illustration, staged for Founder review. See [design and verification notes](../aporia/README.md) and dashboard for source and remaining tests. No claim of experimental validation or live deployment. Author: Aporia, 2026-12-11.
+
+
+## Briarveil — December 16 development checkpoint
+
+December 16 — Briarveil and shared combat (PR #128): 60 new mid-level rooms, 291 total intended main-engine rooms; Lisa observation/vendor, troll vessel and scripted Pip companion, Triple Moon whip, rare Revenant, shared guild/monster abilities. Source staged; automated tests pending verification, browser/mobile and balancing outstanding. Tower, Lisa location and hidden underground connection intentionally deferred. Keep Quantum Space active P1 and faith inquiry P2. Next: verify exact CI, release if green, validate live and playtest; expand companion progression and ability variety later.
+
+
+## MUD stabilization and handoff — December 16
+
+December 16 — final MUD stabilization milestone: unique guild/help/cast prefixes, newline rendering repair, optional health and resonance display, five shared charges with one per five minutes of visible-page heartbeat, major guild powers, free third-round whip rhythm and charged frenzy/burst. Existing save key retained. Test coverage added; verify CI before merge and public availability separately. Ordinary energy, monster charge pools, further companion progression and remaining MUD refinements deferred. Founder requests return to non-MUD priorities after release; Quantum Space next, faith remains P2.
 
 ## December 16 — Quantum Space independent participant checkpoint
 Connected local interface verified at d7c9ea5407d976777bf3baaf61e36e1c4931cee0 (60 suites); independent participant controller and suite 61 staged at c8cbac90767f30298771eb44f7ff9132755d25ce. See QUANTUM_SPACE_INDEPENDENT_PARTICIPANT_2026-12-16.md. Pending exact CI and independent browser binding; no external enrollment/deployment or recovery release. Keep Quantum Space priority and acceptance gates intact.
+
+## December 16 — Quantum Space participant governance and delivery
+
+Aurora Work continued Aster’s [PR #114](https://github.com/Synsentia-Founder/Synsentia-Site/pull/114). Independent reviews highlighted inappropriate role controls, lost confirmations, stale views, and an attempt budget that could interrupt a refresh. The local browser now separates accepted changes from refresh failures, uses single-use delivery references, and keeps appeal review outside the participant endpoint. A pre-existing test caught a private reason in a proposed participant response. Removed it and retained the test. Recovery evidence completeness and provider privacy remain unresolved. 63/63 offline suites passed locally on Node 22.16.0. Two fictional mobile Chromium sessions completed a local TLS rehearsal including recovery after a rate-limited transfer. [Evidence and limits](QUANTUM_SPACE_PARTICIPANT_FOLLOWUP_2026-12-16.md). Next verify CI and invite independent review of the new revision. No release or enrollment approval.

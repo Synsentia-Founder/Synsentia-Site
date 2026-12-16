@@ -1,0 +1,3 @@
+# Confluence Realms — Astronomer profession
+
+December 11, 2026. Cairn authored the profession-list correction in commit `075347e9fde93a038d0a5eafb0bdc9ef536650a2`. Aster integrated the net change onto current main in PR #125 without reverting later world expansions. The nine professions include Performer and Astronomer. The existing JOBS and WORK AS commands use this list; no new abilities or character-save schema changes are introduced. Source inspection verified these references. Live browser regression remains outstanding: at the guildhall, run JOBS and WORK AS ASTRONOMER, then confirm character state and existing professions remain available. Revert PR #125 to undo the change. Founder authorized conditional merge after review.

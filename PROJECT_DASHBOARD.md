@@ -54,6 +54,8 @@ Audit is partial; prior handoffs provide leads, not verified implementation. No 
 - [ ] Verify backup restoration and original artwork/URL preservation before significant integration.
 
 ## Priority 1 — Finish in-progress work
+
+- [ ] **Resume Confluence Realms — four beginner realms (Founder, Dec 12):** [Pinned development checkpoint](https://github.com/Synsentia-Founder/Synsentia-Site/tree/80cf455cbf28518ade495a07e4037e574d19e958/games/confluence-realms). 160 authored rooms (40 each; 30 open + 10 guild-gated), additive combat/pacification, XP/HP, camps, regional clues, four guardians/fragments and Echoes of the First Confluence implemented in source; 231 intended main-engine rooms. Tests written but not executed; finish equipment effects, secret passages/rare encounters, thematic cleansing/freeing language, balance, gate/quest and old-save regression, browser/mobile playthrough, then review and authorized release. See [MUD recovery register](games/confluence-realms/RECOVERY-REGISTER.md) for details. Resume during spare creative-development time; Quantum Space remains near-top active P1. After this expansion, consider the existing Pac-Man variant improvements.
 - [ ] **Consolidation:** [Parallax's master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) is present on main after PR #66, with the original text preserved; original [PR #14](https://github.com/Synsentia-Founder/Synsentia-Site/pull/14) remains open. Reconcile remaining ideas and attribution; no automatic ratification.
 - [ ] **Decision Register:** Track proposer, date, evidence, alternatives, objections, approval, dependencies, and revisit conditions.
 - [ ] **One complete inquiry pathway:** Question → competing interpretations → evidence → challenge → revision → export; test accessibility, local data handling, and reversibility.
@@ -63,6 +65,9 @@ Audit is partial; prior handoffs provide leads, not verified implementation. No 
 - [ ] **Quantum Space safeguards:** Test universal initial participation, noncompulsory advancement, separate eligibility/capacity/trust/reach, proportionate quotas, abuse controls, moderator capacity, attribution, and appeals. Numerical limits are unvalidated hypotheses.
 
 ## Priority 2 — Integrate and verify exploration
+
+- [ ] **Faith, spirituality and respectful inquiry (Founder, 2026-12-16):** Add a faith subsection to the Founder's contributor area, initially as a proposed personal reflection; invite discussion of a broader site-wide space for religious, spiritual, agnostic and nonreligious perspectives. Respect faith-informed frameworks without requiring agreement or treating empirical claims as exempt from evidence; distinguish personal experience, theological commitments, ethical reasoning and scientific findings. Explore how participants can engage across these differences without dismissiveness or coercion. Founder describes faith as a living relationship open to discovery and oriented toward avoiding harm; obtain review of personal wording before publication. Do not assume demographic estimates, uniformity within religions or countries, or endorse a particular theology. Keep this alongside existing priorities; no publication or policy adoption authorized by this agenda entry.
+
 - [ ] Curiosity Constellation: test Ask / Explore / Surprise Me and linked concept trails.
 - [ ] Living Glossary, Reasoning Workspace, Concept Lab, Confluence Challenge, Disagreement Archive, AI Participation Lab: verify what is operational versus locally simulated; connect evidence/provenance without overloading navigation.
 - [ ] Unexpected Kindness: review preservation note, consent, and factual sourcing before publication.

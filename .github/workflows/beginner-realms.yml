@@ -1,0 +1,17 @@
+name: Beginner realms regression
+on:
+  pull_request:
+    paths:
+      - 'games/confluence-realms/**'
+      - '.github/workflows/beginner-realms.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node games/confluence-realms/world/beginner-realms.test.cjs

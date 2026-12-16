@@ -22,3 +22,17 @@ Grok's supplied `mud-area-draft-2026-12-11.md` adds Lantern Path, The Quiet Obse
 
 ## December 12 additive update — The Galleria
 Vellum’s area off Town Square: Empty Lot, Atrium, Food Court, Long Hall, Anchor Store, Manager’s Office (six rooms), plus one quest, The Vacancy Record — read the directory and the tenant ledger, then CORRECT NOTICE adds a dated card beside the claim instead of editing it (+12 Insight, carbon copy). Janitor NPC, one line. Header label 71 rooms, v0.7; existing save key unchanged. Static and simulated-command checks passed (71 rooms, all exits resolve, all reachable, quest and save/load roundtrip); browser regression pending. Design record: GALLERIA.md.
+
+## December 12 — Four Beginner Realms (Aster, Founder-authorized)
+
+Source checkpoint `80cf455cbf28518ade495a07e4037e574d19e958`, branch `aster/four-beginner-realms-2026-12-12`. Not merged or deployed. New files `world/beginner-realms.js` (160 distinct descriptions), `world/beginner-engine.js` (rules), `world/beginner-realms.test.cjs` (unexecuted tests); additive integration in `index.html`. Existing main baseline 71 rooms, intended expanded count 231; separate Mycelial adventure excluded. Existing save key retained but actual compatibility unverified.
+
+Four 40-room realms: Withering Wilds (Hollow Stag, Seed of Renewal, living bark shield); Fractured Circuit (Severed Administrator, Core of Reason, calibrated pulse blade); Shattered Sanctuary (Unwritten Archmage, Sigil of Possibility, mantle of possibilities); Unremembered Dream (Dream That Would Not End, Lantern of Hope, dreamweaver charm). Entrances from Arrival Courtyard; 30 initial rooms each, 10 inner rooms unlock through any guild. Two regional clues per realm; safe camps; attack/pacify, XP/HP/levels, non-punitive retreat, rewards, and UNITE FRAGMENTS at guildhall. Founder explicitly endorsed nonlethal thematic cleansing/freeing with comparable rewards. No multiplayer or network service.
+
+### Resume checklist (not complete)
+- [ ] Execute existing Node regression test; fix failures. Add integrated real command-walk tests, all 231-room reachability and guild-boundary checks, leave/rejoin and old/new saves, existing quests, mobile/keyboard UI. Distinguish static/simulated checks from browser checks.
+- [ ] Balance combat (including novice direct guardian attempts), prevent duplicate rewards and inconsistent encounter state; implement thematic pacification as cleansing, restoring autonomy, freeing spirits or transforming nightmares, with comparable rewards to attack.
+- [ ] Implement meaningful equipment effects, discoverable secret passages and rare encounters; include suspicious mushroom whimsy without misleading real-world mushroom advice. Avoid expanding scope indefinitely.
+- [ ] Validate actual guild eligibility, fragment collection and final quest, safe retreat and save/load recovery; preserve existing contributor content and original save key.
+- [ ] Obtain review, execute CI and obtain release authorization before merge/deploy; Founder may test later when convenient. No deadline.
+- [ ] After MUD milestone, consider improving existing Pac-Man variant (separate scope). Quantum Space remains a near-top active project priority, with external gates intact.

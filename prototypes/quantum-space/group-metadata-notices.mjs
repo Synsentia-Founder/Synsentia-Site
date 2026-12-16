@@ -17,7 +17,7 @@ export function createMetadataNoticePoller(act){
  // Preserve highest seen watermark across withdrawals within the same membership generation.
  for(const [id,x] of next){const old=prior?.rooms.get(id);if(old?.epoch===x.epoch)x.watermark=Math.max(x.watermark,old.watermark)}
  prior={ids,rooms:next};return {ok:true,newInvitations,newMessages};
- }catch{return {ok:false,code:'unavailable'}}finally{busy=false}
+ }catch(e){return {ok:false,code:enabled&&g===generation&&e?.code==='rate-limited'?'rate-limited':'unavailable'}}finally{busy=false}
  }
  });
 }

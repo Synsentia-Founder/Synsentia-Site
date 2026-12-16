@@ -25,11 +25,12 @@ try {
   assert(!send(key).ok);
   assert(!send(key, 'different').ok);
   assert.equal(store.read('fictional-alice', room).items.length, 1);
-  assert(!store.resolvePost('fictional-bob', key).accepted);
+  assert.equal(store.resolvePost('fictional-bob', key).state, 'unknown');
   const resolved = store.resolvePost('fictional-alice', key);
-  assert(resolved.accepted);
-  assert(!store.resolvePost('fictional-alice', resolved.ticket).accepted);
-  assert(!send(resolved.ticket).ok);
+  assert.equal(resolved.state, 'accepted');
+  const unused = store.overview('fictional-alice').ticket;
+  assert.equal(store.resolvePost('fictional-alice', unused).state, 'cancelled');
+  assert(!send(unused).ok);
   assert.throws(() => encodeGroupOperation('pendingAppeals', []));
   assert.throws(() => encodeGroupOperation('decideAppeal', ['any', 'upheld']));
   store.close();
@@ -98,6 +99,8 @@ try {
   assert(!(await b.post('not sent', true)));
   loss = '';
   assert(await b.resolve());
+  assert.equal(b.snapshot().resolution, 'pending');
+  assert(await b.cancelPending());
   assert.equal(b.snapshot().resolution, 'cancelled');
   assert(await b.refresh());
   assert(await b.select(room));

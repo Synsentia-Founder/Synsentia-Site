@@ -26,7 +26,7 @@
         ><textarea id="receipt" maxlength="2048"></textarea
         ><button id="bind" type="button">Accept receipt</button
         ><button id="close" type="button">Close session</button>
-        <p id="status" role="status"></p>
+        <p id="status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
         <div id="participant" hidden>
           <button id="refresh" type="button">Refresh groups</button
           ><button id="create" type="button">Create fictional group</button>
@@ -38,15 +38,32 @@
           <div id="appeals"></div>
           <h3>Delivery</h3>
           <p id="record" role="status"></p>
-          <p id="reference"></p>
-          <p>
-            Keep the send reference if you may need to check after reopening. It contains no message or
-            credential. Refreshing groups replaces any unused reference across your sessions.
+          <details>
+            <summary>Recent accepted sends</summary>
+            <p>
+              Up to five receipts for this participant in this database. Times are UTC. These entries
+              alone cannot identify which message you intended. A missing entry does not prove a send
+              failed.
+            </p>
+            <div id="history"></div>
+          </details>
+          <p id="stale" role="status" hidden>
+            Group details may be out of date. Refresh groups before relying on them.
           </p>
-          <label for="lookup">Previous send reference for this fictional participant</label>
-          <input id="lookup" maxlength="36" autocomplete="off" />
-          <button id="recover" type="button">Check prior reference and cancel if unsent</button>
-          <button id="resolve" type="button" hidden>Check delivery and cancel if unsent</button>
+          <p id="reference"></p>
+          <button id="reveal" type="button" aria-controls="reference" aria-expanded="false">
+            Show send reference
+          </button>
+          <p>
+            Before sending, you can save your reference privately. Each enrollment has its own reference.
+            Refreshing groups leaves pending sends alone. After reopening, use the same participant and
+            database. Without a match, delivery remains unknown.
+          </p>
+          <label for="lookup">Previous send reference</label>
+          <input id="lookup" maxlength="36" autocomplete="off" spellcheck="false" />
+          <button id="recover" type="button">Check prior reference</button>
+          <button id="resolve" type="button" hidden>Check delivery</button>
+          <button id="cancelPending" type="button" hidden>Cancel this pending send</button>
           <h3>Groups</h3>
           <div id="groups"></div>
           <label><input id="notices" type="checkbox" /> Enable activity notices</label
@@ -57,7 +74,7 @@
         </div>
       </section>
       <section>
-        <h2 id="title">Choose a group</h2>
+        <h2 id="title" tabindex="-1">Choose a group</h2>
         <div id="conversation" hidden>
           <div id="messages"></div>
           <button id="read" type="button">Refresh from first page</button
@@ -83,6 +100,10 @@
           </fieldset>
           <button id="leave" type="button">Leave group</button>
           <form id="compose">
+            <p>
+              For recovery after a reload, save the reference under Delivery before sending. No message
+              or reference is saved in this browser.
+            </p>
             <label for="body">Fictional message</label
             ><textarea id="body" maxlength="4000" required></textarea
             ><label><input id="consent" type="checkbox" required /> Send to the selected group</label

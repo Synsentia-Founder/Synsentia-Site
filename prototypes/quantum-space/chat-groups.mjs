@@ -30,7 +30,9 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
  CREATE TABLE IF NOT EXISTS chat_expired(message TEXT PRIMARY KEY REFERENCES chat_messages(id));
  CREATE TABLE IF NOT EXISTS chat_appeals(message TEXT PRIMARY KEY REFERENCES chat_messages(id),author TEXT NOT NULL,statement TEXT NOT NULL,created INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS chat_appeal_decisions(message TEXT PRIMARY KEY REFERENCES chat_appeals(message),reviewer TEXT NOT NULL,outcome TEXT NOT NULL CHECK(outcome IN ('upheld','reconsider')),created INTEGER NOT NULL);
- CREATE TABLE IF NOT EXISTS chat_send_ticket(principal TEXT PRIMARY KEY,ticket TEXT UNIQUE NOT NULL);
+ CREATE TABLE IF NOT EXISTS chat_send_slots(principal TEXT NOT NULL,slot TEXT NOT NULL,ticket TEXT UNIQUE NOT NULL,expires INTEGER NOT NULL,PRIMARY KEY(principal,slot));
+ CREATE TABLE IF NOT EXISTS chat_cancelled_sends(ticket TEXT PRIMARY KEY,principal TEXT NOT NULL,created INTEGER NOT NULL);
+ CREATE INDEX IF NOT EXISTS chat_cancelled_age ON chat_cancelled_sends(created);
  CREATE TABLE IF NOT EXISTS chat_receipts(ticket TEXT PRIMARY KEY,message TEXT UNIQUE NOT NULL REFERENCES chat_messages(id));
  CREATE INDEX IF NOT EXISTS chat_room_seq ON chat_messages(room,seq);
  CREATE INDEX IF NOT EXISTS chat_author_time ON chat_messages(author,created);
@@ -324,6 +326,8 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
     return tx(() => {
       const t = now(),
         cutoff = t - 30 * 86400000;
+      run('DELETE FROM chat_cancelled_sends WHERE created<=?', cutoff);
+      run('DELETE FROM chat_send_slots WHERE expires<=?', t);
       const rows = all("SELECT id FROM chat_messages WHERE created<=? AND body<>'' LIMIT 1000", cutoff);
       for (const x of rows) {
         run('INSERT OR IGNORE INTO chat_expired VALUES(?)', x.id);
@@ -385,45 +389,81 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
     );
     return { ok: true, id: m };
   }
-  // The signed session already owns a SQLite transaction. A ticket can win once.
-  // Rotating it on recovery fences any delayed request even after a lost response.
-  function rotate(p) {
+  // Session-scoped admission, principal-scoped recovery. A refresh never replaces
+  // a live reference, including one with a delayed signed request in flight.
+  const localScope = { slot: 'local', expires: Number.MAX_SAFE_INTEGER };
+  function current(p, { slot, expires } = localScope) {
+    const t = now();
+    run('DELETE FROM chat_send_slots WHERE expires<=?', t);
+    if (expires <= t) throw Error('expired enrollment');
+    const old = get('SELECT ticket FROM chat_send_slots WHERE principal=? AND slot=?', p, slot);
+    if (old) return old.ticket;
     const ticket = randomUUID();
-    run(
-      'INSERT INTO chat_send_ticket VALUES(?,?) ON CONFLICT(principal) DO UPDATE SET ticket=excluded.ticket',
-      p,
-      ticket,
-    );
+    run('INSERT INTO chat_send_slots VALUES(?,?,?,?)', p, slot, ticket, expires);
     return ticket;
   }
-  function postOnce(p, r, body, consent, ticket) {
+  function postOnce(p, r, body, consent, ticket, scope = localScope) {
     if (!principal(p) || !id(ticket)) return deny();
     return tx(() => {
-      if (get('SELECT ticket FROM chat_send_ticket WHERE principal=?', p)?.ticket !== ticket)
-        return deny();
+      // Do not report a recoverable mismatch when access has been lost.
+      if (!member(r, p)) return deny();
+      if (
+        !get(
+          'SELECT 1 FROM chat_send_slots WHERE principal=? AND slot=? AND ticket=? AND expires>?',
+          p,
+          scope.slot,
+          ticket,
+          now(),
+        )
+      )
+        return { ok: false, code: 'ticket-mismatch' };
       const result = insertPost(p, r, body, consent);
       if (!result.ok) return result;
       run('INSERT INTO chat_receipts VALUES(?,?)', ticket, result.id);
-      return { ...result, ticket: rotate(p) };
+      run('DELETE FROM chat_send_slots WHERE principal=? AND ticket=?', p, ticket);
+      return { ...result, ticket: current(p, scope) };
     });
   }
+  // A missing receipt alone cannot establish non-delivery. No rotation on lookup.
+  function checkPost(p, ticket) {
+    if (!principal(p) || !id(ticket)) return deny();
+    return tx(() => {
+      if (
+        get(
+          'SELECT 1 FROM chat_receipts x JOIN chat_messages m ON m.id=x.message WHERE x.ticket=? AND m.author=?',
+          ticket,
+          p,
+        )
+      )
+        return { ok: true, state: 'accepted' };
+      if (get('SELECT 1 FROM chat_cancelled_sends WHERE principal=? AND ticket=?', p, ticket))
+        return { ok: true, state: 'cancelled' };
+      if (get('SELECT 1 FROM chat_send_slots WHERE principal=? AND ticket=?', p, ticket))
+        return { ok: true, state: 'pending' };
+      return { ok: true, state: 'unknown' };
+    });
+  }
+  // Explicit cancellation and admission serialize on the same SQLite transaction.
   function resolvePost(p, ticket) {
     if (!principal(p) || !id(ticket)) return deny();
     return tx(() => {
-      const sent = get(
-        'SELECT x.message FROM chat_receipts x JOIN chat_messages m ON m.id=x.message WHERE x.ticket=? AND m.author=?',
-        ticket,
-        p,
-      );
-      return { ok: true, accepted: !!sent, ticket: rotate(p) };
+      const state = checkPost(p, ticket);
+      if (state.state !== 'pending') return state;
+      const t = now();
+      run('DELETE FROM chat_cancelled_sends WHERE created<=?', t - 30 * 86400000);
+      if (get('SELECT count(*) n FROM chat_cancelled_sends WHERE principal=?', p).n >= 1000)
+        return deny();
+      run('DELETE FROM chat_send_slots WHERE principal=? AND ticket=?', p, ticket);
+      run('INSERT INTO chat_cancelled_sends VALUES(?,?,?)', ticket, p, t);
+      return { ok: true, state: 'cancelled' };
     });
   }
   // One signed fetch. No message text or signing material is kept in receipts.
-  function overview(p) {
+  function overview(p, scope = localScope) {
     if (!principal(p)) return deny();
     return tx(() => {
-      const last = get(
-        'SELECT m.created,x.ticket FROM chat_receipts x JOIN chat_messages m ON m.id=x.message WHERE m.author=? ORDER BY m.seq DESC LIMIT 1',
+      const recent = all(
+        'SELECT m.created,x.ticket FROM chat_receipts x JOIN chat_messages m ON m.id=x.message WHERE m.author=? ORDER BY m.seq DESC LIMIT 5',
         p,
       );
       return {
@@ -432,8 +472,9 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
         invitations: invitations(p),
         offers: transferOffers(p),
         appeals: ownAppeals(p),
-        last: last ?? null,
-        ticket: rotate(p),
+        last: recent[0] ?? null,
+        recent,
+        ticket: current(p, scope),
       };
     });
   }
@@ -499,6 +540,7 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
     overview,
     postOnce,
     resolvePost,
+    checkPost,
     pendingAppeals,
     create,
     invite,

@@ -5,14 +5,19 @@ export function createBrowserTransport(origin, fetcher = globalThis.fetch) {
   if (u.protocol !== 'https:' || u.hostname !== '127.0.0.1' || u.origin !== origin)
     throw Error('local TLS only');
   async function call(route, { token, ...body }) {
-    const r = await fetcher(origin + '/' + route, {
-      method: 'POST',
-      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-      redirect: 'error',
-      credentials: 'omit',
-      cache: 'no-store',
-    });
+    let r;
+    try {
+      r = await fetcher(origin + '/' + route, {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+        redirect: 'error',
+        credentials: 'omit',
+        cache: 'no-store',
+      });
+    } catch {
+      throw Object.assign(Error('Connection interrupted'), { code: 'transient' });
+    }
     if (r.status === 200) return r.json();
     if (r.status === 429) return { ok: false, code: 'principal-attempt-budget' };
     throw Error('transport outcome unknown');
@@ -43,6 +48,14 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
     $('notice').textContent = b.label;
     $('kitty').hidden = !b.catVisible;
   }
+  function reference(show = false) {
+    const key = client?.snapshot().receiptCode;
+    $('reference').textContent = key ? 'Send reference · ' + (show ? key : '…' + key.slice(-8)) : '';
+    $('reveal').hidden = !key;
+    $('reveal').textContent = show ? 'Hide send reference' : 'Show send reference';
+    $('reveal').setAttribute?.('aria-expanded', String(show));
+  }
+  $('reveal').onclick = () => reference($('reveal').getAttribute('aria-expanded') !== 'true');
   function render() {
     const s = client?.snapshot();
     $('participant').hidden = s?.state !== 'enrolled';
@@ -52,7 +65,7 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
     $('messages').replaceChildren();
     $('title').textContent = s?.groups.find((g) => g.id === s.room)?.title ?? 'Choose a group';
     $('more').hidden = !s?.next;
-    $('send').disabled = !!s?.uncertainPost;
+    $('send').disabled = !s?.receiptCode || !!s?.uncertainPost;
     const role = s?.groups.find((g) => g.id === s.room)?.isOwner;
     const owner = !!role;
     $('owner').hidden = !owner;
@@ -63,17 +76,31 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
       $('compose').reset();
       displayedRoom = s?.room;
     }
-    $('reference').textContent = s?.receiptCode ? 'Send reference · ' + s.receiptCode : '';
+    reference();
+    $('stale').hidden = !s?.stale;
+    $('cancelPending').hidden = s?.resolution !== 'pending';
+    if (s?.resolution === 'pending')
+      $('cancelPending').textContent = 'Cancel pending reference …' + s.checked.slice(-8);
     $('recover').hidden = !!s?.uncertainPost;
     $('lookup').disabled = !!s?.uncertainPost;
     if (!s?.groups.length) $('lookup').value = '';
     $('resolve').hidden = !s?.uncertainPost;
     $('record').textContent = s?.last
       ? 'Last accepted message receipt ' +
-        s.last.ticket.slice(0, 8) +
+        s.last.ticket.slice(-8) +
         (s.last.created ? ' · ' + new Date(s.last.created).toISOString() : '') +
         '. Check before resending.'
       : 'No accepted browser send recorded here.';
+    $('history').replaceChildren();
+    for (const entry of s?.recent ?? []) {
+      add(
+        $('history'),
+        'p',
+        'Accepted · …' +
+          entry.ticket.slice(-8) +
+          (entry.created ? ' · ' + new Date(entry.created).toISOString() : ' · just now'),
+      );
+    }
     $('offers').replaceChildren();
     $('appeals').replaceChildren();
     for (const o of s?.offers ?? []) {
@@ -86,7 +113,10 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
     for (const g of s?.groups ?? [])
       button($('groups'), g.title, (c) => {
         $('compose').reset();
-        return c.select(g.id);
+        return c.select(g.id).then((ok) => {
+          if (ok) $('title').focus?.();
+          return ok;
+        });
       });
     for (const i of s?.invitations ?? []) {
       const p = add($('invites'), 'article', i.title);
@@ -155,28 +185,45 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
         bell.configure({ enabled: false, mascot: false });
       }
       render();
-      if (s.resolution === 'accepted') $('compose').reset();
+      if (s.resolution) {
+        const messages = {
+          accepted: 'Delivery confirmed. Do not resend. Refresh groups to continue.',
+          cancelled: 'This send was cancelled before delivery. Refresh groups to continue.',
+          pending: 'This reference is still open. Do not resend. Check again or explicitly cancel it.',
+          unknown:
+            'Delivery unknown. No matching record here. Check the original participant and database before retrying.',
+        };
+        $('status').textContent = messages[s.resolution] + ' Reference …' + s.checked.slice(-8);
+        $('status').focus?.();
+        return !!ok;
+      }
+      if (s.issue === 'ticket-mismatch') {
+        $('status').textContent =
+          'This send reference is no longer active. Refresh groups and check the earlier reference before retrying.';
+        return false;
+      }
+      if (s.issue === 'transient' && !s.delivery) {
+        $('status').textContent =
+          'Connection interrupted. Refresh groups to recheck access. Notification preferences kept.';
+        return false;
+      }
       if (s.delivery === 'committed' && s.issue === 'rate-limited') {
         $('status').textContent =
           'Accepted by server. Request limit reached. Do not resend. Wait one minute, then refresh groups.';
         return !!ok;
       }
       $('status').textContent =
-        s.resolution === 'accepted'
-          ? 'Delivery confirmed. Do not resend. Refresh groups to continue.'
-          : s.resolution === 'cancelled'
-            ? 'No matching acceptance here. Any pending send on this account was cancelled. Check the participant, reference and database before retrying.'
-            : s.delivery === 'committed'
-              ? s.issue
-                ? 'Accepted by server; view refresh unavailable. Do not resend.'
-                : 'Accepted by server.'
-              : s.delivery === 'unknown' || s.uncertainPost
-                ? 'Delivery uncertain. Do not resend. Check delivery for a message or refresh groups for other changes.'
-                : s.issue === 'rate-limited'
-                  ? 'Request limit reached. Message view cleared; wait before refreshing.'
-                  : ok
-                    ? 'Completed locally.'
-                    : 'Unavailable; refresh or close session.';
+        s.delivery === 'committed'
+          ? s.issue
+            ? 'Accepted by server; view refresh unavailable. Do not resend.'
+            : 'Accepted by server.'
+          : s.delivery === 'unknown' || s.uncertainPost
+            ? 'Delivery uncertain. Do not resend. Check delivery for a message or refresh groups for other changes.'
+            : s.issue === 'rate-limited'
+              ? 'Request limit reached. Message view cleared; wait before refreshing.'
+              : ok
+                ? 'Completed locally.'
+                : 'Unavailable; refresh or close session.';
       return !!ok;
     } catch {
       if (g === generation) close();
@@ -202,6 +249,7 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
     $('lookup').value = '';
     return run((c) => c.resolve(key));
   };
+  $('cancelPending').onclick = () => run((c) => c.cancelPending());
   $('resolve').onclick = () => run((c) => c.resolve());
   $('generate').onclick = async () => {
     close();

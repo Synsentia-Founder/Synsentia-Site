@@ -24,6 +24,7 @@ const operations = Object.freeze({
   overview: 0,
   postOnce: 4,
   resolvePost: 1,
+  checkPost: 1,
 });
 export function encodeGroupOperation(op, args) {
   if (

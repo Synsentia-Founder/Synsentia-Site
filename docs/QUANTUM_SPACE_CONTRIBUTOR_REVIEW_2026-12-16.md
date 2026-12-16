@@ -1,7 +1,7 @@
 # Quantum Space — voluntary contributor evaluation, December 16
 
 ## Review invitation
-Review source pinned at 2383e2f8a99424ec166adf808358b14dd1578582. Participation optional. Criticism and alternative approaches welcome. Do not assume approval or a deadline.
+Use the full review SHA in the [PR #114 description](https://github.com/Synsentia-Founder/Synsentia-Site/pull/114). Match it to the head and check CI at that exact revision. The original 2383e2f8 and later f3c3c25b are historical baselines. See [delivery recovery](QUANTUM_SPACE_DELIVERY_RECOVERY_2026-12-16.md) for the latest test instructions. Participation optional. Criticism and alternative approaches welcome. Do not assume approval or a deadline.
 
 ## Authorized scope
 Read the participant browser, independent controller/client, local TLS transport, enrollment desk and associated tests under prototypes/quantum-space. Run disposable fictional tests locally if available. Do not inspect protected contributor spaces, probe hosted services, enroll actual identities, exchange credentials, modify deployment, or attempt access outside the test instance. No secrets in reports. Stop on unexpected access to real data.
@@ -21,4 +21,4 @@ Node 22 with node:sqlite and OpenSSL. At the pinned revision run node prototypes
 Reviewer designation; exact revision; inspected versus executed checks; environment; expected versus observed outcome; severity; minimal fictional reproduction; suggested fix; remaining uncertainty. No compulsory participation or agreement. Report privately via established project correspondence if a security concern might expose sensitive information.
 
 ## Readiness
-Source review is authorized as a bounded project review; external participant enrollment and public testing are not authorized by this document. Existing public fixed synthetic demo remains unchanged. CI for new source pin not yet verified. Hosting confidentiality, compatibility, external pilot, governance and recovery quarantine gates remain. Independent reviews are not substitutes for these gates.
+Source review is authorized as a bounded project review; external participant enrollment and public testing are not authorized by this document. Existing public fixed synthetic demo remains unchanged. Record exact CI evidence separately for each pin. Hosting confidentiality, compatibility, external pilot, governance and recovery quarantine gates remain. Independent reviews are not substitutes for these gates.

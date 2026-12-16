@@ -22,7 +22,10 @@ export async function openIndependentParticipant({
     delivery = null,
     expires = null,
     uncertainPost = false;
-  let sending = null,
+  let recent = [],
+    stale = false,
+    checked = null,
+    sending = null,
     ticket = null,
     offers = [],
     appeals = [],
@@ -43,6 +46,9 @@ export async function openIndependentParticipant({
     offers = [];
     appeals = [];
     last = null;
+    recent = [];
+    checked = null;
+    stale = false;
     ticket = null;
   }
   function close() {
@@ -82,7 +88,10 @@ export async function openIndependentParticipant({
       last,
       resolution,
       visibleUntil,
+      recent,
       receiptCode: uncertainPost || ticket,
+      stale,
+      checked,
       state: enrollment.state(),
       room,
       groups,
@@ -98,20 +107,39 @@ export async function openIndependentParticipant({
   async function signed(op, args) {
     const g = generation;
     if (expire()) throw Error('closed');
-    const result = await enrollment.act(transport, op, args);
+    let result;
+    try {
+      result = await enrollment.act(transport, op, args);
+    } catch (error) {
+      if (error?.code === 'transient') throw error;
+      throw Error('operation unavailable');
+    }
     if (expire() || g !== generation) throw Error('stale operation');
     if (result?.ok === false)
       throw Object.assign(Error('operation unavailable'), {
         denied: true,
-        code: result.code === 'principal-attempt-budget' ? 'rate-limited' : 'unavailable',
+        code:
+          result.code === 'principal-attempt-budget'
+            ? 'rate-limited'
+            : op === 'postOnce' && result.code === 'ticket-mismatch'
+              ? 'ticket-mismatch'
+              : 'unavailable',
       });
     return result;
   }
   const poller = createMetadataNoticePoller(signed);
   function fail(e) {
-    issue = ['rate-limited', 'reconcile-required'].includes(e?.code) ? e.code : 'unavailable';
+    issue = ['rate-limited', 'ticket-mismatch', 'transient', 'reconcile-required'].includes(e?.code)
+      ? e.code
+      : 'unavailable';
     if (issue === 'reconcile-required') return;
-    if (issue === 'rate-limited') {
+    if (['rate-limited', 'ticket-mismatch', 'transient'].includes(issue)) {
+      stale = true;
+      if (issue === 'ticket-mismatch') ticket = null;
+      if (issue === 'transient') {
+        clear();
+        stale = true;
+      }
       items = [];
       next = null;
     } else {
@@ -129,6 +157,7 @@ export async function openIndependentParticipant({
         if (!validTicket(r.ticket) || r.ticket === args[3]) throw Error('missing receipt');
         ticket = r.ticket;
         last = { ticket: args[3] };
+        recent = [last, ...recent].slice(0, 5);
       }
       delivery = 'committed';
     } catch (e) {
@@ -162,6 +191,7 @@ export async function openIndependentParticipant({
     issue = null;
     delivery = null;
     resolution = null;
+    checked = null;
     try {
       await fn();
       return !closed && g === generation;
@@ -180,12 +210,14 @@ export async function openIndependentParticipant({
       !validTicket(r.ticket)
     )
       throw Error('invalid response');
+    stale = false;
     groups = r.groups;
     invitations = r.invitations;
     offers = r.offers;
     appeals = r.appeals;
     ticket = r.ticket;
     last = r.last;
+    recent = r.recent ?? [];
     if (room && !groups.some((x) => x.id === room)) clearRoom();
     else {
       items = [];
@@ -201,6 +233,17 @@ export async function openIndependentParticipant({
     const selected = groups.find((x) => x.id === room);
     if (selected) selected.isOwner = r.isOwner === true;
     next = r.next ?? null;
+  }
+  async function reconcile(key, cancel) {
+    if (!validTicket(key)) throw Error('invalid reference');
+    const r = await signed(cancel ? 'resolvePost' : 'checkPost', [key]);
+    if (!r?.ok || !['accepted', 'pending', 'cancelled', 'unknown'].includes(r.state)) throw Error();
+    resolution = r.state;
+    checked = key;
+    if (r.state === 'accepted' || r.state === 'cancelled') {
+      if (uncertainPost === key) uncertainPost = false;
+      if (ticket === key) ticket = null;
+    }
   }
   return Object.freeze({
     snapshot,
@@ -249,17 +292,11 @@ export async function openIndependentParticipant({
           sending = null;
         }
       }),
-    resolve: (code) =>
-      exclusive(async () => {
-        const key = uncertainPost || code;
-        if (!validTicket(key)) throw Error('invalid reference');
-        const r = await signed('resolvePost', [key]);
-        if (!r?.ok || typeof r.accepted !== 'boolean' || !validTicket(r.ticket)) throw Error();
-        uncertainPost = false;
-        ticket = r.ticket;
-        resolution = r.accepted ? 'accepted' : 'cancelled';
-        if (r.accepted) last = { ticket: key };
-      }),
+    cancelPending: () => {
+      const key = checked;
+      return resolution === 'pending' ? exclusive(() => reconcile(key, true)) : Promise.resolve(false);
+    },
+    resolve: (code) => exclusive(() => reconcile(uncertainPost || code, false)),
     offerTransfer: (to) => exclusive(() => mutate('offerTransfer', [room, to], refresh)),
     cancelTransfer: () => exclusive(() => mutate('cancelTransfer', [room], refresh)),
     acceptTransfer: (key) => exclusive(() => mutate('acceptTransfer', [key], refresh)),

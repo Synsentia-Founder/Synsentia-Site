@@ -131,7 +131,18 @@ export function openGroupSession(
         !verify(null, Buffer.from(c.message), identity.key, Buffer.from(signature, 'base64'))
       )
         return deny();
-      const result = store[op](identity.principal, ...args);
+      // A tab's ticket belongs to its verified enrollment. Never accept a scope from the browser.
+      const scopeArgs = ['overview', 'postOnce'].includes(op)
+        ? [
+            {
+              slot: createHash('sha256')
+                .update('send:' + id)
+                .digest('hex'),
+              expires: identity.expires,
+            },
+          ]
+        : [];
+      const result = store[op](identity.principal, ...args, ...scopeArgs);
       if (journal && result?.ok === true && Object.hasOwn(mutationKinds, op))
         journal.capture(mutationKinds[op], t);
       return result;

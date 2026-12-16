@@ -378,8 +378,8 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
         run('INSERT OR IGNORE INTO chat_expired VALUES(?)', x.id);
         run("UPDATE chat_messages SET body='' WHERE id=?", x.id);
       }
-      run("UPDATE chat_appeals SET statement='' WHERE created<=?", cutoff);
-      run('UPDATE chat_redactions SET reason=NULL WHERE created<=?', cutoff);
+      run("UPDATE chat_appeals SET statement='' WHERE created<=? AND statement<>''", cutoff);
+      run('UPDATE chat_redactions SET reason=NULL WHERE created<=? AND reason IS NOT NULL', cutoff);
       return { cleared: rows.length };
     });
   }
@@ -483,7 +483,14 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
         return { ok: true, state: 'accepted' };
       if (get('SELECT 1 FROM chat_cancelled_sends WHERE principal=? AND ticket=?', p, ticket))
         return { ok: true, state: 'cancelled' };
-      if (get('SELECT 1 FROM chat_send_slots WHERE principal=? AND ticket=?', p, ticket))
+      if (
+        get(
+          'SELECT 1 FROM chat_send_slots WHERE principal=? AND ticket=? AND expires>?',
+          p,
+          ticket,
+          now(),
+        )
+      )
         return { ok: true, state: 'pending' };
       return { ok: true, state: 'unknown' };
     });

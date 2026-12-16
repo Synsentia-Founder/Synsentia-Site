@@ -50,6 +50,9 @@ export function mountIndependentBrowser({
     e.onclick = () => run(fn, target);
     return e;
   }
+  function contextual(control, context) {
+    control.setAttribute?.('aria-label', control.textContent + ' · ' + context);
+  }
   function notice() {
     const b = bell.state();
     $('notice').textContent = b.label;
@@ -112,10 +115,17 @@ export function mountIndependentBrowser({
     }
     $('offers').replaceChildren();
     $('appeals').replaceChildren();
-    for (const o of s?.offers ?? []) {
+    for (const [index, o] of (s?.offers ?? []).entries()) {
+      const context = o.title + ' from ' + o.issuer + ', offer ' + (index + 1);
       const p = add($('offers'), 'article', o.title + ' from ' + o.issuer);
-      button(p, 'Accept ownership', (c) => c.acceptTransfer(o.offer));
-      button(p, 'Decline ownership', (c) => c.declineTransfer(o.offer));
+      contextual(
+        button(p, 'Accept ownership', (c) => c.acceptTransfer(o.offer)),
+        context,
+      );
+      contextual(
+        button(p, 'Decline ownership', (c) => c.declineTransfer(o.offer)),
+        context,
+      );
     }
     for (const a of s?.appeals ?? [])
       add($('appeals'), 'p', a.message.slice(0, 8) + ' · ' + (a.outcome ?? 'Pending review'));
@@ -129,35 +139,54 @@ export function mountIndependentBrowser({
         },
         'title',
       );
-    for (const i of s?.invitations ?? []) {
+    for (const [index, i] of (s?.invitations ?? []).entries()) {
+      const context = i.title + ', invitation ' + (index + 1);
       const p = add($('invites'), 'article', i.title);
-      button(p, 'Accept', (c) => c.accept(i.id));
-      button(p, 'Decline', (c) => c.decline(i.id));
+      contextual(
+        button(p, 'Accept', (c) => c.accept(i.id)),
+        context,
+      );
+      contextual(
+        button(p, 'Decline', (c) => c.decline(i.id)),
+        context,
+      );
     }
-    for (const m of s?.items ?? []) {
+    for (const [index, m] of (s?.items ?? []).entries()) {
+      const context = 'message ' + (index + 1) + ' on this page';
       const p = add($('messages'), 'article', '');
       if (typeof m.body === 'string') {
         add(p, 'strong', m.author);
         add(p, 'p', m.body);
-        if (m.mine) button(p, 'Withdraw', (c) => c.withdraw(m.id));
+        if (m.mine)
+          contextual(
+            button(p, 'Withdraw', (c) => c.withdraw(m.id)),
+            context,
+          );
         if (owner && !m.mine)
-          statement(p, 'Private moderation reason', 'Moderate', 500, (c, text) =>
+          statement(p, context, 'Private moderation reason', 'Moderate', 500, (c, text) =>
             c.moderate(m.id, text),
           );
       } else {
         add(p, 'p', 'Message ' + m.state + ' · ' + m.id.slice(0, 8));
         if (m.canAppeal)
-          statement(p, 'Private statement for independent review', 'Appeal', 1000, (c, text) =>
-            c.appeal(m.id, text),
+          statement(
+            p,
+            context,
+            'Private statement for independent review',
+            'Appeal',
+            1000,
+            (c, text) => c.appeal(m.id, text),
           );
       }
     }
-    function statement(parent, label, action, max, fn) {
+    function statement(parent, context, label, action, max, fn) {
       const box = add(parent, 'details', '');
-      add(box, 'summary', action);
+      contextual(add(box, 'summary', action), context);
       const field = add(add(box, 'label', label), 'textarea', '');
+      field.setAttribute?.('aria-label', label + ' · ' + context);
       field.maxLength = max;
       const submit = button(box, 'Submit ' + action.toLowerCase(), (c) => fn(c, field.value));
+      contextual(submit, context);
       submit.disabled = true;
       field.oninput = () => {
         submit.disabled = !field.value.trim();

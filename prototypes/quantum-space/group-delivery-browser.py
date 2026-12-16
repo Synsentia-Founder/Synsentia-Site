@@ -41,6 +41,15 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
             p.wait_for_selector('#participant')
             return p
         a = panel('fictional-alice', 360)
+        ax = a.context.new_cdp_session(a)
+        def accessible_controls():
+            nodes = ax.send('Accessibility.getFullAXTree')['nodes']
+            controls = [(node['role']['value'], node.get('name', {}).get('value', ''))
+                        for node in nodes if not node['ignored'] and node['role']['value']
+                        in ('button', 'textbox', 'checkbox', 'combobox', 'link')]
+            assert controls and all(name.strip() for _, name in controls), controls
+            return controls
+        assert ('button', 'Send') not in accessible_controls()
         a.click('#create')
         a.wait_for_selector('#groups button')
         nav = a.get_by_role('navigation', name='Participant shortcuts')
@@ -53,6 +62,9 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         a.wait_for_selector('#owner')
         expect(a.get_by_role('region', name='Fictional group')).to_be_visible()
         assert a.locator('#title').evaluate('(e)=>e===document.activeElement')
+        controls = accessible_controls()
+        assert ('button', 'Send') in controls and ('button', 'Leave group') not in controls
+        assert ('combobox', 'Fictional recipient') in controls
         assert '…' in a.inner_text('#reference')
         a.focus('#reveal')
         a.keyboard.press('Enter')
@@ -79,12 +91,15 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         a.wait_for_selector('#messages article')
         assert a.locator('#messages article').count() == 1
         assert a.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert ('button', 'Withdraw · message 1 on this page') in accessible_controls()
         a.focus('#close')
         a.keyboard.press('Enter')
         expect(a.locator('#status')).to_be_focused()
         expect(a.locator('#conversation')).to_be_hidden()
+        closed = accessible_controls()
+        assert ('button', 'Send') not in closed and ('button', 'Invite') not in closed
         assert not errors
-        print('PASS interrupted browser response, masked history after reload, keyboard, exact reference, one message')
+        print('PASS Chromium accessibility tree, interrupted browser response, masked history after reload, keyboard, exact reference, one message')
         browser.close()
     finally:
         s.stdin.close()

@@ -4,6 +4,9 @@ import {createHash,randomBytes,createPublicKey} from 'node:crypto';
 import {appendEvidence} from './group-evidence.mjs';
 export function createGroupJournal(db,{stream,writerKey}){
  if(!/^[A-Za-z0-9_-]{1,128}$/.test(stream??'')||writerKey?.type!=='private'||writerKey.asymmetricKeyType!=='ed25519')throw Error('invalid journal configuration');
+ const present=db.prepare("SELECT count(*) n FROM sqlite_schema WHERE type='table' AND name IN ('group_journal_config','group_journal_events')").get().n;
+ if(present===1)throw Error('partial journal');
+ if(present===2&&!db.prepare('SELECT 1 FROM group_journal_config WHERE id=1').get())throw Error('missing journal identity');
  const kid=createHash('sha256').update(createPublicKey(writerKey).export({type:'spki',format:'der'})).digest('hex');
  db.exec('CREATE TABLE IF NOT EXISTS group_journal_config(id INTEGER PRIMARY KEY CHECK(id=1),stream TEXT NOT NULL,kid TEXT NOT NULL); CREATE TABLE IF NOT EXISTS group_journal_events(seq INTEGER PRIMARY KEY,event TEXT NOT NULL);');
  db.prepare('INSERT OR IGNORE INTO group_journal_config VALUES(1,?,?)').run(stream,kid);
@@ -17,5 +20,9 @@ export function createGroupJournal(db,{stream,writerKey}){
   const e=appendEvidence(events(),{stream,kind,commitment,at},writerKey);
   db.prepare('INSERT INTO group_journal_events VALUES(?,?)').run(e.seq,JSON.stringify(e));return e.hash;
  }
- return Object.freeze({capture,events});
+ function checkIdentity(){
+  const row=db.prepare('SELECT stream,kid FROM group_journal_config WHERE id=1').get();
+  if(row?.stream!==stream||row.kid!==kid)throw Error('journal identity mismatch');
+ }
+ return Object.freeze({capture,events,checkIdentity});
 }

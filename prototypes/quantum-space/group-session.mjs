@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes, verify } from 'node:crypto';
 import { createSessionRegistry } from './session-registry.mjs';
 import { createChatGroupStore } from './chat-groups.mjs';
+import { watchGroupWrites } from './group-write-watch.mjs';
 import { createGroupJournal } from './group-journal.mjs';
 const mutationKinds = Object.freeze({
   create: 'membership',
@@ -37,6 +38,7 @@ export function openGroupSession(
   if (!Number.isSafeInteger(ttlMs) || ttlMs < 1 || ttlMs > 120000) throw Error('invalid ttl');
   const db = new DatabaseSync(path);
   let store, registry, journal;
+  let observe = (kind, apply) => apply();
   try {
     if (
       db
@@ -45,15 +47,20 @@ export function openGroupSession(
     )
       throw Error('group recovery quarantined');
     store = createChatGroupStore(db, { clock, inTransaction: true });
-    if (journalOptions) journal = createGroupJournal(db, journalOptions);
-    else fence();
+    if (journalOptions) {
+      journal = createGroupJournal(db, journalOptions);
+      observe = watchGroupWrites(db, journal);
+    } else fence();
     registry = createSessionRegistry(db, {
       ...sessionOptions,
       clock,
       beforeTransaction: fence,
       onTransaction: () => {
         if (journal)
-          journal.capture('session', db.prepare('SELECT last FROM session_clock WHERE id=1').get().last);
+          journal.capture(
+            'session',
+            db.prepare('SELECT last FROM session_clock WHERE id=1').get().last,
+          );
       },
     });
   } catch (e) {
@@ -61,10 +68,13 @@ export function openGroupSession(
     throw e;
   }
   function fence() {
+    journal?.checkIdentity();
     if (
       !journal &&
       db
-        .prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name='group_journal_config'")
+        .prepare(
+          "SELECT name FROM sqlite_schema WHERE type='table' AND name IN ('group_journal_config','group_journal_events')",
+        )
         .get()
     )
       throw Error('journal configuration required');
@@ -82,7 +92,8 @@ export function openGroupSession(
   const credentials = (id, token) => ({ id, token, audience, scope });
   function challenge({ id, token, binding } = {}) {
     if (!hex(binding)) return deny();
-    return registry.withActive(credentials(id, token), (identity, t) => {
+    let staged;
+    const result = registry.withActive(credentials(id, token), (identity, t) => {
       for (const [k, v] of pending) if (v.expires <= t) pending.delete(k);
       if (
         pending.size >= 1000 ||
@@ -101,16 +112,19 @@ export function openGroupSession(
         expires,
         binding,
       ]);
-      pending.set(nonce, {
+      staged = {
         id,
         kid: identity.kid,
         principal: identity.principal,
         expires,
         binding,
         message,
-      });
+      };
       return { ok: true, nonce, expires, message };
     });
+    // Publish the challenge only after the registry and journal commit.
+    if (result.ok && staged) pending.set(result.nonce, staged);
+    return result;
   }
   function execute({ id, token, nonce, signature, op, args } = {}) {
     if (!hex(nonce) || typeof signature !== 'string' || !/^[A-Za-z0-9+/]{86}==$/.test(signature))
@@ -142,10 +156,11 @@ export function openGroupSession(
             },
           ]
         : [];
-      const result = store[op](identity.principal, ...args, ...scopeArgs);
-      if (journal && result?.ok === true && Object.hasOwn(mutationKinds, op))
-        journal.capture(mutationKinds[op], t);
-      return result;
+      return observe(
+        mutationKinds[op],
+        () => store[op](identity.principal, ...args, ...scopeArgs),
+        t,
+      );
     });
   }
   return Object.freeze({
@@ -159,9 +174,7 @@ export function openGroupSession(
         db.exec('BEGIN IMMEDIATE');
         try {
           fence();
-          const r = store.decideAppeal(reviewer, message, outcome);
-          if (journal && r.ok)
-            journal.capture('appeal', db.prepare('SELECT t FROM chat_clock WHERE singleton=1').get().t);
+          const r = observe('appeal', () => store.decideAppeal(reviewer, message, outcome));
           db.exec('COMMIT');
           return r;
         } catch (e) {
@@ -176,9 +189,7 @@ export function openGroupSession(
         db.exec('BEGIN IMMEDIATE');
         try {
           fence();
-          const r = store.expireContent();
-          if (journal)
-            journal.capture('expiry', db.prepare('SELECT t FROM chat_clock WHERE singleton=1').get().t);
+          const r = observe('expiry', () => store.expireContent());
           db.exec('COMMIT');
           return r;
         } catch (e) {

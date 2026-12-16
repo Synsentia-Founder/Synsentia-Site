@@ -421,3 +421,7 @@ Aurora Work addressed a multi-tab interruption reproduced by Cairn and review-pi
 ## December 16 · Group recovery integrity and keyboard access (PR #114)
 
 Aurora Work staged private recovery, direct-store quarantine checks and participant keyboard navigation. Failed staging could expose a copy, and external signatures alone left the embedded history unchecked. Require matching journal prefixes where present, discard stale delivery state only on the recovery copy and retain quarantine. Legacy external-only evidence lacks journal binding. [Evidence and open questions](QUANTUM_SPACE_RECOVERY_INTEGRITY_2026-12-16.md). Local 65/65 suites passed. Next check CI, independent capture coverage and physical accessibility. Hosting remains unresolved.
+
+## December 16 · Journal capture and accessible actions (PR #114)
+
+Aurora Work staged [transaction and accessibility checks](QUANTUM_SPACE_CAPTURE_CHECKS_2026-12-16.md). Successful refreshes can leave group state untouched. Observe actual row writes inside the transaction, roll back denied group changes and preserve separate session accounting. A simulated journal failure rolled back the message and receipt together. Local 66/66 suites and two Chromium rehearsals passed. Next check multi-connection coverage and physical TalkBack. Independent review, hosting and release remain open.

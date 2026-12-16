@@ -21,9 +21,9 @@ export function mountIndependentBrowser({document,transport,open=openIndependent
  $('generate').onclick=async()=>{close();const g=generation;try{const c=await open({transport});if(g!==generation){c.close();return}client=c;$('material').value=c.publicMaterial();$('status').textContent='Public material ready for local operator.'}catch{if(g===generation)$('status').textContent='Secure enrollment unavailable.'}};
  $('bind').onclick=()=>run(async c=>{c.acceptReceipt($('receipt').value);$('receipt').value='';$('material').value='';return c.refresh()});
  $('close').onclick=close;$('refresh').onclick=()=>run(c=>c.refresh());$('create').onclick=()=>run(c=>c.create('Fictional group'));$('invite').onclick=()=>run(c=>c.invite($('recipient').value));$('read').onclick=()=>run(c=>c.read());$('more').onclick=()=>run(c=>c.more());$('leave').onclick=()=>run(c=>c.leave());
- $('compose').onsubmit=e=>{e.preventDefault();if(!$('consent').checked)return;return run(async c=>{const ok=await c.post($('body').value,true);if(ok)$('compose').reset();return ok})};
+ $('compose').onsubmit=e=>{e.preventDefault();if(!$('consent').checked)return;return run(async c=>{const g=generation,ok=await c.post($('body').value,true);if(ok&&g===generation)$('compose').reset();return ok})};
  function settings(){client?.disableNotices();if($('notices').checked)client?.enableNotices(true);bell.configure({enabled:$('notices').checked,mascot:$('mascot').checked});notice()}
- $('notices').onchange=settings;$('mascot').onchange=settings;$('poll').onclick=()=>run(async c=>{if(!$('notices').checked||document.hidden)return true;const r=await c.activity();bell.signal(r);return r.ok});
+ $('notices').onchange=settings;$('mascot').onchange=settings;$('poll').onclick=()=>run(async c=>{if(!$('notices').checked||document.hidden)return true;const g=generation,r=await c.activity();if(g===generation&&$('notices').checked)bell.signal(r);return r.ok});
  render();return Object.freeze({close});
 }
 if(typeof document!=='undefined'){const ui=mountIndependentBrowser({document,transport:createBrowserTransport(location.origin)});addEventListener('pagehide',ui.close,{once:true})}

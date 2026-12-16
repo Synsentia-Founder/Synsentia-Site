@@ -52,7 +52,7 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
     $('messages').replaceChildren();
     $('title').textContent = s?.groups.find((g) => g.id === s.room)?.title ?? 'Choose a group';
     $('more').hidden = !s?.next;
-    $('send').disabled = !!s?.uncertainPost;
+    $('send').disabled = !!s?.uncertainPost || !s?.receiptCode || s?.issue === 'ticket-stale';
     const role = s?.groups.find((g) => g.id === s.room)?.isOwner;
     const owner = !!role;
     $('owner').hidden = !owner;
@@ -172,6 +172,8 @@ export function mountIndependentBrowser({ document, transport, open = openIndepe
                 : 'Accepted by server.'
               : s.delivery === 'unknown' || s.uncertainPost
                 ? 'Delivery uncertain. Do not resend. Check delivery for a message or refresh groups for other changes.'
+                : s.issue === 'ticket-stale'
+                  ? 'Another tab refreshed the send ticket. No message was accepted. Message view cleared and notices paused. Refresh groups before sending again.'
                 : s.issue === 'rate-limited'
                   ? 'Request limit reached. Message view cleared; wait before refreshing.'
                   : ok

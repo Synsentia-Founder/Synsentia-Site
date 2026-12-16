@@ -66,6 +66,20 @@ try {
     b = await enroll('fictional-bob');
   assert(await a.select(room));
   assert(a.snapshot().items[0].mine);
+  // Same-principal second tab rotates the send ticket without authorizing a stale send.
+  const secondTab = await enroll('fictional-alice');
+  assert(!(await a.post('stale duplicate must not appear', true)));
+  assert.equal(a.snapshot().issue, 'ticket-stale');
+  assert.equal(a.snapshot().delivery, 'rejected');
+  assert.equal(a.snapshot().room, room);
+  assert.equal(a.snapshot().items.length, 0);
+  assert.equal(a.snapshot().receiptCode, null);
+  assert.equal(store, null); // This fixture uses the session engine after reopen.
+  now += 60000;
+  assert(await a.refresh());
+  assert(await a.select(room));
+  assert(!a.snapshot().items.some((x) => x.body === 'stale duplicate must not appear'));
+  secondTab.close();
   assert(await a.invite('fictional-bob'));
   assert(await b.refresh());
   assert(await b.accept(b.snapshot().invitations[0].id));

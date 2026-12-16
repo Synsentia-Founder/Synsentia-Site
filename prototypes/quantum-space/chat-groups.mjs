@@ -399,8 +399,10 @@ export function createChatGroupStore(db, { clock = Date.now, inTransaction = fal
   function postOnce(p, r, body, consent, ticket) {
     if (!principal(p) || !id(ticket)) return deny();
     return tx(() => {
+      // This result is reachable only after the signed session authenticated the principal.
+      // Do not disclose whether arbitrary tickets exist or belong to other principals.
       if (get('SELECT ticket FROM chat_send_ticket WHERE principal=?', p)?.ticket !== ticket)
-        return deny();
+        return { ok: false, code: 'ticket-stale' };
       const result = insertPost(p, r, body, consent);
       if (!result.ok) return result;
       run('INSERT INTO chat_receipts VALUES(?,?)', ticket, result.id);

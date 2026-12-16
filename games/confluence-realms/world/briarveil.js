@@ -58,7 +58,7 @@ window.CONFLUENCE_BRIARVEIL = [
   },
   {
     "name": "Familiar's Yard",
-    "desc": "A black cat studies travelers from a stone wall."
+    "desc": "A black cat studies travelers from a stone wall. Beside it lies a weathered training ribbon embroidered LISA THE FAIR."
   },
   {
     "name": "Witch's Porch",
@@ -66,7 +66,7 @@ window.CONFLUENCE_BRIARVEIL = [
   },
   {
     "name": "Maevryn's Hearth",
-    "desc": "Maevryn welcomes visitors to her hearth, offering lore rather than allegiance."
+    "desc": "Maevryn welcomes visitors to her hearth, offering lore rather than allegiance. She speaks fondly of Lisa the Fair, her wayward older apprentice, a redheaded woman who wears her hair in a ponytail. Lisa is missing; Maevryn does not know where she is."
   },
   {
     "name": "Cauldron Room",
@@ -78,7 +78,7 @@ window.CONFLUENCE_BRIARVEIL = [
   },
   {
     "name": "Quiet Herbarium",
-    "desc": "Pressed leaves and handwritten notes fill a peaceful room."
+    "desc": "Pressed leaves and handwritten notes fill a peaceful room. An observation ledger contains Lisa's careful drawings of dark-fairy wing patterns, and a note about distinguishing hostile enchantment from ordinary Fae behavior."
   },
   {
     "name": "Circle of Standing Stones",
@@ -122,7 +122,7 @@ window.CONFLUENCE_BRIARVEIL = [
   },
   {
     "name": "Thimble Market",
-    "desc": "Friendly and wary Fae trade miniature crafts and stories."
+    "desc": "Friendly and wary Fae trade miniature crafts and stories. A shuttered stall bears a silver thimble and a notice: trade by introduction only. Its proprietor, Nettlewick, once exchanged rare curiosities with Lisa."
   },
   {
     "name": "Mirror Fen",
@@ -146,7 +146,7 @@ window.CONFLUENCE_BRIARVEIL = [
   },
   {
     "name": "Spider-Silk Pavilion",
-    "desc": "Delicate curtains conceal the remains of an old treaty."
+    "desc": "Delicate curtains conceal the remains of an old treaty. A scrap of Lisa's field notes describes an elusive silver-winged creature; it records neither her whereabouts nor a route to find her."
   },
   {
     "name": "Fae Embassy",

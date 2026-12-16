@@ -1,16 +1,21 @@
 // Local direct TLS group transport. Operator enrollment stays outside HTTP.
 // Synthetic-only; never expose behind a public proxy.
 import {createServer} from 'node:https';
+import {readFileSync} from 'node:fs';
 import {generateKeyPairSync} from 'node:crypto';
 import {openGroupSession} from './group-session.mjs';
 import {directSource} from './session-https.mjs';
-export function createIndependentGroupTls({mode,tls}={}){
+export function createIndependentGroupTls({mode,tls,browser=false}={}){
  if(mode!=='synthetic-group-local-tls'||!tls?.key||!tls?.cert)throw Error('explicit local TLS required');
  const api=openGroupSession(':memory:',{journalOptions:{stream:'group-local-tls',writerKey:generateKeyPairSync('ed25519').privateKey}});
+ const assets=new Map([['/','group-participant-browser.html'],...['group-participant-browser.mjs','group-independent-participant.mjs','group-browser-enrollment.mjs','group-independent-client.mjs','group-binding.mjs','group-metadata-notices.mjs','group-kitty-doorbell.mjs','browser-rehearsal.css'].map(x=>['/'+x,x])]);
+ const csp="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
  let active=0,count=0;
  const server=createServer({key:tls.key,cert:tls.cert,minVersion:'TLSv1.2',maxHeaderSize:8192,requestTimeout:5000,headersTimeout:5000},(req,res)=>{
  const send=(status,value)=>{if(!res.destroyed&&!res.writableEnded){res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff',connection:'close'});res.end(JSON.stringify(value))}};
- if(directSource(req.socket,req.headers)!=='127.0.0.1'||req.headers.host!=='127.0.0.1:'+server.address().port||req.headers.origin!==undefined){send(403,{ok:false});return}
+ const host='127.0.0.1:'+server.address().port,origin='https://'+host;
+ if(directSource(req.socket,req.headers)!=='127.0.0.1'||req.headers.host!==host||req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin!==undefined&&(!browser||req.headers.origin!==origin))){send(403,{ok:false});return}
+ if(browser&&req.method==='GET'&&assets.has(req.url)){const file=assets.get(req.url),type=file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'text/javascript';res.writeHead(200,{'content-type':type+'; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':csp,connection:'close'});res.end(readFileSync(new URL('./'+file,import.meta.url)));return}
  if(req.method!=='POST'||!['/challenge','/execute'].includes(req.url)){send(404,{ok:false});return}
  const token=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization??'')?.[1];
  if(!token||req.headers['content-type']!=='application/json'||req.headers['content-encoding']){send(400,{ok:false});return}

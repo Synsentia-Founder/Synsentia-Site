@@ -43,6 +43,12 @@ function runWorker() {
   const api = open(path, options);
   try {
     const request = prepare(api, ...action);
+    // Exit only this disposable worker, without close() or a reply to the sender.
+    if (workerData.interrupt === 'before') process.exit(31);
+    if (workerData.interrupt === 'after') {
+      assert(api.public.execute(request).ok);
+      process.exit(32);
+    }
     // Neither execution starts until both connections have independent signed challenges.
     if (Atomics.add(gate, 0, 1) === 0) {
       assert.notEqual(Atomics.wait(gate, 0, 1, 10000), 'timed-out');
@@ -222,5 +228,107 @@ async function exercise() {
     rmSync(dir, { recursive: true, force: true });
   }
 }
-if (isMainThread) await exercise();
+// Optional longer rehearsal. Use only isolated synthetic rooms and disposable keys.
+async function rehearse() {
+  const dir = mkdtempSync(join(tmpdir(), 'qs-rehearsal-'));
+  const path = join(dir, 'store');
+  const options = { stream: 'rehearsal', writerKey: generateKeyPairSync('ed25519').privateKey };
+  let api;
+  try {
+    api = open(path, options);
+    const act = (...args) => api.public.execute(prepare(api, ...args));
+    const actors = ['alice', 'bob', 'carol'].map(name => enroll(api, name));
+    const [owner] = actors;
+    const room = act(owner, 'create', ['Rehearsal']).room;
+    for (const [i, name] of ['bob', 'carol'].entries()) {
+      const invite = act(owner, 'invite', [room, name]);
+      assert(act(actors[i + 1], 'accept', [invite.invitation]).ok);
+    }
+    const expected = new Map();
+    const elapsed = [];
+    for (let round = 0; round < 30; round++) {
+      const actions = [0, 1].map(offset => {
+        const actor = actors[(round + offset) % actors.length];
+        const ticket = act(actor, 'overview', []).ticket;
+        const body = 'round-' + round + '-' + offset;
+        assert(ticket && !expected.has(ticket));
+        expected.set(ticket, body);
+        return [actor, 'postOnce', [room, body, true, ticket]];
+      });
+      const start = performance.now();
+      const results = await race(path, options, actions);
+      elapsed.push(performance.now() - start);
+      assert(results.every(r => r.ok));
+      if ((round + 1) % 5 === 0) {
+        // Interrupt one prepared operation and discard the next send's acknowledgement.
+        const pending = prepare(api, owner, 'rooms', []);
+        const ticket = act(owner, 'overview', []).ticket;
+        const args = [room, 'lost-ack-' + round, true, ticket];
+        const anchor = pin(api.admin.journalEvents());
+        act(owner, 'postOnce', args);
+        api.close();
+        api = null;
+        api = open(path, { ...options, minimumCheckpoint: anchor });
+        assert(!api.public.execute(pending).ok);
+        assert.equal(act(owner, 'checkPost', [ticket]).state, 'accepted');
+        assert(!act(owner, 'postOnce', args).ok);
+        expected.set(ticket, args[1]);
+        const saved = state(path);
+        assert.equal(saved.posts.length, expected.size);
+        assert.deepEqual(new Map(saved.posts.map(p => [p.ticket, p.body])), expected);
+        assert.deepEqual(api.admin.journalEvents(), saved.events);
+      }
+    }
+    assert.equal(expected.size, 66);
+    for (const interrupt of ['before', 'after']) {
+      const ticket = act(owner, 'overview', []).ticket;
+      const args = [room, 'interrupted-' + interrupt, true, ticket];
+      const anchor = pin(api.admin.journalEvents());
+      api.close();
+      api = null;
+      const code = await new Promise((resolve, reject) => {
+        const worker = new Worker(new URL(import.meta.url), {
+          workerData: { path, options, interrupt, action: [owner, 'postOnce', args] },
+        });
+        worker.once('error', reject);
+        worker.once('exit', resolve);
+      });
+      assert.equal(code, interrupt === 'before' ? 31 : 32);
+      api = open(path, { ...options, minimumCheckpoint: anchor });
+      const present = interrupt === 'after';
+      assert.equal(state(path).posts.filter(p => p.ticket === ticket).length, Number(present));
+      if (present) assert.equal(act(owner, 'checkPost', [ticket]).state, 'accepted');
+      assert.equal(act(owner, 'postOnce', args).ok, !present);
+      assert.equal(act(owner, 'checkPost', [ticket]).state, 'accepted');
+      assert.equal(state(path).posts.filter(p => p.ticket === ticket).length, 1);
+      expected.set(ticket, args[1]);
+    }
+    const final = state(path);
+    assert.equal(final.posts.length, 68);
+    assert.deepEqual(new Map(final.posts.map(p => [p.ticket, p.body])), expected);
+    assert.deepEqual(api.admin.journalEvents(), final.events);
+    for (const actor of actors) {
+      let cursor = null;
+      const seen = [];
+      do {
+        const page = act(actor, 'read', [room, cursor, 13]);
+        assert(page.ok && page.items.length);
+        seen.push(...page.items.map(item => item.body));
+        assert(seen.length <= expected.size);
+        cursor = page.next;
+      } while (cursor);
+      assert.deepEqual(seen, state(path).posts.map(p => p.body));
+    }
+    elapsed.sort((a,b) => a-b);
+    console.log('PASS 30 paired rounds, 6 orderly restarts, 2 worker exits, 68 posts, 3 matching views',
+      'paired worker ms median/p95/max', ...[14,28,29].map(i => Math.round(elapsed[i])));
+  } finally {
+    api?.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+if (isMainThread) {
+  await exercise();
+  if (process.env.QS_REHEARSE === '1') await rehearse();
+}
 else runWorker();

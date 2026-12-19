@@ -31,11 +31,19 @@ const hex = (v) => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 export function groupBinding(op, args) {
   return createHash('sha256').update(encodeGroupOperation(op, args)).digest('hex');
 }
+// Extended SQLite codes retain their primary result in the low byte.
+export function isGroupBusy(error) {
+  const code = error?.errcode;
+  return error?.code === 'ERR_SQLITE_ERROR' && Number.isSafeInteger(code) &&
+    code >= 0 && code <= 0x7fffffff && (code & 0xff) === 5;
+}
 export function openGroupSession(
   path,
-  { clock = Date.now, sessionOptions = {}, ttlMs = 60000, journalOptions = null } = {},
+  { clock = Date.now, sessionOptions = {}, ttlMs = 60000, busyTimeoutMs = 5000, journalOptions = null } = {},
 ) {
   if (!Number.isSafeInteger(ttlMs) || ttlMs < 1 || ttlMs > 120000) throw Error('invalid ttl');
+  if (!Number.isSafeInteger(busyTimeoutMs) || busyTimeoutMs < 0 || busyTimeoutMs > 5000)
+    throw Error('invalid busy timeout');
   const db = new DatabaseSync(path);
   let store, registry, journal;
   let observe = (kind, apply) => apply();
@@ -66,6 +74,8 @@ export function openGroupSession(
       },
     });
     db.exec('COMMIT');
+    // The store sets its own timeout during setup. Override only after startup.
+    db.exec(`PRAGMA busy_timeout=${busyTimeoutMs}`);
   } catch (e) {
     // SQLite rolls back an open transaction when closing this handle.
     db.close();
@@ -100,7 +110,7 @@ export function openGroupSession(
     try {
       return action(request);
     } catch (error) {
-      if (error?.code === 'ERR_SQLITE_ERROR' && error.errcode === 5) return deny();
+      if (isGroupBusy(error)) return deny();
       throw error;
     }
   };

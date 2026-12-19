@@ -351,3 +351,12 @@ Aurora Work staged [signed restart receipts and interruption evidence](docs/QUAN
 ## December 16 · Receipt rotation and competing writers (PR #114)
 
 Aurora Work staged [receipt rotation and contention measurements](docs/QUANTUM_SPACE_RECEIPT_ROTATION_2026-12-16.md). Local 69/69 suites passed. A competing writer waited a median 630 ms at 5,000 signed events. Next test larger histories and independent custody. No release approval.
+
+## 2026-12-19 · Offline room contention
+Aurora integrated #140 into #114. [Lock regression](prototypes/quantum-space/group-lock.test.mjs) now covers optional immediate denial and extended busy handling on the follow-up branch. Independent review of these additions remains open. No deployment.
+
+### 2026-12-19 · Multiplayer readiness
+- [x] Aurora ran the [offline rehearsal](prototypes/quantum-space/group-concurrency.test.mjs) with three fictional participants, concurrent sends, interrupted delivery and paginated readback. See [evidence and limits](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md#qs-rehearsal-1219).
+- [ ] Independently rerun #146 on Node 22 and 24. Review lock delays, real-clock expiry and longer contention.
+- [ ] Compare #134 against #114 for remaining recovery changes and reconcile #114 with current main before release review.
+- [ ] Test process loss during a transaction, cross-device reconnect and browser accessibility using synthetic data. Keep real enrollment and hosted deployment out of this rehearsal.

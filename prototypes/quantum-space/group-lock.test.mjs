@@ -2,15 +2,15 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { generateKeyPairSync, randomBytes, sign, createHash } from 'node:crypto';
-import { mkdtempSync, rmSync,  } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { openGroupSession, groupBinding } from './group-session.mjs';
+import { openGroupSession, groupBinding, isGroupBusy } from './group-session.mjs';
 
-const open = (path, journalOptions) =>
+const open = (path, journalOptions, busyTimeoutMs) =>
   openGroupSession(path, {
     clock: () => 1000000,
-    journalOptions,
+    journalOptions, busyTimeoutMs,
     sessionOptions: { principalLimit: 1000 },
   });
 function enroll(api, principal) {
@@ -66,13 +66,13 @@ function state(path) {
       .map((x) => JSON.parse(x.event)),
   }));
 }
-async function exercise() {
+async function exercise(busyTimeoutMs) {
   const dir = mkdtempSync(join(tmpdir(), 'qs-race-')),
     path = join(dir, 'store');
   const options = { stream: 'parallel', writerKey: generateKeyPairSync('ed25519').privateKey };
   let api;
   try {
-    api = open(path, options);
+    api = open(path, options, busyTimeoutMs);
     const act = (...action) => api.public.execute(prepare(api, ...action));
     const a = enroll(api, 'alice'),
       b = enroll(api, 'bob');
@@ -82,6 +82,7 @@ async function exercise() {
     const send = (actor, body, ref) => [actor, 'postOnce', [room, body, true, ref]];
     const t = ticket(a), request = prepare(api,...send(a,'delayed',t));
     const before = state(path);
+    const started = performance.now();
     inspect(path,db=>{
       db.exec('BEGIN IMMEDIATE');
       try {
@@ -92,11 +93,41 @@ async function exercise() {
         }), unavailable);
       } finally { db.exec('ROLLBACK'); }
     },false);
+    if (busyTimeoutMs === 0) assert(performance.now() - started < 3000);
     assert.deepEqual(state(path),before);
-    assert(act(...send(a,'delayed',t)).ok);
+    assert(api.public.execute(request).ok);
+    assert.equal(api.public.execute(request).ok,false);
     assert.equal(state(path).posts.length,1);
     assert.equal(act(...send(a,'delayed',t)).ok,false);
     assert.equal(state(path).posts.length,1);
   } finally {api?.close();rmSync(dir,{recursive:true,force:true});}
 }
 await exercise();
+
+await exercise(0);
+for (const busyTimeoutMs of [-1, 5001, 1.2, '0', null, NaN])
+  assert.throws(() => openGroupSession(':memory:', { busyTimeoutMs }), /invalid busy timeout/);
+for (const errcode of [5, 261, 517, 773])
+  assert(isGroupBusy({ code: 'ERR_SQLITE_ERROR', errcode }));
+for (const errcode of [6, 262, 19, '5', 5.1, -251, null])
+  assert(!isGroupBusy({ code: 'ERR_SQLITE_ERROR', errcode }));
+assert(!isGroupBusy({code: 'OTHER', errcode: 5}));
+
+// Exercise the classifier with an actual WAL snapshot conflict, independently
+// of the group session's normal BEGIN IMMEDIATE transactions.
+const dir = mkdtempSync(join(tmpdir(), 'qs-snapshot-'));
+const path = join(dir, 'store');
+const reader = new DatabaseSync(path);
+const writer = new DatabaseSync(path);
+try {
+  reader.exec('PRAGMA journal_mode=WAL; CREATE TABLE sample(i); BEGIN; SELECT * FROM sample');
+  writer.exec('INSERT INTO sample VALUES(1)');
+  assert.throws(() => reader.exec('INSERT INTO sample VALUES(2)'),
+    (error) => error.errcode === 517 && isGroupBusy(error));
+  reader.exec('ROLLBACK');
+  assert.equal(reader.prepare('SELECT COUNT(*) AS n FROM sample').get().n, 1);
+} finally {
+  reader.close();
+  writer.close();
+  rmSync(dir, {recursive:true, force:true});
+}

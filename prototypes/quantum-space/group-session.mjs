@@ -94,6 +94,16 @@ export function openGroupSession(
     pending = new Map(),
     deny = () => ({ ok: false, code: 'unavailable' });
   const credentials = (id, token) => ({ id, token, audience, scope });
+  // Normalize SQLite writer contention at the participant boundary only.
+  // Never repeat a write here. Preserve all unrelated errors for diagnosis.
+  const handleBusy = (action) => (request) => {
+    try {
+      return action(request);
+    } catch (error) {
+      if (error?.code === 'ERR_SQLITE_ERROR' && error.errcode === 5) return deny();
+      throw error;
+    }
+  };
   function challenge({ id, token, binding } = {}) {
     if (!hex(binding)) return deny();
     let staged;
@@ -168,7 +178,7 @@ export function openGroupSession(
     });
   }
   return Object.freeze({
-    public: Object.freeze({ challenge, execute }),
+    public: Object.freeze({ challenge: handleBusy(challenge), execute: handleBusy(execute) }),
     admin: Object.freeze({
       pendingAppeals: (reviewer) => {
         fence();

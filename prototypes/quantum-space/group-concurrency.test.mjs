@@ -246,7 +246,9 @@ async function rehearse() {
     }
     const expected = new Map();
     const elapsed = [];
-    // Six reopens in either mode. Keep every sender below the daily fixture cap.
+    // Six reopens. At 120 rounds the rotating pairs produce 80 posts per author
+    // before recovery, below the 100-per-rolling-day cap. The fixed clock and
+    // higher attempt budget do not exercise expiry or live rate-window changes.
     const rounds = process.env.QS_LOAD === '1' ? 120 : 30;
     for (let round = 0; round < rounds; round++) {
       const actions = [0, 1].map(offset => {

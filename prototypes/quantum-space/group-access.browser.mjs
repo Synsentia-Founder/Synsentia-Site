@@ -8,8 +8,8 @@ const files = new Set(['group-participant-browser.html','browser-rehearsal.css',
   ...['participant-browser','independent-participant','independent-client','metadata-notices',
     'binding','browser-enrollment','kitty-doorbell'].map(n=>'group-'+n+'.mjs')]);
 try {
-  for (const width of [320,390,1280]) {
-    const page = await browser.newPage({viewport:{width,height:800},serviceWorkers:'block'});
+  for (const [width,height] of [[320,568],[390,844],[1280,800]]) {
+    const page = await browser.newPage({viewport:{width,height},serviceWorkers:'block'});
     const errors = [];
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',route=>{
@@ -28,6 +28,12 @@ try {
     assert(await page.locator('#generate:focus').count());
     await page.keyboard.press('Enter');
     await page.waitForFunction(()=>document.getElementById('material').value.length>0,null,{timeout:3000});
+    for (const id of ['material','receipt','bind','close']) {
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+    }
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'bind');
     assert.deepEqual(errors,[]);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert(await page.evaluate(()=>[...document.querySelectorAll('input,textarea,select')].every(e=>e.labels.length)));

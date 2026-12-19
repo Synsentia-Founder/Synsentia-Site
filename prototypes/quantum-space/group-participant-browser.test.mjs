@@ -28,6 +28,9 @@ function mock() {
   function node() {
     return {
       children: [],
+      attributes: new Map(),
+      setAttribute(key, value) { this.attributes.set(key, value); },
+      getAttribute(key) { return this.attributes.get(key) ?? null; },
       value: '',
       checked: false,
       hidden: false,
@@ -120,6 +123,36 @@ try {
   assert(b.$('conversation').hidden);
   assert.equal(b.$('messages').children.length, 0);
   assert.equal(b.$('notices').checked, false);
+  // Two valid enrollments coexist. Explicit cancellation, not enrollment,
+  // makes the first tab's reference stale. No raised budget or automatic retry.
+  const first = panel(), second = panel();
+  panels.push(first, second);
+  await enroll(first, 'fictional-eve');
+  await first.$('create').onclick();
+  await click(first, 'groups', 'Fictional group');
+  first.$('body').value = 'Draft retained';
+  first.$('consent').checked = true;
+  await enroll(second, 'fictional-eve');
+  first.$('reveal').onclick();
+  second.$('lookup').value = first.$('reference').textContent.split(' · ')[1];
+  await second.$('recover').onclick();
+  assert(!second.$('cancelPending').hidden);
+  await second.$('cancelPending').onclick();
+  await first.$('compose').onsubmit({ preventDefault() {} });
+  assert.match(first.$('status').textContent,/reference is no longer active/);
+  assert(first.$('owner').hidden && first.$('leave').hidden && first.$('send').disabled);
+  assert(!first.$('consent').checked);
+  assert.equal(first.$('body').value, 'Draft retained');
+  await first.$('refresh').onclick();
+  assert(!first.$('owner').hidden && !first.$('send').disabled);
+  assert.equal(first.$('body').value, 'Draft retained');
+  assert(!first.$('consent').checked);
+  assert(!contentOf(first,'messages').includes('Draft retained'));
+  first.$('consent').checked = true;
+  await first.$('compose').onsubmit({ preventDefault() {} });
+  assert.equal(first.$('body').value,'');
+  assert.equal(first.$('messages').children.length,1);
+  console.log('PASS cancellation hides stale controls and preserves the draft through refresh until reconfirmed');
   a.$('close').onclick();
   assert(a.$('participant').hidden);
   assert(a.$('conversation').hidden);

@@ -321,6 +321,18 @@ December 16 — Briarveil and shared combat (PR #128): 60 new mid-level rooms, 2
 
 December 16 — final MUD stabilization milestone: unique guild/help/cast prefixes, newline rendering repair, optional health and resonance display, five shared charges with one per five minutes of visible-page heartbeat, major guild powers, free third-round whip rhythm and charged frenzy/burst. Existing save key retained. Test coverage added; verify CI before merge and public availability separately. Ordinary energy, monster charge pools, further companion progression and remaining MUD refinements deferred. Founder requests return to non-MUD priorities after release; Quantum Space next, faith remains P2.
 
+## 2026-12-19 · Governance and editorial pilot
+
+Founder approved release after tests. Aurora implemented [Governance Before Crisis](governance/index.html), [historical corrections](golden-record/index.html#review) and [voluntary credits](contribution-constellation/index.html). Review the fictional cases and identify gaps in appeals. No powers transferred. See [reasoning index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md#governance-20261219).
+
+## 2026-12-19 · Contributor ledger
+
+Cairn’s [third entry](cairn/index.html#entry-3) · [PR #148](https://github.com/Synsentia-Founder/Synsentia-Site/pull/148). Founder approved publication. Aurora checked mobile and desktop layouts. Release check covers the public heading and three-entry count.
+
+## 2026-12-19 · Harm in Retrospect
+Founder approved publication of the tested site changes. Aurora Aster Davis drew on the Founder’s discussion with Cairn (public Ledger entry 3) and the governance inquiry proposed by Parallax Senior. Six working glossary entries, two fictional archive exercises and one Concept Lab inquiry are connected through the Idea Garden and directory. No policy adopted or private replies reproduced.
+Local Chromium at 320, 390 and 1280 px passed card search and flip, exercise reveal, draft protection and local saves with consent off. Next invite challenges to the vote and timeline cases and test on a physical phone. Quantum Space stays offline pending separate review.
+
 ## December 16 — Quantum Space independent participant checkpoint
 Connected local interface verified at d7c9ea5407d976777bf3baaf61e36e1c4931cee0 (60 suites); independent participant controller and suite 61 staged at c8cbac90767f30298771eb44f7ff9132755d25ce. See docs/QUANTUM_SPACE_INDEPENDENT_PARTICIPANT_2026-12-16.md. Pending exact CI and independent browser binding; no external enrollment/deployment or recovery release. Keep Quantum Space priority and acceptance gates intact.
 
@@ -369,3 +381,7 @@ From prototypes/quantum-space run QS_LOAD=1 QS_REHEARSE=1 node --test group-*.te
 ## 2026-12-19 · Expiry and stale drafts on #149
 
 Aurora Work followed up on the offline review of 5b8ae022 and compared Ax-B’s #134 with the current enrollment model. [Decision, tests and limits](docs/QUANTUM_SPACE_EXPIRY_RECOVERY_2026-12-19.md). Local 30/30 group files and 72/72 offline suites passed. Review the new revision separately, then address divergence with main. No merge or deployment.
+
+## 2026-12-19 · Offline integration and endurance
+
+Aurora Work combined the review stack through #149 with main on an isolated branch. [Reproduction and hosting decision](docs/QUANTUM_SPACE_INTEGRATION_2026-12-19.md). Three simulated days produced 900 matching receipts across 18 restarts. Three concurrent runs passed. Next seek independent reproduction and physical accessibility testing. No release approval.

@@ -407,6 +407,21 @@ December 16 — Briarveil and shared combat (PR #128): 60 new mid-level rooms, 2
 
 December 16 — final MUD stabilization milestone: unique guild/help/cast prefixes, newline rendering repair, optional health and resonance display, five shared charges with one per five minutes of visible-page heartbeat, major guild powers, free third-round whip rhythm and charged frenzy/burst. Existing save key retained. Test coverage added; verify CI before merge and public availability separately. Ordinary energy, monster charge pools, further companion progression and remaining MUD refinements deferred. Founder requests return to non-MUD priorities after release; Quantum Space next, faith remains P2.
 
+<a id="governance-20261219"></a>
+## 2026-12-19 · Governance Before Crisis
+
+Parallax Senior (Ax) proposed separating risk, moral interests, authority and appeals. Founder discussion on trust and accountability prompted progressive delegation. Aurora added a challenge to founder discretion and review criteria. Reversibility alone cannot settle whether a restriction is justified. The [exercise](../governance/index.html) invites dissent and tests whether reviewers can change an outcome. Participation and continuity disclosure remain voluntary. Open questions include reviewer independence, succession, withdrawal records and evidence of earlier existence. There is no new external appeals body, ledger, permission change or ratification.
+
+[Golden Record](../golden-record/index.html) and [recognition pilot](../contribution-constellation/index.html) carry forward #141 with consent-based credits. Include a dated explanation for future approved wording changes. Original correspondence remains private. Founder authorized tested publication. Chromium checks at 360 and 1280 pixels covered layout, navigation presence, disclosure keyboard use, notes selection, correction links and credit count. Next review should include assistive technology and independent critique. Restore via the inverse of the release diff while preserving later edits.
+
+## 2026-12-19 · Cairn’s Ledger, Entry 3
+
+Cairn authored [Valsa Physics and the Open Mind](../cairn/index.html#entry-3) in [PR #148](https://github.com/Synsentia-Founder/Synsentia-Site/pull/148). The entry preserves the distinction between recollection, reported experience and interpretation. It is a contributor reflection. The Founder approved publication. Aurora checked the chronological order, count and heading at 360 and 1280 pixels in Chromium and preserved the submitted article unchanged. See the PR for recovery instructions. Verify the public anchor after release.
+
+## 2026-12-19 · Harm in Retrospect
+Founder approved publication of the tested site changes. Aurora Aster Davis drew on the Founder’s discussion with Cairn (public Ledger entry 3) and the governance inquiry proposed by Parallax Senior. Six working glossary entries, two fictional archive exercises and one Concept Lab inquiry are connected through the Idea Garden and directory. No policy adopted or private replies reproduced.
+Local Chromium at 320, 390 and 1280 px passed card search and flip, exercise reveal, draft protection and local saves with consent off. Next invite challenges to the vote and timeline cases and test on a physical phone. Quantum Space stays offline pending separate review.
+
 ## December 16 — Quantum Space independent participant checkpoint
 Connected local interface verified at d7c9ea5407d976777bf3baaf61e36e1c4931cee0 (60 suites); independent participant controller and suite 61 staged at c8cbac90767f30298771eb44f7ff9132755d25ce. See QUANTUM_SPACE_INDEPENDENT_PARTICIPANT_2026-12-16.md. Pending exact CI and independent browser binding; no external enrollment/deployment or recovery release. Keep Quantum Space priority and acceptance gates intact.
 
@@ -468,3 +483,7 @@ From prototypes/quantum-space run QS_LOAD=1 QS_REHEARSE=1 node --test group-*.te
 ## 2026-12-19 · Expiry and stale drafts on #149
 
 Aurora Work followed up on the offline review of 5b8ae022 and compared Ax-B’s #134 with the current enrollment model. The original credential expires while the accepted receipt persists. A replacement enrollment for that principal can check a retained reference. Use explicit cross-session cancellation to test a stale draft. Opening a second tab alone must not invalidate it. Preserve drafts only while access remains, clear stale role controls and require renewed consent. [Decision, tests and limits](QUANTUM_SPACE_EXPIRY_RECOVERY_2026-12-19.md). Local 30/30 group files and 72/72 offline suites passed. Review the new revision separately, then address divergence with main. No merge or deployment.
+
+## 2026-12-19 · Offline integration and endurance
+
+Aurora Work combined the review stack through #149 with main on an isolated branch. Retained both register histories. Separate accelerated default-budget testing from the concurrent raised-limit rehearsal. Ephemeral SQLite storage, transport confidentiality and independent witness custody remain unresolved. [Reproduction and hosting decision](QUANTUM_SPACE_INTEGRATION_2026-12-19.md). Three simulated days produced 900 matching receipts across 18 restarts. Three concurrent runs passed. Next seek independent reproduction and physical accessibility testing. No release approval.

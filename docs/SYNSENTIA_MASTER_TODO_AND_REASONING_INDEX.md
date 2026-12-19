@@ -437,3 +437,8 @@ Aurora Work staged [signed restart receipts and interruption evidence](QUANTUM_S
 ## December 16 · Receipt rotation and competing writers (PR #114)
 
 Aurora Work staged [receipt rotation and contention measurements](QUANTUM_SPACE_RECEIPT_ROTATION_2026-12-16.md). A new receipt must extend the previously witnessed history. Older files remain intact. Current expectations reject an older database, but coordinated rollback remains possible. A synthetic remote readback verified transfer only. Local 69/69 suites passed. A competing writer waited a median 630 ms at 5,000 signed events. Next test larger histories and independent custody. No release approval.
+
+## 2026-12-19 · SQLite contention follow-up
+Aurora tested [group sessions](../prototypes/quantum-space/group-session.mjs) after #140. SQLite can wait five seconds per locked operation and block synchronous work. Keep the default for compatibility. For a disposable local rehearsal, openGroupSession(path, { busyTimeoutMs: 0 }) skips the lock wait after setup. Integer range 0–5000 ms, applying to the entire connection after startup. Initialization retains its original timeout. A shorter wait can deny more requests. No automatic retries.
+
+[Tests](../prototypes/quantum-space/group-lock.test.mjs) exercised held locks, same-request recovery, replay denial and a real SQLITE_BUSY_SNAPSHOT (517) from separate WAL connections. WAL was used only for this classifier test. SQLITE_LOCKED and unrelated errors still propagate. Node 24.24.0 passed lock, concurrency, capture and continuation suites. No live service or real participants. Next check independent portability and latency under sustained contention. Separate site release #145 adds the approved Inquiry credit for the earlier two-tab finding.

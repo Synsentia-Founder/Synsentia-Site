@@ -177,3 +177,24 @@
   window.addEventListener("storage",event=>{if(event.key===key||event.key===null){readArchive();render();refreshPending();}});
   readArchive();render();refreshPending();
 })();
+
+// Read the visible case so the exercise and draft always agree.
+document.querySelectorAll(".worked-case").forEach(example=>{
+  const button=example.querySelector("button");
+  const field=name=>document.getElementById("v8-"+name);
+  button.hidden=false;
+  button.addEventListener("click",()=>{
+    const fields=["title-input","position","evidence","counter","revision"].map(field);
+    const status=document.getElementById("case-status");
+    if([...fields,field("author"),field("handoff-author")].some(input=>input.value) ||
+       field("consent").checked || field("origin").selectedIndex!==0 || !field("handoff-preview").hidden){
+      status.textContent="Your draft and choices are unchanged. Start with empty fields, default origin, no export consent and no pending transfer.";
+      return;
+    }
+    const values=[example.querySelector("summary"),...example.querySelectorAll("p span")];
+    fields.forEach((input,i)=>input.value=values[i].textContent);
+    field("origin").value="AI-generated at human request";
+    status.textContent="Example loaded for editing. Nothing saved or shared.";
+    fields[0].focus();
+  });
+});

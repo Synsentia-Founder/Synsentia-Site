@@ -320,3 +320,7 @@ December 16 — Briarveil and shared combat (PR #128): 60 new mid-level rooms, 2
 ## MUD stabilization and handoff — December 16
 
 December 16 — final MUD stabilization milestone: unique guild/help/cast prefixes, newline rendering repair, optional health and resonance display, five shared charges with one per five minutes of visible-page heartbeat, major guild powers, free third-round whip rhythm and charged frenzy/burst. Existing save key retained. Test coverage added; verify CI before merge and public availability separately. Ordinary energy, monster charge pools, further companion progression and remaining MUD refinements deferred. Founder requests return to non-MUD priorities after release; Quantum Space next, faith remains P2.
+
+## 2026-12-19 · Governance and editorial pilot
+
+Founder approved release after tests. Aurora implemented [Governance Before Crisis](governance/index.html), [historical corrections](golden-record/index.html#review) and [voluntary credits](contribution-constellation/index.html). Review the fictional cases and identify gaps in appeals. No powers transferred. See [reasoning index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md#governance-20261219).

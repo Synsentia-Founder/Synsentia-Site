@@ -1,7 +1,9 @@
 // Local direct TLS group transport. Operator enrollment stays outside HTTP.
 // Synthetic-only; never expose behind a public proxy.
 import { createServer } from 'node:https';
-import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { inspectSnapshot } from './backup-restore.mjs';
+import { readFileSync, lstatSync, closeSync, openSync } from 'node:fs';
 import { generateKeyPairSync } from 'node:crypto';
 import { openGroupSession } from './group-session.mjs';
 import { directSource } from './session-https.mjs';
@@ -11,6 +13,38 @@ export function createIndependentGroupTls({ mode, tls, browser = false } = {}) {
   const api = openGroupSession(':memory:', {
     journalOptions: { stream: 'group-local-tls', writerKey: generateKeyPairSync('ed25519').privateKey },
   });
+  return bindLocal(api, tls, browser);
+}
+
+// Disposable fixtures only. The operator owns an exclusive private scratch directory.
+// No HTTP option selects storage. A restart requires the last closed image and receipt.
+export function createDiskRehearsal({ mode, tls, directory, writerKey, receipt } = {}) {
+  if (mode !== 'synthetic-group-disk-tls' || !tls?.key || !tls?.cert || writerKey?.type !== 'private')
+    throw Error('explicit disk rehearsal required');
+  const root = lstatSync(directory);
+  if (!root.isDirectory() || (root.mode & 0o077)) throw Error('private directory required');
+  const path = join(directory, 'synthetic-group.sqlite');
+  if (receipt === undefined) {
+    closeSync(openSync(path, 'wx', 0o600));
+  } else {
+    const file = lstatSync(path);
+    if (!file.isFile() || file.nlink !== 1 || (file.mode & 0o077) ||
+        inspectSnapshot(path, { profile: 'group' }).sha256 !== receipt?.anchors?.referenceHash)
+      throw Error('closed image mismatch');
+  }
+  const api = openGroupSession(path, {
+    journalOptions: { stream: 'group-disk', writerKey, witnessReceipt: receipt },
+  });
+  try {
+    const server = bindLocal(api, tls, false);
+    return Object.freeze({ ...server, journalEvents: api.admin.journalEvents });
+  } catch (error) {
+    api.close();
+    throw error;
+  }
+}
+
+function bindLocal(api, tls, browser) {
   const assets = new Map([
     ['/', 'group-participant-browser.html'],
     ...[

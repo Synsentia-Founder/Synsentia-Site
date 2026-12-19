@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {generateIndependentClient} from './independent-synthetic-client.mjs';
+import {selectSyntheticRegistration} from './synthetic-registration.mjs';
+const c=generateIndependentClient(),env={QS_SYNTHETIC_CUSTODY:'independent',QS_SYNTHETIC_PUBLIC_KEY:c.registration.publicKey,QS_SYNTHETIC_GATE_DIGEST:c.registration.gateDigest};let n=0;
+const check=(name,fn)=>{fn();n++;console.log('PASS '+name)};
+const forbidden=()=>{throw Error('operator loader invoked')};
+check('independent mode never loads operator private credentials',()=>assert.deepEqual(selectSyntheticRegistration(env,forbidden),c.registration));
+check('partial registration denied',()=>assert.throws(()=>selectSyntheticRegistration({...env,QS_SYNTHETIC_GATE_DIGEST:undefined},forbidden),/explicit/));
+check('implicit enrollment denied',()=>assert.throws(()=>selectSyntheticRegistration({...env,QS_SYNTHETIC_CUSTODY:undefined},forbidden),/ambiguous/));
+check('invalid digest denied',()=>assert.throws(()=>selectSyntheticRegistration({...env,QS_SYNTHETIC_GATE_DIGEST:'invalid'},forbidden),/invalid/));
+check('invalid public key denied',()=>assert.throws(()=>selectSyntheticRegistration({...env,QS_SYNTHETIC_PUBLIC_KEY:'invalid'},forbidden),/invalid/));
+check('operator mode backward compatible',()=>assert.deepEqual(selectSyntheticRegistration({},()=>({token:c.token,publicKey:c.registration.publicKey})),{accessToken:c.token,publicKey:c.registration.publicKey}));
+console.log(n+' synthetic registration checks passed');

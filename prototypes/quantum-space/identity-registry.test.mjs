@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,sign} from 'node:crypto';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {openOfflineApi,contributionBinding} from './offline-api.mjs';
+const dir=mkdtempSync(join(tmpdir(),'qs-identity-')),path=join(dir,'test.sqlite');
+let api,n=0;
+const check=(name,fn)=>{fn();n++;console.log('PASS '+name)};
+const pair=()=>{const p=generateKeyPairSync('ed25519');return {key:p.privateKey,pem:p.publicKey.export({type:'spki',format:'pem'})}};
+const a=pair(),b=pair(),c=pair();
+const contribution={topic:'t',segments:[{text:'example'}],consent:true};
+const call=(path,body)=>api.public.handle({method:'POST',path,rawBody:JSON.stringify(body),source:'synthetic'});
+const challenge=kid=>call('/v1/challenge',{kid,binding:contributionBinding(contribution)});
+const proof=(r,p)=>({id:r.body.id,signature:sign(null,Buffer.from(r.body.message),p.key).toString('base64')});
+const submit=p=>call('/v1/contributions',{contribution,proof:p});
+try{
+ api=openOfflineApi(path,{store:{initialize:true},auth:{maxKeys:2}});api.admin.topic('t','Topic');
+ let ka,kb,stale;
+ check('multiple keys per principal',()=>{ka=api.admin.enroll('participant',a.pem).kid;kb=api.admin.enroll('participant',b.pem).kid;assert(ka&&kb&&ka!==kb)});
+ check('duplicate cannot change principal',()=>assert.equal(api.admin.enroll('other',a.pem).code,'key-already-enrolled'));
+ check('persistent registry capacity',()=>assert.equal(api.admin.enroll('other',c.pem).code,'key-capacity'));
+ stale=proof(challenge(ka),a);
+ api.close();api=openOfflineApi(path,{auth:{maxKeys:2}});
+ check('pending proof does not survive restart',()=>assert.equal(submit(stale).status,401));
+ check('enrolled key survives restart',()=>{const r=submit(proof(challenge(ka),a));assert.equal(r.status,202);assert.equal(r.body.authentication,'public-key')});
+ check('second key authenticates same principal',()=>assert.equal(submit(proof(challenge(kb),b)).status,202));
+ const outstanding=proof(challenge(ka),a);
+ check('revocation invalidates outstanding challenge',()=>{assert(api.admin.revoke(ka));assert.equal(submit(outstanding).status,401);assert.equal(challenge(ka).status,404)});
+ api.close();api=openOfflineApi(path,{auth:{maxKeys:2}});
+ check('revocation survives restart',()=>assert.equal(challenge(ka).status,404));
+ check('revoked key cannot be reassigned',()=>assert.equal(api.admin.enroll('other',a.pem).code,'key-already-enrolled'));
+ check('other key remains usable',()=>assert.equal(submit(proof(challenge(kb),b)).status,202));
+ check('guest does not require enrollment',()=>assert.equal(call('/v1/contributions',{contribution}).status,202));
+ console.log(n+' persistent identity checks passed');
+}finally{api?.close();rmSync(dir,{recursive:true,force:true})}

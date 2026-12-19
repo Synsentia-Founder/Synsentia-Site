@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,randomBytes,createHash,sign} from 'node:crypto';
+import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {openGroupSession,groupBinding} from './group-session.mjs';
+const dir=mkdtempSync(join(tmpdir(),'qs-group-governance-')),path=join(dir,'db.sqlite');let t=100000000,n=0;
+const a=openGroupSession(path,{clock:()=>t,sessionOptions:{principalLimit:1000}}),b=openGroupSession(path,{clock:()=>t,sessionOptions:{principalLimit:1000}});
+const credential=p=>{const k=generateKeyPairSync('ed25519'),token=randomBytes(32).toString('hex');const e=a.admin.enroll({principal:p,pem:k.publicKey.export({type:'spki',format:'pem'}),digest:createHash('sha256').update(token).digest('hex'),lifetimeMs:3600000});assert(e.ok);return {...e,token,key:k.privateKey}};
+const call=(api,e,op,args)=>{const c=api.public.challenge({id:e.id,token:e.token,binding:groupBinding(op,args)});assert(c.ok);return api.public.execute({id:e.id,token:e.token,nonce:c.nonce,signature:sign(null,Buffer.from(c.message),e.key).toString('base64'),op,args})};
+const check=(name,fn)=>{fn();n++;console.log('PASS '+name)};
+try{
+ const alice=credential('alice'),bob=credential('bob'),eve=credential('eve');
+ const r=call(a,alice,'create',['Room']).room,s=call(b,eve,'create',['Other']).room;
+ const pre=call(a,alice,'post',[r,'prejoin',true]).id;
+ const joinBob=()=>assert(call(b,bob,'accept',[call(a,alice,'invite',[r,'bob']).invitation]).ok);
+ joinBob();
+ let offer=call(a,alice,'offerTransfer',[r,'bob']).offer;
+ check('ownership cannot be imposed or intercepted',()=>{assert.deepEqual(call(b,eve,'transferOffers',[]),[]);assert(!call(b,eve,'acceptTransfer',[offer]).ok);assert(!call(b,bob,'invite',[r,'eve']).ok)});
+ check('declining does not transfer ownership',()=>{assert(call(b,bob,'declineTransfer',[offer]).ok);assert(!call(b,bob,'acceptTransfer',[offer]).ok)});
+ offer=call(a,alice,'offerTransfer',[r,'bob']).offer;
+ check('membership generation invalidates transfer offer',()=>{assert(call(b,bob,'leave',[r]).ok);joinBob();assert(!call(b,bob,'acceptTransfer',[offer]).ok)});
+ offer=call(a,alice,'offerTransfer',[r,'bob']).offer;
+ check('owner cancellation invalidates offer',()=>{assert(call(a,alice,'cancelTransfer',[r]).ok);assert(!call(b,bob,'acceptTransfer',[offer]).ok)});
+ const oldInvite=call(a,alice,'invite',[r,'eve']).invitation;
+ const msg=call(a,alice,'post',[r,'withdraw me',true]).id;
+ const mod=call(a,alice,'post',[r,'moderate me',true]).id;
+ const other=call(b,eve,'post',[s,'other room',true]).id;
+ offer=call(a,alice,'offerTransfer',[r,'bob']).offer;
+ check('accepted transfer changes authority atomically',()=>{assert(call(b,bob,'acceptTransfer',[offer]).ok);assert(!call(a,alice,'invite',[r,'eve']).ok);assert(!call(b,eve,'accept',[oldInvite]).ok);assert(!call(b,bob,'acceptTransfer',[offer]).ok)});
+ check('new owner cannot moderate prejoin messages or foreign rooms',()=>{assert(!call(b,bob,'moderate',[r,pre,'reason']).ok);assert(!call(b,bob,'moderate',[s,other,'reason']).ok)});
+ check('moderation hides content and reason',()=>{assert(call(b,bob,'moderate',[r,mod,'private reason']).ok);const row=call(a,alice,'read',[r,null,50]).items.find(x=>x.id===mod);assert.equal(row.state,'moderated');assert(!Object.hasOwn(row,'body'));assert(!Object.hasOwn(row,'reason'))});
+ check('only author can withdraw',()=>{assert(!call(b,bob,'withdraw',[r,msg]).ok);assert(!call(b,eve,'withdraw',[r,msg]).ok)});
+ check('former owner can leave and withdraw own message',()=>{assert(call(a,alice,'leave',[r]).ok);assert(!call(a,alice,'read',[r,null,50]).ok);assert(call(a,alice,'withdraw',[r,msg]).ok);assert(call(a,alice,'withdraw',[r,msg]).ok);const row=call(b,bob,'read',[r,null,50]).items.find(x=>x.id===msg);assert.equal(row.state,'withdrawn');assert(!Object.hasOwn(row,'body'))});
+ check('withdrawal cannot cross room boundary',()=>assert(!call(b,eve,'withdraw',[r,other]).ok));
+ console.log(n+' group governance checks passed');
+}finally{a.close();b.close();rmSync(dir,{recursive:true,force:true})}

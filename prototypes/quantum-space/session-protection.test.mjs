@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {generateKeyPairSync,randomBytes,createHash,sign} from 'node:crypto';
+import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {openSessionApi} from './session-api.mjs';import {contributionBinding} from './offline-api.mjs';
+import {snapshot,stageRestore,inspectSnapshot} from './backup-restore.mjs';
+const dir=mkdtempSync(join(tmpdir(),'qs-session-protection-')),path=join(dir,'source.sqlite'),backup=join(dir,'backup.sqlite'),restored=join(dir,'restored.sqlite');
+let t=120000,api,other,n=0;
+const open=(p,initialize=false)=>openSessionApi(p,{store:{initialize,clock:()=>t},rate:{sourceLimit:3,globalLimit:6},withdrawalRate:{sourceLimit:2,globalLimit:4}});
+const create=()=>{const k=generateKeyPairSync('ed25519'),token=randomBytes(32).toString('hex');const e=api.admin.enroll({principal:'reviewed',pem:k.publicKey.export({type:'spki',format:'pem'}),digest:createHash('sha256').update(token).digest('hex'),audience:'synsentia-session',scope:'contribute',lifetimeMs:360000});assert(e.ok);return {...e,token,key:k.privateKey}};
+const contribution={topic:'t',segments:[{text:'synthetic'}],consent:true};
+const challenge=(e,source)=>api.public.challenge({id:e.id,token:e.token,binding:contributionBinding(contribution),source});
+const check=(name,fn)=>{fn();n++;console.log('PASS '+name)};
+try{
+ api=open(path,true);api.admin.topic('t','Topic');const a=create(),b=create();
+ check('missing trusted source fails closed',()=>assert.equal(challenge(a,undefined).code,'attempt-budget'));
+ const c=challenge(a,'a');assert(c.ok);
+ const r=api.public.submit({id:a.id,token:a.token,nonce:c.nonce,signature:sign(null,Buffer.from(c.message),a.key).toString('base64'),contribution,source:'a'});assert(r.ok);
+ check('malformed requests consume shared challenge/submit budget',()=>{assert.equal(api.public.submit({source:'a'}).code,'invalid-proof');assert.equal(challenge(a,'a').code,'attempt-budget')});
+ check('second connection shares rate limits',()=>{other=open(path);assert.equal(other.public.challenge({source:'a'}).code,'attempt-budget');other.close();other=null});
+ check('distributed source cap',()=>{for(const source of ['b','c','d'])assert.equal(api.public.challenge({source}).code,'invalid-proof');assert.equal(challenge(a,'e').code,'attempt-budget')});
+ assert(api.admin.revoke(b.id));
+ check('snapshot includes session tables',()=>assert(snapshot(path,backup,{profile:'session'}).bytes>0));
+ const receipt=inspectSnapshot(backup,{profile:'session'});
+ check('stage verified restore without overwriting',()=>assert.deepEqual(stageRestore(backup,restored,receipt.sha256,{profile:'session'}),receipt));
+ api.close();api=open(restored);
+ check('rate exhaustion survives restore',()=>assert.equal(challenge(a,'a').code,'attempt-budget'));
+ check('withdrawal has separate budget',()=>assert(api.public.withdraw(r.id,r.withdrawalToken,'a')));
+ check('clock regression denied',()=>{t--;assert.equal(challenge(a,'fresh').code,'attempt-budget');t++});
+ t+=60000;
+ check('new window permits valid enrollment',()=>assert(challenge(a,'a').ok));
+ check('revocation survives restore',()=>assert.equal(challenge(b,'b').ok,false));
+ t=480000;
+ check('expiry survives restore',()=>assert.equal(challenge(a,'a').ok,false));
+ check('incomplete session snapshot rejected',()=>{api.close();api=null;const db=new DatabaseSync(restored);db.exec('DROP TABLE session_withdrawal_sources');db.close();assert.throws(()=>inspectSnapshot(restored,{profile:'session'}),/incomplete session schema/)});
+ console.log(n+' session protection checks passed');
+}finally{other?.close();api?.close();rmSync(dir,{recursive:true,force:true})}

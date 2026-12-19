@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,createHash} from 'node:crypto';
+import {mkdtempSync,writeFileSync,linkSync,rmSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {appendEvidence,attestEvidence,verifyEvidence} from './group-evidence.mjs';
+import {stageEvidenceCopy} from './group-evidence-copy.mjs';
+const dir=mkdtempSync(join(tmpdir(),'qs-evidence-'));let n=0;
+const check=(name,fn)=>{fn();n++;console.log('PASS '+name)};
+const writer=generateKeyPairSync('ed25519'),witness=generateKeyPairSync('ed25519');
+const hash=x=>createHash('sha256').update(x).digest('hex'),stream='synthetic',events=[];
+const add=(kind,at)=>events.push(appendEvidence(events,{stream,kind,at,commitment:hash(kind)},writer.privateKey));
+try{
+ add('membership',1);add('withdrawal',2);
+ const referenceHash=hash('current reference'),head=events.at(-1).hash;
+ const checkpoint=attestEvidence({stream,count:2,head,cutoff:3,referenceHash},witness.privateKey);
+ const input={events,checkpoint,stream,writerKey:writer.publicKey,witnessKey:witness.publicKey,expectedCount:2,expectedHead:head,requiredCutoff:3,referenceHash};
+ check('authenticated chain and distinct witness',()=>assert(verifyEvidence(input).verified));
+ check('missing event and same-clock omissions rejected',()=>assert.throws(()=>verifyEvidence({...input,events:events.slice(0,1)})));
+ check('reordered events rejected',()=>assert.throws(()=>verifyEvidence({...input,events:[...events].reverse()})));
+ check('tampered event rejected',()=>assert.throws(()=>verifyEvidence({...input,events:[events[0],{...events[1],kind:'quota'}]})));
+ check('doctored reference digest cannot replace witness binding (inspired by Cairn experiment)',()=>assert.throws(()=>verifyEvidence({...input,referenceHash:hash('doctored old reference')})));
+ check('stale checkpoint rejected',()=>assert.throws(()=>verifyEvidence({...input,requiredCutoff:4})));
+ check('writer cannot witness itself',()=>assert.throws(()=>verifyEvidence({...input,witnessKey:writer.publicKey})));
+ check('valid evidence is not release approval',()=>assert.equal(verifyEvidence(input).readyForLive,false));
+ const src=join(dir,'source'),alias=join(dir,'alias');writeFileSync(src,'synthetic snapshot');linkSync(src,alias);const digest=hash('synthetic snapshot');
+ check('hardlink aliases rejected',()=>assert.throws(()=>stageEvidenceCopy(alias,dir,digest,{differentFrom:src}),/aliased/));
+ check('wrong copy digest rejected',()=>assert.throws(()=>stageEvidenceCopy(src,dir,'0'.repeat(64))));
+ check('exclusive copy preserves checked bytes',()=>{const r=stageEvidenceCopy(src,dir,digest);assert.equal(hash(readFileSync(r.path)),digest);assert.throws(()=>stageEvidenceCopy(src,dir,digest))});
+ console.log(n+' evidence checks passed');
+}finally{rmSync(dir,{recursive:true,force:true})}

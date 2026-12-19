@@ -1,0 +1,3 @@
+# Sensitive endpoint attempt budget
+
+Offline dispatcher uses a provisional fixed one-minute window with 12 attempts per trusted transport source and 240 globally across challenge, withdrawal, and recovery endpoints. Malformed JSON counts after routing and size checks. State is bounded and reset on a new minute; backward clock fails closed. This is process-local, not durable or distributed; restart resets counters, adjacent windows permit bursts, shared sources may collide, and global exhaustion can deny legitimate requests. Production ingress, fair availability, persistent budgets and operational tuning remain gates. Six regression checks authored. No deployment.

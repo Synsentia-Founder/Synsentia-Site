@@ -1,0 +1,5 @@
+FROM node:22.16.0-bookworm
+WORKDIR /review
+COPY . .
+USER node
+CMD ["sh","-c","node verify-runtime.mjs && node run-tests.mjs"]

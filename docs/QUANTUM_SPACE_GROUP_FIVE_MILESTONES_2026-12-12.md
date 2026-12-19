@@ -1,0 +1,11 @@
+# Group development and review handoff — December 12, 2026
+
+Baseline 4c1a5dc81be5b4b681294711e1b3b9f74b978348 passed both workflows, 44 suites. Implementation checkpoint 56b208f0201dc869e26f097dfc0bc79a3f66b46e adds 15 scripted checks across three suites (47 total), CI pending.
+
+- Group backup: group-specific schema/integrity checks, AES-256-GCM envelope, staging recovery invalidates sessions. Reconciliation of post-snapshot membership, withdrawals, moderation and retention remains mandatory; recovered database is NOT ready for live use. No key custody policy or automatic backup schedule.
+- Retention: provisional 30-day text retention, manual operator pass, distinct expiry tombstone. Metadata remains, no physical erasure guarantee. Appeals: author-only private intake and receipt listing, not adjudication, no reviewer access path yet; closed-room appeals unavailable.
+- Closure: explicit owner confirmation revokes membership, invitations and offers; no successor imposed. Closure is irreversible in prototype and affects all members; notification and governance approval needed. Closed room records count toward existing quotas. Withdrawal remains available to authors with valid session.
+- Browser: group-browser.html/mjs memory-only fictional invitation/acceptance/decline/group selection/preview/leave rehearsal. No real API or storage, no publication. State tests only, not actual DOM, accessibility or mobile validation; not hosted.
+- Independent review: invite reviewers to inspect pinned implementation and reproduce tests offline using synthetic data. Focus on recovery rollback, post-snapshot revocation, closure authority and abuse, retention bypass, appeal confidentiality, signed operation binding, nonce/credential expiry, access leakage and quotas. Report exact SHA and observed vs inferred results. Do not use real credentials, change deployments, or contact participants for enrollment. Voluntary review, no deadline. Review invitation prepared here, not distributed; independent review and controlled contributor trial not completed. Provider confidentiality/private networking remain unresolved.
+
+No live service changes, permissions, billing, real data or enrollment. Next: verify CI, fix any failures, distribute review brief, complete appeals adjudication and recovery reconciliation, then consider hosted fictional browser rehearsal.

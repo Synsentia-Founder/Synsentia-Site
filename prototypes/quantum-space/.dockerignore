@@ -1,0 +1,8 @@
+*
+!*.mjs
+!*.sql
+!*.html
+!*.css
+!*.json
+!*.md
+!Dockerfile.review

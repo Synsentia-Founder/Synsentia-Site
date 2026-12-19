@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {openChatGroups} from './chat-groups.mjs';
+const dir=mkdtempSync(join(tmpdir(),'qs-chat-'));let t=1700000000000;
+const a=openChatGroups(join(dir,'chat.db'),{clock:()=>t}),b=openChatGroups(join(dir,'chat.db'),{clock:()=>t});
+let n=0;const check=(name,fn)=>{fn();n++;console.log('PASS '+name)};
+const denied={ok:false,code:'unavailable'};
+try{
+ const r=a.create('alice','Room A').room,s=a.create('bob','Room B').room;
+ check('outsider cannot discover rooms',()=>assert.deepEqual(b.rooms('eve'),[]));
+ check('unknown and inaccessible indistinguishable',()=>{assert.deepEqual(b.read('eve',r),denied);assert.deepEqual(b.read('eve',s),b.read('eve','00000000-0000-0000-0000-000000000000'))});
+ check('nonmember cannot post or invite',()=>{assert.deepEqual(b.post('eve',r,'no',true),denied);assert.deepEqual(b.invite('eve',r,'mallory'),denied)});
+ assert.equal(a.post('alice',r,'before join',true).ok,true);
+ const i=a.invite('alice',r,'carol').invitation;
+ check('invitation recipient isolation',()=>{assert.deepEqual(b.invitations('eve'),[]);assert.deepEqual(b.accept('eve',i),denied);assert.deepEqual(b.read('carol',r),denied)});
+ check('explicit acceptance visible across connections',()=>{assert.equal(b.accept('carol',i).ok,true);assert.deepEqual(a.rooms('carol').map(x=>x.id),[r]);assert.deepEqual(a.accept('carol',i),denied)});
+ check('prejoin history excluded',()=>assert.deepEqual(b.read('carol',r).items,[]));
+ check('consent required',()=>assert.deepEqual(a.post('carol',r,'no',false),denied));
+ a.post('alice',r,'one',true);a.post('bob',s,'secret B',true);a.post('carol',r,'two',true);
+ const page=b.read('carol',r,null,1);
+ check('cross-room message isolation',()=>{assert.equal(page.items[0].body,'one');assert.deepEqual(b.read('carol',r,page.next).items.map(x=>x.body),['two']);assert.deepEqual(b.read('carol',s),denied)});
+ check('cross-room cursor rejected',()=>assert.deepEqual(a.read('bob',s,page.next),denied));
+ check('nonowner cannot revoke',()=>assert.deepEqual(b.remove('carol',r,'alice'),denied));
+ check('revocation applies across connections',()=>{assert.equal(a.remove('alice',r,'carol').ok,true);assert.deepEqual(b.read('carol',r,page.next),denied);assert.deepEqual(b.post('carol',r,'no',true),denied);assert.deepEqual(b.rooms('carol'),[])});
+ a.post('alice',r,'while absent',true);b.accept('carol',a.invite('alice',r,'carol').invitation);
+ check('rejoin invalidates old cursor and history',()=>{assert.deepEqual(b.read('carol',r,page.next),denied);assert.deepEqual(b.read('carol',r).items,[])});
+ check('voluntary departure',()=>{assert.equal(b.leave('carol',r).ok,true);assert.deepEqual(a.read('carol',r),denied)});
+ check('decline and revoke invitations',()=>{const x=a.invite('alice',r,'eve').invitation;assert.equal(b.decline('eve',x).ok,true);assert.deepEqual(b.accept('eve',x),denied);const y=a.invite('alice',r,'eve').invitation;assert.equal(a.remove('alice',r,'eve').ok,true);assert.deepEqual(b.accept('eve',y),denied)});
+ const expired=a.invite('alice',r,'eve').invitation;t+=86400000;
+ check('expiry boundary',()=>{assert.deepEqual(b.accept('eve',expired),denied);assert.deepEqual(b.invitations('eve'),[])});
+ check('bounded and safe inputs',()=>{assert.deepEqual(a.post('alice',r,'x'.repeat(4001),true),denied);assert.deepEqual(a.post('alice',r,'a\u202eb',true),denied);assert.deepEqual(a.read('alice',r,null,101),denied)});
+ check('principal quota shared across rooms',()=>{b.accept('alice',a.invite('bob',s,'alice').invitation);for(let j=0;j<100;j++)assert.equal(a.post('alice',j%2?r:s,'synthetic',true).ok,true);assert.deepEqual(b.post('alice',s,'over',true),denied)});
+ console.log(n+' chat group checks passed');
+}finally{a.close();b.close();rmSync(dir,{recursive:true,force:true})}

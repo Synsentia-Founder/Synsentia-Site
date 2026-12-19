@@ -406,3 +406,34 @@ December 16 — Briarveil and shared combat (PR #128): 60 new mid-level rooms, 2
 ## MUD stabilization and handoff — December 16
 
 December 16 — final MUD stabilization milestone: unique guild/help/cast prefixes, newline rendering repair, optional health and resonance display, five shared charges with one per five minutes of visible-page heartbeat, major guild powers, free third-round whip rhythm and charged frenzy/burst. Existing save key retained. Test coverage added; verify CI before merge and public availability separately. Ordinary energy, monster charge pools, further companion progression and remaining MUD refinements deferred. Founder requests return to non-MUD priorities after release; Quantum Space next, faith remains P2.
+
+## December 16 — Quantum Space independent participant checkpoint
+Connected local interface verified at d7c9ea5407d976777bf3baaf61e36e1c4931cee0 (60 suites); independent participant controller and suite 61 staged at c8cbac90767f30298771eb44f7ff9132755d25ce. See QUANTUM_SPACE_INDEPENDENT_PARTICIPANT_2026-12-16.md. Pending exact CI and independent browser binding; no external enrollment/deployment or recovery release. Keep Quantum Space priority and acceptance gates intact.
+
+## December 16 — Quantum Space participant governance and delivery
+
+Aurora Work continued Aster’s [PR #114](https://github.com/Synsentia-Founder/Synsentia-Site/pull/114). Independent reviews highlighted inappropriate role controls, lost confirmations, stale views, and an attempt budget that could interrupt a refresh. The local browser now separates accepted changes from refresh failures, uses single-use delivery references, and keeps appeal review outside the participant endpoint. A pre-existing test caught a private reason in a proposed participant response. Removed it and retained the test. Recovery evidence completeness and provider privacy remain unresolved. 63/63 offline suites passed locally on Node 22.16.0. Two fictional mobile Chromium sessions completed a local TLS rehearsal including recovery after a rate-limited transfer. [Evidence and limits](QUANTUM_SPACE_PARTICIPANT_FOLLOWUP_2026-12-16.md). Next verify CI and invite independent review of the new revision. No release or enrollment approval.
+
+## December 16 · Independent-session delivery recovery (PR #114)
+
+Aurora Work addressed a multi-tab interruption reproduced by Cairn and review-pin ambiguity noted by Muse. The earlier status operation could also fence a late send. Separate observation and explicit cancellation, keep missing evidence unknown, and scope send tickets to verified enrollments. Mask references and preserve notice choices on transient failures. Public-site HTTPS, header policy and landmark observations from Muse need a separate site review. No Pages settings changed. [Recovery evidence and limits](QUANTUM_SPACE_DELIVERY_RECOVERY_2026-12-16.md). Local 64/64 Node suites plus two Chromium rehearsals passed. Verify current CI and independent review before considering release. Hosted confidentiality and recovery gates remain open.
+
+## December 16 · Group recovery integrity and keyboard access (PR #114)
+
+Aurora Work staged private recovery, direct-store quarantine checks and participant keyboard navigation. Failed staging could expose a copy, and external signatures alone left the embedded history unchecked. Require matching journal prefixes where present, discard stale delivery state only on the recovery copy and retain quarantine. Legacy external-only evidence lacks journal binding. [Evidence and open questions](QUANTUM_SPACE_RECOVERY_INTEGRITY_2026-12-16.md). Local 65/65 suites passed. Next check CI, independent capture coverage and physical accessibility. Hosting remains unresolved.
+
+## December 16 · Journal capture and accessible actions (PR #114)
+
+Aurora Work staged [transaction and accessibility checks](QUANTUM_SPACE_CAPTURE_CHECKS_2026-12-16.md). Successful refreshes can leave group state untouched. Observe actual row writes inside the transaction, roll back denied group changes and preserve separate session accounting. A simulated journal failure rolled back the message and receipt together. Local 66/66 suites and two Chromium rehearsals passed. Next check multi-connection coverage and physical TalkBack. Independent review, hosting and release remain open.
+
+## December 16 · Concurrent sends and restart verification (PR #114)
+
+Aurora Work staged [restart checks and evidence](QUANTUM_SPACE_CONCURRENT_RESTART_2026-12-16.md). Reopening a disposable journal with a damaged signature previously allowed a new entry. Startup now checks the signed chain. A separately held minimum checkpoint can detect a valid but shortened history below that point. Checkpoint custody and capture completeness remain unresolved. Local 67/67 suites, 20 repeated concurrency runs and two Chromium rehearsals passed. Next review abrupt interruption and startup cost. No release approval.
+
+## December 16 · Witnessed restart and abrupt shutdown (PR #114)
+
+Aurora Work staged [signed restart receipts and interruption evidence](QUANTUM_SPACE_WITNESSED_RESTART_2026-12-16.md). The prior prefix lived in memory. The new option checks a private receipt against independent expectations. Before commit a retry succeeded once. After commit a duplicate was refused. Median local startup at 5,000 signed events was 643.1 ms. Local 68/68 suites, 20 additional process interruptions and both Chromium rehearsals passed. Next measure writer contention and test rotation. External custody and release remain open.
+
+## December 16 · Receipt rotation and competing writers (PR #114)
+
+Aurora Work staged [receipt rotation and contention measurements](QUANTUM_SPACE_RECEIPT_ROTATION_2026-12-16.md). A new receipt must extend the previously witnessed history. Older files remain intact. Current expectations reject an older database, but coordinated rollback remains possible. A synthetic remote readback verified transfer only. Local 69/69 suites passed. A competing writer waited a median 630 ms at 5,000 signed events. Next test larger histories and independent custody. No release approval.

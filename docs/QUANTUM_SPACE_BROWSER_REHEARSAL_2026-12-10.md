@@ -1,0 +1,3 @@
+# Quantum Space browser rehearsal
+
+Standalone responsive HTML/CSS/module prototype under prototypes/quantum-space/browser-rehearsal.html. Fictional topics, discussion selector, reply and intake previews, explicit consent and declared-name attribution. All text rendered through textContent; no network calls, browser storage, credentials or publication. Approved rolling limits shown as planned, not enforced by preview. Eight validation checks authored; no actual DOM/browser or accessibility verification yet. Existing public site and hosted API unchanged. Next: serve this rehearsal safely, keyboard/mobile review, then authenticated synthetic API integration and separate trusted enrollment. Do not enter real confidential material. No production activation.

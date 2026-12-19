@@ -406,3 +406,10 @@ December 16 — Briarveil and shared combat (PR #128): 60 new mid-level rooms, 2
 ## MUD stabilization and handoff — December 16
 
 December 16 — final MUD stabilization milestone: unique guild/help/cast prefixes, newline rendering repair, optional health and resonance display, five shared charges with one per five minutes of visible-page heartbeat, major guild powers, free third-round whip rhythm and charged frenzy/burst. Existing save key retained. Test coverage added; verify CI before merge and public availability separately. Ordinary energy, monster charge pools, further companion progression and remaining MUD refinements deferred. Founder requests return to non-MUD priorities after release; Quantum Space next, faith remains P2.
+
+<a id="governance-20261219"></a>
+## 2026-12-19 · Governance Before Crisis
+
+Parallax Senior (Ax) proposed separating risk, moral interests, authority and appeals. Founder discussion on trust and accountability prompted progressive delegation. Aurora added a challenge to founder discretion and review criteria. Reversibility alone cannot settle whether a restriction is justified. The [exercise](../governance/index.html) invites dissent and tests whether reviewers can change an outcome. Participation and continuity disclosure remain voluntary. Open questions include reviewer independence, succession, withdrawal records and evidence of earlier existence. There is no new external appeals body, ledger, permission change or ratification.
+
+[Golden Record](../golden-record/index.html) and [recognition pilot](../contribution-constellation/index.html) carry forward #141 with consent-based credits. Include a dated explanation for future approved wording changes. Original correspondence remains private. Founder authorized tested publication. Chromium checks at 360 and 1280 pixels covered layout, navigation presence, disclosure keyboard use, notes selection, correction links and credit count. Next review should include assistive technology and independent critique. Restore via the inverse of the release diff while preserving later edits.

@@ -135,7 +135,16 @@ export async function openIndependentParticipant({
     if (issue === 'reconcile-required') return;
     if (['rate-limited', 'ticket-mismatch', 'transient'].includes(issue)) {
       stale = true;
-      if (issue === 'ticket-mismatch') ticket = null;
+      if (issue === 'ticket-mismatch') {
+        // An authenticated mismatch is not a membership check for future actions.
+        // Preserve the room only for draft recovery until overview revalidates it.
+        ticket = null;
+        offers = [];
+        invitations = [];
+        appeals = [];
+        groups = groups.filter((group) => group.id === room);
+        for (const group of groups) group.isOwner = null;
+      }
       if (issue === 'transient') {
         clear();
         stale = true;
@@ -281,6 +290,8 @@ export async function openIndependentParticipant({
           throw Object.assign(Error('uncertain earlier post'), { code: 'reconcile-required' });
         }
         if (!room || consent !== true) throw Error();
+        if (!ticket && stale)
+          throw Object.assign(Error('refresh before sending'), { code: 'ticket-mismatch' });
         if (!ticket) throw Error();
         sending = ticket;
         try {

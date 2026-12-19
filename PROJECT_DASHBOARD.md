@@ -361,3 +361,11 @@ Aurora integrated #140 into #114. [Lock regression](prototypes/quantum-space/gro
 - [ ] Compare #134 against #114 for remaining recovery changes and reconcile #114 with current main before release review.
 - [x] 2026-12-19 · Aurora checked [mid-write process loss and wall-clock expiry](prototypes/quantum-space/group-crash.test.mjs) and [isolated browser reconnection](prototypes/quantum-space/group-reconnect.browser.mjs). See [scope](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md#qs-recovery-1219).
 - [ ] Test separate physical devices, actual transport interruption and browser accessibility using synthetic data under an approved pilot plan. No hosted service or real enrollment.
+
+## 2026-12-19 · Offline group rehearsal
+Founder requested load and access work. Stack #114 → #146 → #147 → this branch. Keep separate from site release. Preserve per-enrollment tickets when reconciling #134. A second tab alone does not invalidate the first. Retest stale recovery and preserve drafts before resolving divergence with main.
+From prototypes/quantum-space run QS_LOAD=1 QS_REHEARSE=1 node --test group-*.test.mjs (5 passed, 120 paired rounds, 248 messages including recovery, synthetic clock and raised fixture limits). Run QS_CHROMIUM=/path/to/chromium node group-access.browser.mjs with Playwright (320/390/1280 keyboard and width passed, mocked enrollment boundary). Next await independent review, longer soak, physical device and screen reader testing. No hosting or live authority.
+
+## 2026-12-19 · Expiry and stale drafts on #149
+
+Aurora Work followed up on the offline review of 5b8ae022 and compared Ax-B’s #134 with the current enrollment model. [Decision, tests and limits](docs/QUANTUM_SPACE_EXPIRY_RECOVERY_2026-12-19.md). Local 30/30 group files and 72/72 offline suites passed. Review the new revision separately, then address divergence with main. No merge or deployment.

@@ -246,7 +246,11 @@ async function rehearse() {
     }
     const expected = new Map();
     const elapsed = [];
-    for (let round = 0; round < 30; round++) {
+    // Six reopens. At 120 rounds the rotating pairs produce 80 posts per author
+    // before recovery, below the 100-per-rolling-day cap. The fixed clock and
+    // higher attempt budget do not exercise expiry or live rate-window changes.
+    const rounds = process.env.QS_LOAD === '1' ? 120 : 30;
+    for (let round = 0; round < rounds; round++) {
       const actions = [0, 1].map(offset => {
         const actor = actors[(round + offset) % actors.length];
         const ticket = act(actor, 'overview', []).ticket;
@@ -259,7 +263,7 @@ async function rehearse() {
       const results = await race(path, options, actions);
       elapsed.push(performance.now() - start);
       assert(results.every(r => r.ok));
-      if ((round + 1) % 5 === 0) {
+      if ((round + 1) % (rounds / 6) === 0) {
         // Interrupt one prepared operation and discard the next send's acknowledgement.
         const pending = prepare(api, owner, 'rooms', []);
         const ticket = act(owner, 'overview', []).ticket;
@@ -279,7 +283,7 @@ async function rehearse() {
         assert.deepEqual(api.admin.journalEvents(), saved.events);
       }
     }
-    assert.equal(expected.size, 66);
+    assert.equal(expected.size, 2 * rounds + 6);
     for (const interrupt of ['before', 'after']) {
       const ticket = act(owner, 'overview', []).ticket;
       const args = [room, 'interrupted-' + interrupt, true, ticket];
@@ -304,7 +308,7 @@ async function rehearse() {
       expected.set(ticket, args[1]);
     }
     const final = state(path);
-    assert.equal(final.posts.length, 68);
+    assert.equal(final.posts.length, 2 * rounds + 8);
     assert.deepEqual(new Map(final.posts.map(p => [p.ticket, p.body])), expected);
     assert.deepEqual(api.admin.journalEvents(), final.events);
     for (const actor of actors) {
@@ -320,8 +324,8 @@ async function rehearse() {
       assert.deepEqual(seen, state(path).posts.map(p => p.body));
     }
     elapsed.sort((a,b) => a-b);
-    console.log('PASS 30 paired rounds, 6 orderly restarts, 2 worker exits, 68 posts, 3 matching views',
-      'paired worker ms median/p95/max', ...[14,28,29].map(i => Math.round(elapsed[i])));
+    console.log('PASS', rounds, 'paired rounds, 6 orderly restarts, 2 worker exits,', final.posts.length, 'posts, 3 matching views',
+      'paired worker ms median/p95/max', ...[rounds/2-1, Math.ceil(rounds*0.95)-1, rounds-1].map(i => Math.round(elapsed[i])));
   } finally {
     api?.close();
     rmSync(dir, { recursive: true, force: true });

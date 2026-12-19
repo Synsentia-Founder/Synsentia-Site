@@ -134,7 +134,7 @@ export function mountIndependentBrowser({
         $('groups'),
         g.title,
         (c) => {
-          $('compose').reset();
+          if (displayedRoom !== g.id) $('compose').reset();
           return c.select(g.id);
         },
         'title',
@@ -244,8 +244,9 @@ export function mountIndependentBrowser({
         return !!ok;
       }
       if (s.issue === 'ticket-mismatch') {
+        $('consent').checked = false;
         $('status').textContent =
-          'This send reference is no longer active. Refresh groups and check the earlier reference before retrying.';
+          'This reference is no longer active. Your draft is still here. Refresh groups, check the earlier reference and confirm again before sending.';
         return false;
       }
       if (s.issue === 'transient' && !s.delivery) {
@@ -364,7 +365,7 @@ export function mountIndependentBrowser({
     if (!s) return;
     if (s.state === 'closed') {
       close();
-      $('status').textContent = 'Session expired. Local data cleared.';
+      $('status').textContent = 'Session expired. Local data cleared. If delivery was uncertain, do not resend. Use a new enrollment for the same participant and check the saved reference.';
       return;
     }
     if (document.hidden) {

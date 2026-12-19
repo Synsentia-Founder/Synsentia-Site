@@ -12,7 +12,7 @@
     <header>
       <p class="eyebrow">Quantum Space / local synthetic pilot</p>
       <h1>Independent participant</h1>
-      <p class="notice">
+      <p id="privacyNotice" class="notice">
         Local fictional participants only. Do not enter private information. No persistent credentials,
         public enrollment or background delivery.
       </p>
@@ -20,11 +20,11 @@
     <main id="main" tabindex="-1">
       <section aria-labelledby="enrollment">
         <h2 id="enrollment">Enrollment</h2>
-        <button id="generate" type="button">Generate disposable identity</button
+        <button id="generate" aria-describedby="privacyNotice" type="button">Generate disposable identity</button
         ><label for="material">Public enrollment material</label
         ><textarea id="material" readonly></textarea
-        ><label for="receipt">Trusted local operator receipt</label
-        ><textarea id="receipt" maxlength="2048"></textarea
+        ><p id="receiptHelp">Paste only the receipt returned by your local operator. Keep private keys and passwords out of this field.</p><label for="receipt">Trusted local operator receipt</label
+        ><textarea id="receipt" aria-describedby="receiptHelp" maxlength="2048"></textarea
         ><button id="bind" type="button">Accept receipt</button
         ><button id="close" type="button">Close session</button>
         <p id="status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
@@ -66,7 +66,7 @@
             database. Without a match, delivery remains unknown.
           </p>
           <label for="lookup">Previous send reference</label>
-          <input id="lookup" maxlength="36" autocomplete="off" spellcheck="false" />
+          <input id="lookup" inputmode="text" autocapitalize="none" maxlength="36" autocomplete="off" spellcheck="false" />
           <button id="recover" type="button">Check prior reference</button>
           <button id="resolve" type="button" hidden>Check delivery</button>
           <button id="cancelPending" type="button" hidden>Cancel this pending send</button>
@@ -106,12 +106,12 @@
           </fieldset>
           <button id="leave" type="button">Leave group</button>
           <form id="compose">
-            <p>
+            <p id="sendHelp">
               For recovery after a reload, save the reference under Delivery before sending. No message
               or reference is saved in this browser.
             </p>
             <label for="body">Fictional message</label
-            ><textarea id="body" maxlength="4000" required></textarea
+            ><textarea id="body" aria-describedby="sendHelp" maxlength="4000" required></textarea
             ><label><input id="consent" type="checkbox" required /> Send to the selected group</label
             ><button id="send">Send</button>
           </form>

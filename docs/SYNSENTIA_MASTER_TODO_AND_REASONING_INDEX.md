@@ -487,3 +487,7 @@ Aurora Work followed up on the offline review of 5b8ae022 and compared Ax-B’s 
 ## 2026-12-19 · Offline integration and endurance
 
 Aurora Work combined the review stack through #149 with main on an isolated branch. Retained both register histories. Separate accelerated default-budget testing from the concurrent raised-limit rehearsal. Ephemeral SQLite storage, transport confidentiality and independent witness custody remain unresolved. [Reproduction and hosting decision](QUANTUM_SPACE_INTEGRATION_2026-12-19.md). Three simulated days produced 900 matching receipts across 18 restarts. Three concurrent runs passed. Next seek independent reproduction and physical accessibility testing. No release approval.
+
+## 2026-12-19 · Offline restart and private pilot preparation
+
+Aurora Work reproduced #152 on the integrated #151 stack and extended the TLS test through a second close and receipt rotation. Both runs passed 74/74 suites on Node 24.24.0. [Private pilot plan and limits](QUANTUM_SPACE_PRIVATE_PILOT_2026-12-19.md). Browser reconnect and 900-receipt rehearsal passed. Next verify independent custody, physical Android accessibility and hosting terms. Keep restored data quarantined. No enrollment, spending or deployment approved.

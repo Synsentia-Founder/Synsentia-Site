@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { inspectSnapshot } from './backup-restore.mjs';
-import { preserveWitnessReceipt } from './group-witness.mjs';
+import { preserveWitnessReceipt, rotateWitnessReceipt } from './group-witness.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -151,6 +151,42 @@ try {
     (await a.c.act(next, 'read', [r, null, 10])).items.map((x) => x.body),
     ['Synthetic TLS message', 'After restart'],
   );
+  // A receipt from yesterday's clean close must not reopen today's changed image.
+  // Rotate only after closing the sole writer, then reconnect both original clients.
+  const laterEvents = server.journalEvents();
+  await server.close();
+  server = null;
+  const laterAnchors = {
+    ...anchors,
+    expectedCount: laterEvents.length,
+    expectedHead: laterEvents.at(-1).hash,
+    requiredCutoff: Date.now(),
+    referenceHash: inspectSnapshot(join(dir, 'synthetic-group.sqlite'), {
+      profile: 'group',
+    }).sha256,
+  };
+  assert.throws(() => createDiskRehearsal({ ...config, receipt }), /closed image mismatch/);
+  const rotated = rotateWitnessReceipt(
+    receipt,
+    { ...laterAnchors, events: laterEvents },
+    witness.privateKey,
+  );
+  assert.throws(
+    () => createDiskRehearsal({ ...config, receipt: { path: receipt.path, anchors: laterAnchors } }),
+    /checkpoint mismatch/,
+  );
+  server = createDiskRehearsal({
+    ...config,
+    receipt: { path: rotated.path, anchors: laterAnchors },
+  });
+  const finalTransport = createGroupTlsTransport(await server.start(), fetcher);
+  assert(!(await b.c.act(finalTransport, 'read', [r, null, 10])).ok);
+  assert((await a.c.act(finalTransport, 'post', [r, 'After rotation', true])).ok);
+  assert.deepEqual(
+    (await a.c.act(finalTransport, 'read', [r, null, 10])).items.map((x) => x.body),
+    ['Synthetic TLS message', 'After restart', 'After rotation'],
+  );
+  console.log('PASS second TLS restart, stale image expectations and stale receipt rejected');
   console.log(
     'PASS clean local TLS restart, verified history, continued posting and persistent revocation',
   );

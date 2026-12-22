@@ -97,32 +97,39 @@ try {
     'PRIVATE KEY',
   ])
     assert(!input.includes(secret));
-  const worker = spawnSync(
-    process.execPath,
-    [
-      '--input-type=module',
-      '-e',
-      `
-import {readFileSync} from 'node:fs'
-import {generateKeyPairSync} from 'node:crypto'
-import {preserveWitnessReceipt} from './group-witness.mjs'
-const pair=generateKeyPairSync('ed25519')
-const witnessKey=pair.publicKey.export({type:'spki',format:'pem'})
-const checkpoint=preserveWitnessReceipt(process.argv[1],{...JSON.parse(readFileSync(0,'utf8')),witnessKey},pair.privateKey)
-console.log(JSON.stringify({witnessKey,checkpoint}))
-`,
-      file('receipt'),
-    ],
-    {
-      cwd: new URL('.', import.meta.url),
-      encoding: 'utf8',
-      env: {},
-      input,
-      timeout: 10000,
-    },
-  );
-  assert.equal(worker.status, 0, worker.stderr);
-  const { witnessKey, checkpoint } = JSON.parse(worker.stdout);
+  let reply;
+  if (process.argv[2] === '--operator') {
+    const { exchange } = await import('./group-handoff.mjs');
+    reply = await exchange(process.argv[3], process.argv[4], input, file('receipt'));
+  } else {
+    const worker = spawnSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '-e',
+        `
+  import {readFileSync} from 'node:fs'
+  import {generateKeyPairSync} from 'node:crypto'
+  import {preserveWitnessReceipt} from './group-witness.mjs'
+  const pair=generateKeyPairSync('ed25519')
+  const witnessKey=pair.publicKey.export({type:'spki',format:'pem'})
+  const checkpoint=preserveWitnessReceipt(process.argv[1],{...JSON.parse(readFileSync(0,'utf8')),witnessKey},pair.privateKey)
+  console.log(JSON.stringify({witnessKey,checkpoint}))
+  `,
+        file('receipt'),
+      ],
+      {
+        cwd: new URL('.', import.meta.url),
+        encoding: 'utf8',
+        env: {},
+        input,
+        timeout: 10000,
+      },
+    );
+    assert.equal(worker.status, 0, worker.stderr);
+    reply = JSON.parse(worker.stdout);
+  }
+  const { witnessKey, checkpoint } = reply;
   const evidence = {
     ...anchors,
     writerKey: writer.publicKey,

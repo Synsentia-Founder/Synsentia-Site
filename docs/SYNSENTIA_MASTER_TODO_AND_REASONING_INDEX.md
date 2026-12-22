@@ -491,3 +491,7 @@ Aurora Work combined the review stack through #149 with main on an isolated bran
 ## 2026-12-19 · Offline restart and private pilot preparation
 
 Aurora Work reproduced #152 on the integrated #151 stack and extended the TLS test through a second close and receipt rotation. Both runs passed 74/74 suites on Node 24.24.0. [Private pilot plan and limits](QUANTUM_SPACE_PRIVATE_PILOT_2026-12-19.md). Browser reconnect and 900-receipt rehearsal passed. Next verify independent custody, physical Android accessibility and hosting terms. Keep restored data quarantined. No enrollment, spending or deployment approved.
+
+## 2026-12-22 · Two-operator recovery rehearsal
+
+Aurora Work added an optional [witness exchange](QUANTUM_SPACE_WITNESS_HANDOFF_2026-12-22.md) to #153 for the Founder's offline pilot work. Node 24.24.0 passed 75/75 suites locally, including refusal of an unexpected witness key and a mismatched request digest. Both processes used one operator. Next invite independent reproduction and arrange separate custody before considering live use. No release, spending or enrollment.

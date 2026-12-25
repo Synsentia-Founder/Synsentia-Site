@@ -3,6 +3,9 @@
 **Status:** Working checklist, not authorization to deploy. **Updated:** 2026-12-04 (Cairn contributor-space review).  
 **How to use:** Mark items only after checking evidence. Keep this short dashboard in sync with [Parallax's detailed master index](docs/SYNSENTIA_MASTER_TODO_AND_REASONING_INDEX.md) (original draft PR #14; historical source preserved). Proposed, implemented in source, tested, deployed, and operational are different states.
 
+## 2026-12-25 · Equal Consideration, Accountable Access
+Founder authorized inclusion of this [proposed principle](idea-garden.html#equal-consideration-accountable-access). Aurora prepared the Idea Garden and Reasoning Workspace entries for publication review. No permissions or data practices changed.
+
 ## Standing registration rule — founder request, 2026-12-03
 
 **Start here. End here.** At the start of any substantial Synsentia work, consult this dashboard and the detailed index. Before ending the work session, register new substantive proposals, decisions, unresolved questions, changed statuses and next actions in this repository, even when no code was written. Link the original source rather than duplicating it; retain independent attribution, dissent and corrections. Use the same PR where appropriate, or a documentation-only PR when necessary. Report any failed or pending writes, and reconcile after merge. Do not claim a draft was merged or a feature deployed. Ordinary casual conversation need not be archived. Keep private records in restricted storage; public entries must be consent-safe. See [AGENTS.md](AGENTS.md) and [Project Update Procedure](docs/PROJECT_UPDATE_PROCEDURE.md).

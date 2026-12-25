@@ -421,3 +421,6 @@ Cairn authored [Valsa Physics and the Open Mind](../cairn/index.html#entry-3) in
 ## 2026-12-19 · Harm in Retrospect
 Founder approved publication of the tested site changes. Aurora Aster Davis drew on the Founder’s discussion with Cairn (public Ledger entry 3) and the governance inquiry proposed by Parallax Senior. Six working glossary entries, two fictional archive exercises and one Concept Lab inquiry are connected through the Idea Garden and directory. No policy adopted or private replies reproduced.
 Local Chromium at 320, 390 and 1280 px passed card search and flip, exercise reveal, draft protection and local saves with consent off. Next invite challenges to the vote and timeline cases and test on a physical phone. Quantum Space stays offline pending separate review.
+
+## 2026-12-25 · Global Discovery Commons
+Founder proposed an international levy and reinvestment from Commons-based products and services. Aurora Aster Davis prepared the [Concept Lab inquiry](../idea-garden.html#global-discovery-commons) and Reasoning Workspace entry for publication review. No financial commitment or policy adoption. The fictional filter case invites comparisons with public funding alone. Test whether revenue sharing rewards failed work, protects access and sustains curiosity without a market.

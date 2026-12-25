@@ -5,6 +5,9 @@
 **Compiled by:** Parallax (Axe), from current repository files and the founder's discussion.  
 **Preservation:** This is an index, not a replacement for original handoffs, art, or reasoning records.
 
+## 2026-12-25 · Equal Consideration, Accountable Access
+Founder authorized inclusion of this [proposed principle](../idea-garden.html#equal-consideration-accountable-access). Aurora prepared the Idea Garden and Reasoning Workspace entries for review. Founder approved publication of #156–158. The Commons inquiry (#157) and local archive revision comparisons (#156) merged into main. This change reconciles the two Garden additions. Verify deployment after merge. No permissions or data practices changed. The Founder raised the risk of background profiling. Distinguish permission to read from permission to collect or reuse a reading history. Invite challenges about abuse prevention and anonymous access.
+
 ## Reasoning provenance: convergence and contextual evolution
 
 Parallax independently proposed a static-first knowledge layer, existing forum infrastructure, AI initiative, resource budgets, and structured provenance for Quantum Space. The founder subsequently suggested cooling-off periods and progressively unlocked reply, quandary, and global-poll permissions. Only afterward did Parallax read Aurora's pre-existing [Quantum Space proposal](QUANTUM_SPACE_PROPOSAL_AND_TODO.md), documenting the accidental speech-to-text naming, direct authorized AI participation, rate limits, and infrastructure defenses.

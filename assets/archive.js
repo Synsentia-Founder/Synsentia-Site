@@ -77,7 +77,9 @@
         const evidence=prompt("Revised evidence",r.evidence);if(evidence===null)return;
         const counterargument=prompt("Revised counterargument",r.counterargument);if(counterargument===null)return;
         const revision_condition=prompt("What would change your mind?",r.revision_condition);if(revision_condition===null)return;
-        const history=[...(Array.isArray(r.history)?r.history:[]),{position:r.position,evidence:r.evidence,counterargument:r.counterargument,revision_condition:r.revision_condition,at:new Date().toISOString()}];
+        const reason=prompt("What prompted this revision? (Optional, saved locally with history and excluded from export.)","");
+        if(reason===null)return;
+        const history=[...(Array.isArray(r.history)?r.history:[]),{position:r.position,evidence:r.evidence,counterargument:r.counterargument,revision_condition:r.revision_condition,at:new Date().toISOString(),reason:reason.trim()}];
         if(records[i]!==r){status("Record changed while editing. Review and retry.");return;}
         const next=records.slice();next[i]={...r,position,evidence,counterargument,revision_condition,history,consent:false};
         if(persist(next)){render();status("Revision saved; export consent reset. Original inquiry preserved.");}
@@ -89,7 +91,37 @@
         const next=records.slice();next[i]={...r,consent:r.consent!==true};
         if(persist(next)){render();status("Export preference saved. Previously exported copies cannot be recalled.");}
       };box.append(consent);
-      const hist=document.createElement("details"),sum=document.createElement("summary"),pre=document.createElement("pre");sum.textContent="Revision history";pre.style.whiteSpace="pre-wrap";pre.style.overflowWrap="anywhere";pre.textContent=JSON.stringify(r.history||[],null,2);hist.append(sum,pre);box.append(hist);root.append(box);
+      const hist=document.createElement("details"),sum=document.createElement("summary");
+      const history=Array.isArray(r.history)?r.history:[];
+      sum.textContent="Revision history ("+history.length+") · local only";
+      hist.append(sum);
+      if(!history.length)hist.append("Earlier versions will appear here after you revise this contribution.");
+      // Each entry holds the text before a revision. The next entry holds its result.
+      history.forEach((before,index)=>{
+        const after=history[index+1]||r;
+        const step=document.createElement("details"),title=document.createElement("summary");
+        title.textContent="Revision "+(index+1)+" · "+(before?.at||"Date unavailable");
+        step.style.overflowWrap="anywhere";
+        step.style.whiteSpace="pre-wrap";
+        step.append(title);
+        function line(label,value){
+          const p=document.createElement("p"),strong=document.createElement("strong");
+          strong.textContent=label+" ";
+          p.append(strong,document.createTextNode(String(value||"—")));
+          step.append(p);
+        }
+        line("What prompted it?",before?.reason||"No reason recorded.");
+        let changed=false;
+        for(const [field,label] of Object.entries({position:"Position",evidence:"Evidence",counterargument:"Counterargument",revision_condition:"Revision condition"})){
+          if(before?.[field]===after[field])continue;
+          changed=true;
+          line(label+" before",before?.[field]);
+          line(label+" after",after[field]);
+        }
+        if(!changed)line("No wording changed.","");
+        hist.append(step);
+      });
+      box.append(hist);root.append(box);
     });
   }
   function readPending(){

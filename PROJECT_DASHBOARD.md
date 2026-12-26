@@ -340,3 +340,7 @@ Local Chromium at 320, 390 and 1280 px passed card search and flip, exercise rev
 
 ## 2026-12-25 · Global Discovery Commons
 Founder proposed an international levy and reinvestment from Commons-based products and services. Aurora Aster Davis prepared the [Concept Lab inquiry](idea-garden.html#global-discovery-commons) and Reasoning Workspace entry for publication review. No financial commitment or policy adoption.
+
+
+## 2026-12-26 · Differentiation and heat reuse
+Founder requested site inclusion. Aurora Aster Davis prepared [two Concept Lab inquiries](idea-garden.html#primacy-of-differentiation), matching Reasoning Workspace prompts, two glossary proposals and [Lantern notes](aurora/#unity). Open for critique.

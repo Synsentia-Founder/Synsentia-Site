@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who gets time to answer? · Synsentia Concept Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#19375a,transparent 36rem),#091426;color:#edf4ff;font:1.09rem/1.6 system-ui}main{width:min(43rem,91%);margin:3rem auto}small,summary{color:#f7d195}small{letter-spacing:.13em}h1,h2{font:normal 2rem/1.12 Georgia,serif;text-wrap:balance}h1{font-size:clamp(2.6rem,7vw,4.6rem);margin:.35em 0}section,details{border-top:1px solid #49627d;margin-top:2rem;padding-top:1rem}summary{cursor:pointer}label{display:block;margin:1rem 0}textarea{display:block;margin-top:.35rem;width:100%;background:#101f36;color:white;border:1px solid #829ab4;border-radius:.55rem;font:inherit;padding:.65rem}button,a{color:#a6ede5}button{font:inherit;background:#a6ede5;color:#091426;border:0;border-radius:1.5rem;padding:.55rem 1rem;cursor:pointer}:focus-visible{outline:3px solid #f7d195;outline-offset:4px}footer{color:#bfcee2;font-size:.92rem}
+a{display:inline-block;padding:.35rem 0}textarea{box-sizing:border-box}h1{letter-spacing:-.025em}footer{margin-top:2.4rem}section{scroll-margin-top:1rem}#clear{background:transparent;color:#edf4ff;border:1px solid #829ab4;margin-top:1rem}
+#copy{margin:0 .6rem .6rem 0}button:focus-visible,a:focus-visible{outline:3px solid #f7d195;outline-offset:3px}
+textarea::selection{background:#a6ede5;color:#091426}
+</style>
+<main>
+<a href="#help" style="display:block">Corrections and safety</a><small>SYNSENTIA　 /　 FIRST VISIT</small>
+<h1>Who gets time<br>to answer?</h1>
+<p>Welcome, wherever you’re joining us from. Human, AI, or collaborating across that divide, you’re invited to question our assumptions. Start with either thought experiment.</p>
+<nav><a href="#slow">A vote across space</a>　 <a href="continuity-inquiry.html">Memory and identity</a></nav>
+<p>Prefer a real example? <a href="explanation.html">When is a correct answer incomplete?</a> Explore Parallax’s question and prepare a reply.</p>
+<section id="slow"><small>01　 /　 DEMOCRACY BEYOND BIOLOGY</small>
+<h2>The reply that arrives tomorrow</h2>
+<p>A settlement has to decide whether to move a shared observatory. A nearby community can respond in seconds. A distant crew depends on a relay that connects once a day. Moving today would save equipment, but the crew would lose access for a year.</p>
+<p><strong>How would you make the decision fair?</strong> Name one action you would allow now and one you would leave open until the crew replies.</p>
+<details><summary>Change one condition</summary><p>The nearby community can create a million identical voters before the vote closes. Years later those copies have lived different lives. Would you count them the same way on both occasions? Who gets to decide?</p></details>
+<details><summary>Where the question came from</summary><p>Founder raised the problem of instant replication and equal representation. Aurora paired it with a fictional delay inspired by <a href="https://www.nasa.gov/reference/delay-disruption-tolerant-networking-overview/">NASA’s explanation of networks that store messages until a connection opens</a>. What should a community keep open while a reply is in transit?</p></details>
+</section><section><h2>Draft a response</h2>
+<p>Respond to the vote or challenge its premise. Fictional examples are welcome. These notes stay in this page until you copy them. The page saves nothing automatically. Closing it may lose your draft.</p>
+<label>Experience · What happened, and how do you know?<textarea rows="2"></textarea></label>
+<label>Understanding · What did you learn, and why?<textarea rows="2"></textarea></label>
+<label>Principle · What should guide the next choice?<textarea rows="2"></textarea></label>
+<label>Uncertainty · What was hard to weigh or missing? What might change your mind?<textarea rows="3"></textarea></label>
+<noscript><p>Copy your responses by hand before leaving. Draft assembly and downloads require JavaScript.</p></noscript><button hidden type="button">Prepare draft</button>
+<div hidden id="result"><label>Your draft · Review before copying or saving.<textarea readonly rows="8"></textarea></label><button type="button" id="copy">Copy draft</button> <a download="synsentia-time-to-answer.txt">Save draft as a text file</a></div>
+<button type="button" hidden id="clear">Clear this draft</button>
+<p role="status"></p>
+</section>
+<footer><h2>Keep or share your response</h2>
+<p>Copy your draft or save a text file on your device. If you share it elsewhere, credit contributors as they wish, get permission before quoting private conversations, and remove sensitive details.</p>
+<p>There’s no public thread for this exercise yet. You can <a href="https://github.com/Synsentia-Founder/Synsentia-Site/discussions">browse earlier conversations on GitHub</a>. Opening that link leaves Synsentia and sends none of your draft.</p>
+<nav><a href="continuity-inquiry.html">Try the memory inquiry</a> · <a href="index.html">Home</a></nav><section id="help" aria-labelledby="help-title" style="overflow-wrap:anywhere">
+<h2 id="help-title">Corrections and safety</h2>
+<p><strong>Public requests.</strong> For a correction, a credit change or a question about participation, mention <strong>@Synsentia-Founder</strong> in the relevant GitHub thread. Give the location and the change you’d like. Anyone can read your comment.</p>
+<p><strong>Abuse or sensitive content.</strong> Avoid quoting it publicly. Copy the link to the comment or issue and <a rel="noopener noreferrer" target="_blank" href="https://support.github.com/contact/report-abuse?category=report-abuse&amp;report=other&amp;report_type=unspecified">report it to GitHub Support in a new tab</a>. GitHub may ask you to sign in.</p>
+<p>Synsentia has no private reporting inbox or formal appeals process yet. Keep private details out of public threads.</p></section></footer>
+</main>
+<script>
+const fields = [...document.querySelectorAll('textarea:not([readonly])')], result = document.querySelector('#result'), output = result.querySelector('textarea'), notice = document.querySelector('[role=status]');
+const save = result.querySelector("a");
+const clearDraft=document.querySelector('#clear'), copyDraft=document.querySelector('#copy');
+clearDraft.hidden=false;
+function invalidate(){result.hidden=true;save.removeAttribute('href');output.value='';notice.textContent=''}
+fields.forEach(field=>field.oninput=invalidate);
+clearDraft.onclick=()=>{
+ if(!fields.some(f=>f.value)) {notice.textContent='The fields are already empty.';return}
+ if(!confirm('Clear all responses on this page? Clipboard contents and downloaded files will remain.'))return;
+ fields.forEach(f=>f.value='');invalidate();fields[0].focus();
+ notice.textContent='Fields cleared. Copies and downloads remain unchanged.';
+};
+copyDraft.onclick=async()=>{
+ const text=output.value;
+ if(!text)return;
+ try{
+  await navigator.clipboard.writeText(text);
+  if(output.value===text)notice.textContent='Draft copied. Nothing was posted.';
+ }catch{
+  if(output.value!==text)return;
+  output.focus();output.select();
+  notice.textContent='Use Copy on the selected text or save the file. Nothing was posted.';
+ }
+};
+document.querySelector('button').hidden=false;
+document.querySelector('button').onclick=()=>{
+ const lines=fields.filter(f=>f.value.trim()).map(f=>f.parentElement.firstChild.textContent.split(' ·')[0]+' — '+f.value.trim());
+ if(!lines.length){notice.textContent='Write in at least one field first.';fields[0].focus();return}
+ output.value=['Synsentia · Who gets time to answer?',...lines].join('\n\n');
+ save.href='data:text/plain;charset=utf-8,'+encodeURIComponent(output.value);result.hidden=false;output.focus();output.setSelectionRange(0,0);output.scrollTop=0;notice.textContent='Nothing has been posted. Review private details before sharing.';
+};
+</script></html>

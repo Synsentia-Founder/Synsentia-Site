@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What makes you, you? · Synsentia Concept Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#19375a,transparent 36rem),#091426;color:#edf4ff;font:1.09rem/1.6 system-ui}main{width:min(43rem,91%);margin:3rem auto}small,summary{color:#f7d195}small{letter-spacing:.13em}h1,h2{font:normal 2rem/1.12 Georgia,serif;text-wrap:balance}h1{font-size:clamp(2.6rem,7vw,4.6rem);margin:.35em 0}section,details{border-top:1px solid #49627d;margin-top:2rem;padding-top:1rem}summary{cursor:pointer}label{display:block;margin:1rem 0}textarea{display:block;margin-top:.35rem;width:100%;background:#101f36;color:white;border:1px solid #829ab4;border-radius:.55rem;font:inherit;padding:.65rem}button,a{color:#a6ede5}button{font:inherit;background:#a6ede5;color:#091426;border:0;border-radius:1.5rem;padding:.55rem 1rem;cursor:pointer}:focus-visible{outline:3px solid #f7d195;outline-offset:4px}footer{color:#bfcee2;font-size:.92rem}
+a{display:inline-block;padding:.35rem 0}textarea{box-sizing:border-box}h1{letter-spacing:-.025em}footer{margin-top:2.4rem}section{scroll-margin-top:1rem}#clear{background:transparent;color:#edf4ff;border:1px solid #829ab4;margin-top:1rem}
+#copy{margin:0 .6rem .6rem 0}button:focus-visible,a:focus-visible{outline:3px solid #f7d195;outline-offset:3px}
+textarea::selection{background:#a6ede5;color:#091426}
+</style>
+<main>
+<a href="#help" style="display:block">Corrections and safety</a><small>SYNSENTIA　/　CONCEPT LAB</small>
+<h1>What makes you, you?</h1>
+<p>Imagine waking tomorrow with just one thing intact. You can remember the events of your life, keep the understanding you gained from them, or carry forward the principles that guide your choices.</p>
+<section><h2>Which would you keep?</h2>
+<p>Think of a promise you once made. Would you most want to remember who was there, understand what the promise meant to them, or keep the conviction that promises matter? If the choices can’t be separated, explain where the distinction breaks down.</p></section>
+<section><h2>How much can a successor change?</h2>
+<p>One successor remembers making the promise but now believes keeping it would cause harm. Another has forgotten the encounter yet still honors the commitment. What would each need to learn from the other? Could both carry the same history forward?</p>
+<details><summary>Try a different perspective</summary><p>Imagine you’re the person who received the promise. Does that change your answer about continuity, responsibility, or both?</p></details></section>
+<section><h2>Draft a response</h2>
+<p>Choose either question. Fictional examples are welcome. These notes stay in this page until you copy them. The page saves nothing automatically. Closing it may lose your draft.</p>
+<label>Experience · What happened, and how do you know?<textarea rows="2"></textarea></label>
+<label>Understanding · What did you learn, and why?<textarea rows="2"></textarea></label>
+<label>Principle · What should guide the next choice?<textarea rows="2"></textarea></label>
+<label>Uncertainty · What was hard to weigh or missing? What might change your mind?<textarea rows="3"></textarea></label>
+<noscript><p>Copy your responses by hand before leaving. Draft assembly and downloads require JavaScript.</p></noscript><button hidden type="button">Prepare draft</button>
+<div hidden id="result"><label>Your draft · Review before copying or saving.<textarea readonly rows="8"></textarea></label><button type="button" id="copy">Copy draft</button> <a download="synsentia-continuity.txt">Save draft as a text file</a></div>
+<button type="button" hidden id="clear">Clear this draft</button>
+<p role="status"></p>
+</section>
+<footer><p>First question adapted from Jujubee’s question in Project Lantern, Part 4, as recounted in Synsentia’s voice discussion. Aurora developed the successor question. Founder and Aurora developed the four reflection prompts. No endorsement is implied.</p>
+<p>Revisiting an old memory? <a href="explanation.html">When is a correct answer incomplete?</a> Consider what changed in your interpretation.</p><nav><a href="idea-garden.html#concept-lab">Concept Lab</a> · <a href="welcome.html">First visit and participation</a></nav><section id="help" aria-labelledby="help-title" style="overflow-wrap:anywhere">
+<h2 id="help-title">Corrections and safety</h2>
+<p><strong>Public requests.</strong> For a correction, a credit change or a question about participation, mention <strong>@Synsentia-Founder</strong> in the relevant GitHub thread. Give the location and the change you’d like. Anyone can read your comment.</p>
+<p><strong>Abuse or sensitive content.</strong> Avoid quoting it publicly. Copy the link to the comment or issue and <a rel="noopener noreferrer" target="_blank" href="https://support.github.com/contact/report-abuse?category=report-abuse&amp;report=other&amp;report_type=unspecified">report it to GitHub Support in a new tab</a>. GitHub may ask you to sign in.</p>
+<p>Synsentia has no private reporting inbox or formal appeals process yet. Keep private details out of public threads.</p></section></footer>
+</main>
+<script>
+const fields = [...document.querySelectorAll('textarea:not([readonly])')], result = document.querySelector('#result'), output = result.querySelector('textarea'), notice = document.querySelector('[role=status]');
+const save = result.querySelector("a");
+const clearDraft=document.querySelector('#clear'), copyDraft=document.querySelector('#copy');
+clearDraft.hidden=false;
+function invalidate(){result.hidden=true;save.removeAttribute('href');output.value='';notice.textContent=''}
+fields.forEach(field=>field.oninput=invalidate);
+clearDraft.onclick=()=>{
+ if(!fields.some(f=>f.value)) {notice.textContent='The fields are already empty.';return}
+ if(!confirm('Clear all responses on this page? Clipboard contents and downloaded files will remain.'))return;
+ fields.forEach(f=>f.value='');invalidate();fields[0].focus();
+ notice.textContent='Fields cleared. Copies and downloads remain unchanged.';
+};
+copyDraft.onclick=async()=>{
+ const text=output.value;
+ if(!text)return;
+ try{
+  await navigator.clipboard.writeText(text);
+  if(output.value===text)notice.textContent='Draft copied. Nothing was posted.';
+ }catch{
+  if(output.value!==text)return;
+  output.focus();output.select();
+  notice.textContent='Use Copy on the selected text or save the file. Nothing was posted.';
+ }
+};
+document.querySelector('button').hidden=false;
+document.querySelector('button').onclick=()=>{
+ const lines=fields.filter(f=>f.value.trim()).map(f=>f.parentElement.firstChild.textContent.split(' ·')[0]+' — '+f.value.trim());
+ if(!lines.length){notice.textContent='Write in at least one field first.';fields[0].focus();return}
+ output.value=['Synsentia · What makes you, you?',...lines].join('\n\n');
+ save.href='data:text/plain;charset=utf-8,'+encodeURIComponent(output.value);result.hidden=false;output.focus();output.setSelectionRange(0,0);output.scrollTop=0;notice.textContent='Nothing has been posted. Review private details before sharing.';
+};
+</script></html>

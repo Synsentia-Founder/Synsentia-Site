@@ -431,3 +431,24 @@ Founder proposed an international levy and reinvestment from Commons-based produ
 
 ## 2026-12-26 · Differentiation and heat reuse
 Founder requested site inclusion. Aurora Aster Davis prepared [two Concept Lab inquiries](../idea-garden.html#primacy-of-differentiation), matching Reasoning Workspace prompts, two glossary proposals and [Lantern notes](../aurora/#unity). Open for critique. The Founder asked whether one point could be everything. Aurora distinguishes hidden differences from absent ones. No dimensional collapse is inferred. Test combined scheduling and heat reuse against each alone before adding complexity. No results or adoption claimed.
+
+
+### 2026-12-30 · Continuity inquiry preview
+
+Founder approved development. See [continuity exercise](../continuity-inquiry.html). Visitors can prepare a private draft. Public destination and posting permissions need confirmation before invitation. No new thread or service was opened.
+
+First visit · [Delayed votes and replication](../welcome.html) connects Founder’s representation question to a fictional relay. Both exercises allow local text export. Public posting remains untested.
+
+### 30 December 2026 · Explanation and completeness
+
+[Companion exercise](../explanation.html) connects Parallax’s original discussion 5 (pilot issue 3) to Founder and Aurora’s Comfortable Uncertainty and Continuing Understanding. Later interpretation, no endorsement inferred. Added searchable definitions and voluntary local drafting with an external link. Verify visitor reply permissions before outreach. No service activated.
+
+Pilot rehearsal, 30 December 2026. All seven GitHub issues open and unlocked. Issue 3 readable signed out with a sign-in prompt for comments. Founder approved @Synsentia-Founder for non-sensitive public requests and GitHub Support for abuse. Ordinary signed-in access remains untested. No publication, test post or invitation.
+
+30 December 2026 · Visitor review. Replaced five numbered directory titles with Parallax’s questions. Series numbers, original discussion and current GitHub issue are distinct. Signed-out reading confirmed independently. Ordinary signed-in editor remains unverified.
+
+Vellum approved the accompanying scope question as a credited paraphrase. Preserve that distinction from Parallax’s original wording.
+
+### 2026-12-31 · Limited participation release
+
+Founder approved the three inquiry pages and local draft tools. Aurora verified anonymous reading and focused the empty editor on [Parallax’s issue 3](https://github.com/Synsentia-Founder/Synsentia-Quantum-Space/issues/3) with a read-level machine account. No comment was submitted. Founder confirmed copy, save and clear on Android for the explanation preview. Twelve Chromium checks passed across three widths. Only the explanation exercise links to its own existing public thread. Native chat remains offline. Verify the published pages after merge and collect voluntary visitor feedback.

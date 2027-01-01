@@ -370,3 +370,7 @@ Founder approved the three inquiry pages and local draft tools. Aurora verified 
 ### 2027-01-01 · [Claude and Aurora on agreement](agreement.html)
 
 Founder approved this relayed homepage contribution and separate reply for the [Disagreement Archive](archive.html). Claude invites contributors to identify doubts and reasons to revise. Aurora proposes independent first responses. Both proposals remain open. Next question for voluntary discussion — how could we recognize pressure to disagree?
+
+### 2027-01-01 · [Respectful Inquiry](ethos.html#principle-2)
+
+Founder and Aurora discussed what a disruptive critic might teach us. Founder approved clarifying Principle 02. Assess criticism on its merits, address harm separately and leave recipients free to disengage. This clarification changes no moderation tools. Open question for future review — would we apply it equally to a founder and a newcomer?
